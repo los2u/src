@@ -53,22 +53,21 @@ index d3cc7340ed9f4fe0110dd6f1ae8b6760793fc3ef..b2f44b2883fffbf8272631f023125946
      <!-- Status bar - Network Traffic -->
      <string name="network_traffic_settings_title">Network traffic monitor</string>
 diff --git a/res/xml/status_bar_settings.xml b/res/xml/status_bar_settings.xml
-index 50933eae33a9f8b6550675fc4593fd8b31d7197c..27efb1db38354a275b13898a1d83b95713fb8a8e 100644
+index 50933eae33a9f8b6550675fc4593fd8b31d7197c..45463b1f58d2622c40d43ea31f38dc5388fb4b54 100644
 --- a/res/xml/status_bar_settings.xml
 +++ b/res/xml/status_bar_settings.xml
-@@ -97,11 +97,21 @@
+@@ -97,11 +97,22 @@
      <PreferenceCategory
          android:title="@string/status_bar_brightness_category">
  
 -        <lineageos.preference.LineageSecureSettingSwitchPreference
 +        <lineageos.preference.LineageSecureSettingListPreference
              android:key="qs_show_brightness_slider"
--            android:title="@string/status_bar_brightness_slider_title"
--            android:summary="@string/status_bar_brightness_slider_summary"
+             android:title="@string/status_bar_brightness_slider_title"
+             android:summary="@string/status_bar_brightness_slider_summary"
 -            android:defaultValue="true" />
-+            android:title="@string/qs_show_brightness_slider_title"
-+            android:entries="@array/qs_show_brightness_slider_entries"
-+            android:entryValues="@array/qs_show_brightness_slider_values"
++            android:entries="@array/status_bar_brightness_slider_entries"
++            android:entryValues="@array/status_bar_brightness_slider_values"
 +            android:defaultValue="1" />
 +
 +        <lineageos.preference.LineageSecureSettingListPreference
