@@ -1,0 +1,36 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Tommy Webb <tommy@calyxinstitute.org>
+Date: Fri, 31 Mar 2023 17:06:50 -0400
+Subject: [PATCH] Stop unsuspending packages in profiles
+
+This allows work apps paused via wellbeing, etc. to remain paused after
+a reboot. The original reason for the automatic unsuspension is laid
+out in commit 77e2245, but it is no longer applicable because packages
+*can* be suspended when there is a device or profile owner present.
+Commit d327844 resolved this issue, but that was undone by
+commit 2fd993f without explanation.
+
+Issue: calyxos#1263
+Change-Id: I2ebdf17eb2f9f152e0acdd51f366dac360e85b11
+
+diff --git a/services/core/java/com/android/server/pm/PackageManagerService.java b/services/core/java/com/android/server/pm/PackageManagerService.java
+index fae5a07def68f107caf0f167da6b53578b9a33fd..fcc0083dcfb681e11cfbcedadf2491525fdf6cd8 100644
+--- a/services/core/java/com/android/server/pm/PackageManagerService.java
++++ b/services/core/java/com/android/server/pm/PackageManagerService.java
+@@ -6960,16 +6960,6 @@ public class PackageManagerService implements PackageSender, TestUtilityService
+                 SparseArray<String> profileOwnerPackages) {
+             mProtectedPackages.setDeviceAndProfileOwnerPackages(
+                     deviceOwnerUserId, deviceOwnerPackage, profileOwnerPackages);
+-            final ArraySet<Integer> usersWithPoOrDo = new ArraySet<>();
+-            if (deviceOwnerPackage != null) {
+-                usersWithPoOrDo.add(deviceOwnerUserId);
+-            }
+-            final int sz = profileOwnerPackages.size();
+-            for (int i = 0; i < sz; i++) {
+-                if (profileOwnerPackages.valueAt(i) != null) {
+-                    removeAllNonSystemPackageSuspensions(profileOwnerPackages.keyAt(i));
+-                }
+-            }
+         }
+ 
+         @Override

@@ -1,0 +1,405 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: 1582130940 <19632674+1582130940@users.noreply.github.com>
+Date: Thu, 8 May 2025 16:34:20 +0800
+Subject: [PATCH] Settings: Use List Preference instead of DropDownPreference
+
+* Use List Preference for Dock speaker plays and Emergency tone
+* Use List Preference for Zen mode settings
+someone5678 <59456192+someone5678@users.noreply.github.com>
+
+* Use ListPreference instead of DropDownPreference
+IacobIonut01 <paulionut2003@gmail.com>
+
+* Use List Preference for NightLight settings
+Akash <akashniki@gmail.com>
+
+* Use List Preference for Dark mode
+Pranav Vashi <neobuddy89@gmail.com>
+
+Co-authored-by: someone5678 <59456192+someone5678@users.noreply.github.com>
+Co-authored-by: IacobIonut01 <paulionut2003@gmail.com>
+Co-authored-by: Akash <akashniki@gmail.com>
+Co-authored-by: Pranav Vashi <neobuddy89@gmail.com>
+
+diff --git a/res/xml/automatic_storage_management_settings.xml b/res/xml/automatic_storage_management_settings.xml
+index 0c9e9b5956fda9ad641b74dab21dc8a7423e5722..dbae54a9ab09c3e1bf8f1e184b0cea14ba9993e4 100644
+--- a/res/xml/automatic_storage_management_settings.xml
++++ b/res/xml/automatic_storage_management_settings.xml
+@@ -18,7 +18,7 @@
+         xmlns:settings="http://schemas.android.com/apk/res-auto"
+         android:title="@string/automatic_storage_manager_settings" >
+ 
+-        <DropDownPreference
++        <ListPreference
+             android:key="days"
+             android:summary="%s"
+             android:title="@string/automatic_storage_manager_days_title"
+diff --git a/res/xml/dark_mode_settings.xml b/res/xml/dark_mode_settings.xml
+index 487d87430e0e83670f20729a91d95d4b2eda5370..25677f560bd12680cc2678f8a66abf712c9ca9cb 100644
+--- a/res/xml/dark_mode_settings.xml
++++ b/res/xml/dark_mode_settings.xml
+@@ -35,7 +35,7 @@
+         android:title="@string/twilight_mode_location_off_dialog_message"
+         settings:controller="com.android.settings.display.TwilightLocationPreferenceController"/>
+ 
+-    <DropDownPreference
++    <ListPreference
+         android:key="dark_ui_auto_mode"
+         android:title="@string/dark_ui_auto_mode_title"
+         android:summary="%s"
+diff --git a/res/xml/modes_set_calendar.xml b/res/xml/modes_set_calendar.xml
+index be094f21f3981e43316dcde457b8f1437a2d5e97..f6785a7fac92b07f678ce802de7ee77f047f0c50 100644
+--- a/res/xml/modes_set_calendar.xml
++++ b/res/xml/modes_set_calendar.xml
+@@ -26,13 +26,13 @@
+         android:key="zen_mode_event_category">
+ 
+         <!-- During events for -->
+-        <DropDownPreference
++        <ListPreference
+             android:key="calendar"
+             android:title="@string/zen_mode_set_calendar_which_calendar"
+             android:summary="%s" />
+ 
+         <!-- Where reply is -->
+-        <DropDownPreference
++        <ListPreference
+             android:key="reply"
+             android:title="@string/zen_mode_set_calendar_which_reply"
+             android:summary="%s" />
+diff --git a/res/xml/night_display_settings.xml b/res/xml/night_display_settings.xml
+index 95d503415f50c84073f43470b0ac81b2ae0e5272..5b560559f8af6d51fdf42ac473d12afd685eae3b 100644
+--- a/res/xml/night_display_settings.xml
++++ b/res/xml/night_display_settings.xml
+@@ -35,7 +35,7 @@
+         android:title="@string/twilight_mode_location_off_dialog_message"
+         settings:controller="com.android.settings.display.TwilightLocationPreferenceController"/>
+ 
+-    <DropDownPreference
++    <ListPreference
+         android:key="night_display_auto_mode"
+         android:title="@string/night_display_auto_mode_title"
+         android:summary="%s"
+diff --git a/res/xml/sound_settings.xml b/res/xml/sound_settings.xml
+index 6f932a7e69986c901728e406b148723227dcdd6e..cc5acbd03201473cf9e7f6e79bbbf63b24fd3854 100644
+--- a/res/xml/sound_settings.xml
++++ b/res/xml/sound_settings.xml
+@@ -211,7 +211,7 @@
+         android:order="-27"/>
+ 
+     <!-- Dock speaker plays -->
+-    <DropDownPreference
++    <ListPreference
+         android:key="dock_audio_media"
+         android:title="@string/dock_audio_media_title"
+         android:summary="%s"
+@@ -224,7 +224,7 @@
+         android:order="-15"/>
+ 
+     <!-- Emergency tone -->
+-    <DropDownPreference
++    <ListPreference
+         android:key="emergency_tone"
+         android:title="@string/emergency_tone_title"
+         android:summary="%s"
+diff --git a/res/xml/zen_mode_event_rule_settings.xml b/res/xml/zen_mode_event_rule_settings.xml
+index d6a0e684f14f77b5b2bcaa6be94cd92591380e01..be86f4a9950b4ecf42182fb7b41736792580b171 100644
+--- a/res/xml/zen_mode_event_rule_settings.xml
++++ b/res/xml/zen_mode_event_rule_settings.xml
+@@ -34,13 +34,13 @@
+         android:key="zen_action_buttons" />
+ 
+     <!-- During events for -->
+-    <DropDownPreference
++    <ListPreference
+         android:key="calendar"
+         android:title="@string/zen_mode_event_rule_calendar"
+         android:summary="%s" />
+ 
+     <!-- Where reply is -->
+-    <DropDownPreference
++    <ListPreference
+         android:key="reply"
+         android:title="@string/zen_mode_event_rule_reply"
+         android:summary="%s" />
+diff --git a/src/com/android/settings/deletionhelper/AutomaticStorageManagerSettings.java b/src/com/android/settings/deletionhelper/AutomaticStorageManagerSettings.java
+index a36d9edca557e6cda3160e77dcedb4cbdacd144b..133b291ea310c12bcbfb9843e7c475f67904cd4b 100644
+--- a/src/com/android/settings/deletionhelper/AutomaticStorageManagerSettings.java
++++ b/src/com/android/settings/deletionhelper/AutomaticStorageManagerSettings.java
+@@ -25,7 +25,7 @@ import android.view.LayoutInflater;
+ import android.view.View;
+ import android.view.ViewGroup;
+ 
+-import androidx.preference.DropDownPreference;
++import androidx.preference.ListPreference;
+ import androidx.preference.Preference;
+ import androidx.preference.Preference.OnPreferenceChangeListener;
+ 
+@@ -51,7 +51,7 @@ public class AutomaticStorageManagerSettings extends DashboardFragment
+     private static final String KEY_DAYS = "days";
+ 
+     private AutomaticStorageManagerSwitchBarController mSwitchController;
+-    private DropDownPreference mDaysToRetain;
++    private ListPreference mDaysToRetain;
+     private SettingsMainSwitchBar mSwitchBar;
+ 
+     @Override
+@@ -66,7 +66,7 @@ public class AutomaticStorageManagerSettings extends DashboardFragment
+     }
+ 
+     private void initializeDaysToRetainPreference() {
+-        mDaysToRetain = (DropDownPreference) findPreference(KEY_DAYS);
++        mDaysToRetain = (ListPreference) findPreference(KEY_DAYS);
+         mDaysToRetain.setOnPreferenceChangeListener(this);
+ 
+         ContentResolver cr = getContentResolver();
+diff --git a/src/com/android/settings/display/NightDisplayAutoModePreferenceController.java b/src/com/android/settings/display/NightDisplayAutoModePreferenceController.java
+index ef11e00cebb6aff81b3ffddec14e2ee1a20ff5b5..68c4b98b908c7a4932b667bd90244575d7283383 100644
+--- a/src/com/android/settings/display/NightDisplayAutoModePreferenceController.java
++++ b/src/com/android/settings/display/NightDisplayAutoModePreferenceController.java
+@@ -20,7 +20,7 @@ import android.content.Context;
+ import android.hardware.display.ColorDisplayManager;
+ import android.location.LocationManager;
+ 
+-import androidx.preference.DropDownPreference;
++import androidx.preference.ListPreference;
+ import androidx.preference.Preference;
+ import androidx.preference.PreferenceScreen;
+ 
+@@ -31,7 +31,7 @@ public class NightDisplayAutoModePreferenceController extends BasePreferenceCont
+         implements Preference.OnPreferenceChangeListener {
+ 
+     private final LocationManager mLocationManager;
+-    private DropDownPreference mPreference;
++    private ListPreference mPreference;
+     private ColorDisplayManager mColorDisplayManager;
+ 
+     public NightDisplayAutoModePreferenceController(Context context, String key) {
+diff --git a/src/com/android/settings/display/darkmode/DarkModeScheduleSelectorController.java b/src/com/android/settings/display/darkmode/DarkModeScheduleSelectorController.java
+index e122ad068642fcd96ad993a810f9549f695c3b66..980b8063e958508721e0a02cb8f389ce727278b0 100644
+--- a/src/com/android/settings/display/darkmode/DarkModeScheduleSelectorController.java
++++ b/src/com/android/settings/display/darkmode/DarkModeScheduleSelectorController.java
+@@ -20,7 +20,7 @@ import android.content.res.Configuration;
+ import android.location.LocationManager;
+ import android.os.PowerManager;
+ 
+-import androidx.preference.DropDownPreference;
++import androidx.preference.ListPreference;
+ import androidx.preference.Preference;
+ import androidx.preference.PreferenceScreen;
+ 
+@@ -29,7 +29,7 @@ import com.android.settings.core.BasePreferenceController;
+ import com.android.settings.display.TwilightLocationDialog;
+ 
+ /**
+- * Controller for the dark ui option dropdown
++ * Controller for the dark ui option list
+  */
+ public class DarkModeScheduleSelectorController extends BasePreferenceController
+         implements Preference.OnPreferenceChangeListener {
+@@ -40,7 +40,7 @@ public class DarkModeScheduleSelectorController extends BasePreferenceController
+     private final LocationManager mLocationManager;
+     private final BedtimeSettings mBedtimeSettings;
+ 
+-    private DropDownPreference mPreference;
++    private ListPreference mPreference;
+     private int mCurrentMode;
+ 
+     public DarkModeScheduleSelectorController(Context context, String key) {
+diff --git a/src/com/android/settings/notification/SettingPref.java b/src/com/android/settings/notification/SettingPref.java
+index 9a37455273232559e272154d5aa313dffd3342bd..89bbd30af6687b7d8c45d951b7bdcfd18ddfd632 100644
+--- a/src/com/android/settings/notification/SettingPref.java
++++ b/src/com/android/settings/notification/SettingPref.java
+@@ -24,7 +24,7 @@ import android.provider.Settings.Global;
+ import android.provider.Settings.Secure;
+ import android.provider.Settings.System;
+ 
+-import androidx.preference.DropDownPreference;
++import androidx.preference.ListPreference;
+ import androidx.preference.Preference;
+ import androidx.preference.Preference.OnPreferenceChangeListener;
+ import androidx.preference.TwoStatePreference;
+@@ -45,7 +45,7 @@ public class SettingPref {
+     private final Uri mUri;
+ 
+     protected TwoStatePreference mTwoState;
+-    protected DropDownPreference mDropDown;
++    protected ListPreference mDropDown;
+ 
+     public SettingPref(int type, String key, String setting, int def, int... values) {
+         mType = type;
+@@ -73,8 +73,8 @@ public class SettingPref {
+         }
+         if (p instanceof TwoStatePreference) {
+             mTwoState = (TwoStatePreference) p;
+-        } else if (p instanceof DropDownPreference) {
+-            mDropDown = (DropDownPreference) p;
++        } else if (p instanceof ListPreference) {
++            mDropDown = (ListPreference) p;
+             CharSequence[] entries = new CharSequence[mValues.length];
+             CharSequence[] values = new CharSequence[mValues.length];
+             for (int i = 0; i < mValues.length; i++) {
+diff --git a/src/com/android/settings/notification/modes/ZenModeSetCalendarPreferenceController.java b/src/com/android/settings/notification/modes/ZenModeSetCalendarPreferenceController.java
+index 4f45c5c8bb287ec9c0be13f7c7e0848b926d83e4..7f1cda07ea97b4d37b6625813cfbbad6aa3b5bda 100644
+--- a/src/com/android/settings/notification/modes/ZenModeSetCalendarPreferenceController.java
++++ b/src/com/android/settings/notification/modes/ZenModeSetCalendarPreferenceController.java
+@@ -25,7 +25,7 @@ import android.provider.CalendarContract;
+ import android.service.notification.ZenModeConfig;
+ 
+ import androidx.annotation.NonNull;
+-import androidx.preference.DropDownPreference;
++import androidx.preference.ListPreference;
+ import androidx.preference.Preference;
+ import androidx.preference.PreferenceCategory;
+ 
+@@ -48,8 +48,8 @@ class ZenModeSetCalendarPreferenceController extends AbstractZenModePreferenceCo
+     @VisibleForTesting
+     protected static final String KEY_REPLY = "reply";
+ 
+-    private DropDownPreference mCalendar;
+-    private DropDownPreference mReply;
++    private ListPreference mCalendar;
++    private ListPreference mReply;
+ 
+     private ZenModeConfig.EventInfo mEvent;
+ 
+diff --git a/src/com/android/settings/notification/zen/ZenModeEventRuleSettings.java b/src/com/android/settings/notification/zen/ZenModeEventRuleSettings.java
+index 9b0f3fc88a65d4f28e6413a0ccd94f57f5fd964d..fa243e8cf7f70d9752cc4ab2eee6fcbb3310b41c 100644
+--- a/src/com/android/settings/notification/zen/ZenModeEventRuleSettings.java
++++ b/src/com/android/settings/notification/zen/ZenModeEventRuleSettings.java
+@@ -28,7 +28,7 @@ import android.provider.Settings;
+ import android.service.notification.ZenModeConfig;
+ import android.service.notification.ZenModeConfig.EventInfo;
+ 
+-import androidx.preference.DropDownPreference;
++import androidx.preference.ListPreference;
+ import androidx.preference.Preference;
+ import androidx.preference.Preference.OnPreferenceChangeListener;
+ import androidx.preference.PreferenceScreen;
+@@ -50,8 +50,8 @@ public class ZenModeEventRuleSettings extends ZenModeRuleSettingsBase {
+ 
+     public static final String ACTION = Settings.ACTION_ZEN_MODE_EVENT_RULE_SETTINGS;
+ 
+-    private DropDownPreference mCalendar;
+-    private DropDownPreference mReply;
++    private ListPreference mCalendar;
++    private ListPreference mReply;
+ 
+     private EventInfo mEvent;
+ 
+@@ -128,7 +128,7 @@ public class ZenModeEventRuleSettings extends ZenModeRuleSettingsBase {
+         mCreate = true;
+         final PreferenceScreen root = getPreferenceScreen();
+ 
+-        mCalendar = (DropDownPreference) root.findPreference(KEY_CALENDAR);
++        mCalendar = (ListPreference) root.findPreference(KEY_CALENDAR);
+         mCalendar.setOnPreferenceChangeListener(new OnPreferenceChangeListener() {
+             @Override
+             public boolean onPreferenceChange(Preference preference, Object newValue) {
+@@ -143,7 +143,7 @@ public class ZenModeEventRuleSettings extends ZenModeRuleSettingsBase {
+             }
+         });
+ 
+-        mReply = (DropDownPreference) root.findPreference(KEY_REPLY);
++        mReply = (ListPreference) root.findPreference(KEY_REPLY);
+         mReply.setEntries(new CharSequence[] {
+                 getString(R.string.zen_mode_event_rule_reply_any_except_no),
+                 getString(R.string.zen_mode_event_rule_reply_yes_or_maybe),
+diff --git a/tests/robotests/src/com/android/settings/display/darkmode/DarkModeScheduleSelectorControllerTest.java b/tests/robotests/src/com/android/settings/display/darkmode/DarkModeScheduleSelectorControllerTest.java
+index d95635e6437f58da920df6128053f8db3c55bce0..136a9eda5a601524f5ada92e18fa00f37c8dc204 100644
+--- a/tests/robotests/src/com/android/settings/display/darkmode/DarkModeScheduleSelectorControllerTest.java
++++ b/tests/robotests/src/com/android/settings/display/darkmode/DarkModeScheduleSelectorControllerTest.java
+@@ -34,7 +34,7 @@ import android.content.res.Resources;
+ import android.location.LocationManager;
+ import android.os.PowerManager;
+ 
+-import androidx.preference.DropDownPreference;
++import androidx.preference.ListPreference;
+ import androidx.preference.PreferenceScreen;
+ import androidx.test.core.app.ApplicationProvider;
+ 
+@@ -53,7 +53,7 @@ public class DarkModeScheduleSelectorControllerTest {
+     private DarkModeScheduleSelectorController mController;
+     private String mPreferenceKey = "key";
+     @Mock
+-    private DropDownPreference mPreference;
++    private ListPreference mPreference;
+     @Mock
+     private PreferenceScreen mScreen;
+     private Context mContext;
+@@ -94,7 +94,7 @@ public class DarkModeScheduleSelectorControllerTest {
+                 .thenReturn("custom_bedtime");
+         when(mResources.getStringArray(R.array.dark_ui_scheduler_with_bedtime_preference_titles))
+                 .thenReturn(new String[]{"never", "auto", "custom", "custom_bedtime"});
+-        mPreference = spy(new DropDownPreference(mContext));
++        mPreference = spy(new ListPreference(mContext));
+         mPreference.setEntryValues(new CharSequence[]{"never", "auto", "custom"});
+         doNothing().when(mPreference).setValueIndex(anyInt());
+         when(mLocationManager.isLocationEnabled()).thenReturn(true);
+diff --git a/tests/robotests/src/com/android/settings/wifi/details2/WifiMeteredPreferenceController2Test.java b/tests/robotests/src/com/android/settings/wifi/details2/WifiMeteredPreferenceController2Test.java
+index c63fa60437bc8443e366f63bc6af663b275eeb51..58b3ea918bb0a64a26447efc48a5503162c75d56 100644
+--- a/tests/robotests/src/com/android/settings/wifi/details2/WifiMeteredPreferenceController2Test.java
++++ b/tests/robotests/src/com/android/settings/wifi/details2/WifiMeteredPreferenceController2Test.java
+@@ -22,7 +22,7 @@ import static org.mockito.Mockito.spy;
+ 
+ import android.content.Context;
+ 
+-import androidx.preference.DropDownPreference;
++import androidx.preference.ListPreference;
+ 
+ import com.android.settings.R;
+ import com.android.wifitrackerlib.WifiEntry;
+@@ -47,7 +47,7 @@ public class WifiMeteredPreferenceController2Test {
+ 
+     private WifiMeteredPreferenceController2 mPreferenceController;
+     private Context mContext;
+-    private DropDownPreference mDropDownPreference;
++    private ListPreference mListPreference;
+ 
+     @Before
+     public void setUp() {
+@@ -56,35 +56,35 @@ public class WifiMeteredPreferenceController2Test {
+ 
+         mPreferenceController = spy(
+                 new WifiMeteredPreferenceController2(mContext, mWifiEntry));
+-        mDropDownPreference = new DropDownPreference(mContext);
+-        mDropDownPreference.setEntries(R.array.wifi_metered_entries);
+-        mDropDownPreference.setEntryValues(R.array.wifi_metered_values);
++        mListPreference = new ListPreference(mContext);
++        mListPreference.setEntries(R.array.wifi_metered_entries);
++        mListPreference.setEntryValues(R.array.wifi_metered_values);
+     }
+ 
+     @Test
+     public void testUpdateState_wifiMetered_setCorrectValue() {
+         doReturn(METERED_OVERRIDE_METERED).when(mPreferenceController).getMeteredOverride();
+ 
+-        mPreferenceController.updateState(mDropDownPreference);
++        mPreferenceController.updateState(mListPreference);
+ 
+-        assertThat(mDropDownPreference.getEntry()).isEqualTo("Treat as metered");
++        assertThat(mListPreference.getEntry()).isEqualTo("Treat as metered");
+     }
+ 
+     @Test
+     public void testUpdateState_wifiNotMetered_setCorrectValue() {
+         doReturn(METERED_OVERRIDE_NOT_METERED).when(mPreferenceController).getMeteredOverride();
+ 
+-        mPreferenceController.updateState(mDropDownPreference);
++        mPreferenceController.updateState(mListPreference);
+ 
+-        assertThat(mDropDownPreference.getEntry()).isEqualTo("Treat as unmetered");
++        assertThat(mListPreference.getEntry()).isEqualTo("Treat as unmetered");
+     }
+ 
+     @Test
+     public void testUpdateState_wifiAuto_setCorrectValue() {
+         doReturn(METERED_OVERRIDE_NONE).when(mPreferenceController).getMeteredOverride();
+ 
+-        mPreferenceController.updateState(mDropDownPreference);
++        mPreferenceController.updateState(mListPreference);
+ 
+-        assertThat(mDropDownPreference.getEntry()).isEqualTo("Detect automatically");
++        assertThat(mListPreference.getEntry()).isEqualTo("Detect automatically");
+     }
+ }

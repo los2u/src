@@ -1,0 +1,23 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Akash Srivastava <akashniki@gmail.com>
+Date: Mon, 11 Nov 2024 15:57:52 +0800
+Subject: [PATCH] Settings: Remove divider from Battery Manager
+
+* This looks bad and inconsistent compared to other elements in the UI
+
+Change-Id: Ide033c864be9cad756fb2d8553ec9af207737490
+
+diff --git a/res/xml/smart_battery_detail.xml b/res/xml/smart_battery_detail.xml
+index 404767432535c7bc50a6e69994626a737ebb4bcb..8fdd3a5995b5942163860a59f72b2240025365fe 100644
+--- a/res/xml/smart_battery_detail.xml
++++ b/res/xml/smart_battery_detail.xml
+@@ -30,8 +30,7 @@
+         android:key="smart_battery"
+         android:title="@string/smart_battery_title"
+         android:summary="@string/smart_battery_summary"
+-        settings:controller="com.android.settings.fuelgauge.SmartBatteryPreferenceController"
+-        settings:allowDividerAbove="true"/>
++        settings:controller="com.android.settings.fuelgauge.SmartBatteryPreferenceController"/>
+ 
+     <SwitchPreferenceCompat
+         android:key="auto_restriction"

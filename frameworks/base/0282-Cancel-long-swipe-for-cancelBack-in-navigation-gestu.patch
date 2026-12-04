@@ -1,0 +1,24 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: someone5678 <nemui3353@gmail.com>
+Date: Tue, 1 Aug 2023 13:23:09 +0900
+Subject: [PATCH] Cancel long swipe for cancelBack in navigation gesture
+
+* When MotionEvent.ACTION_CANCEL, back gesture is cancelled
+  Let's follow those behavior in long swipe too
+
+Change-Id: I04439f0cd5a3be3a8a07863f8e1be3264fd7bea8
+Signed-off-by: someone5678 <nemui3353@gmail.com>
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+
+diff --git a/packages/SystemUI/src/com/android/systemui/navigationbar/gestural/EdgeBackGestureHandler.java b/packages/SystemUI/src/com/android/systemui/navigationbar/gestural/EdgeBackGestureHandler.java
+index c1604f90735b610890df78ff20565e5da3d3e122..2b0fd43aed5f4e9030ed48955c36d83966fe2e59 100644
+--- a/packages/SystemUI/src/com/android/systemui/navigationbar/gestural/EdgeBackGestureHandler.java
++++ b/packages/SystemUI/src/com/android/systemui/navigationbar/gestural/EdgeBackGestureHandler.java
+@@ -350,6 +350,7 @@ public class EdgeBackGestureHandler implements PluginListener<NavigationEdgeBack
+                 public void cancelBack() {
+                     if (mBackAnimation != null) {
+                         mBackAnimation.setTriggerBack(false);
++                        mBackAnimation.setTriggerLongSwipe(false);
+                     }
+                     logGesture(SysUiStatsLog.BACK_GESTURE__TYPE__INCOMPLETE);
+                 }

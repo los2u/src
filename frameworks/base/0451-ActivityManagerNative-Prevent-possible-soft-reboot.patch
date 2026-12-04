@@ -1,0 +1,52 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: fusionjack <dogfight60-fusionjack@yahoo.de>
+Date: Thu, 18 Jun 2015 20:08:56 +0200
+Subject: [PATCH] ActivityManagerNative: Prevent possible soft-reboot
+
+E AndroidRuntime: java.lang.NullPointerException: Attempt to invoke interface method 'void android.app.IActivityManager.attachApplication(android.app.IApplicationThread)' on a null object reference
+E AndroidRuntime: 	at android.app.ActivityThread.attach(ActivityThread.java:5110)
+E AndroidRuntime: 	at android.app.ActivityThread.main(ActivityThread.java:5262)
+E AndroidRuntime: 	at java.lang.reflect.Method.invoke(Native Method)
+E AndroidRuntime: 	at java.lang.reflect.Method.invoke(Method.java:375)
+E AndroidRuntime: 	at com.android.internal.os.ZygoteInit$MethodAndArgsCaller.run(ZygoteInit.java:904)
+E AndroidRuntime: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:699)
+E AndroidRuntime: Error reporting crash
+E AndroidRuntime: java.lang.NullPointerException: Attempt to invoke interface method 'void android.app.IActivityManager.handleApplicationCrash(android.os.IBinder, android.app.ApplicationErrorReport$CrashInfo)' on a null object reference
+E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$UncaughtHandler.uncaughtException(RuntimeInit.java:89)
+E AndroidRuntime: 	at java.lang.ThreadGroup.uncaughtException(ThreadGroup.java:693)
+E AndroidRuntime: 	at java.lang.ThreadGroup.uncaughtException(ThreadGroup.java:690)
+
+Change-Id: I6940b723de455ae867ae784d4636e38a4196a689
+
+Change-Id: I073fcb6d4e5ca506b7cfc953e1fc3667d84f5432
+Signed-off-by: someone5678 <someone5678@users.noreply.github.com>
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+
+diff --git a/core/java/android/app/ActivityThread.java b/core/java/android/app/ActivityThread.java
+index eaff320397474ab88243b23ce806ddd2725cf73b..397bdf9ed1a5ed1ba08a30c321cbe0100b2e8149 100644
+--- a/core/java/android/app/ActivityThread.java
++++ b/core/java/android/app/ActivityThread.java
+@@ -8607,7 +8607,9 @@ public final class ActivityThread extends ClientTransactionHandler
+             RuntimeInit.setApplicationObject(mAppThread.asBinder());
+             final IActivityManager mgr = ActivityManager.getService();
+             try {
+-                mgr.attachApplication(mAppThread, startSeq);
++                if (mgr != null) {
++                    mgr.attachApplication(mAppThread, startSeq);
++                }
+             } catch (RemoteException ex) {
+                 throw ex.rethrowFromSystemServer();
+             }
+@@ -8625,8 +8627,11 @@ public final class ActivityThread extends ClientTransactionHandler
+                                 + " total=" + (runtime.totalMemory()/1024)
+                                 + " used=" + (dalvikUsed/1024));
+                         mSomeActivitiesChanged = false;
++                        final IActivityTaskManager atmgr = ActivityTaskManager.getService();
+                         try {
+-                            ActivityTaskManager.getService().releaseSomeActivities(mAppThread);
++                            if (atmgr != null) {
++                                atmgr.releaseSomeActivities(mAppThread);
++                            }
+                         } catch (RemoteException e) {
+                             throw e.rethrowFromSystemServer();
+                         }

@@ -1,0 +1,33 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Andy CrossGate Yan <GeForce8800Ultra@gmail.com>
+Date: Thu, 14 Oct 2021 12:20:52 +0000
+Subject: [PATCH] product: Remove llkd
+
+...until someone figures out why Genshin Impact fails it
+
+Change-Id: I29384a820a0c07b29d3f11d7039bed40eeaee926
+
+diff --git a/target/product/base_system.mk b/target/product/base_system.mk
+index d4911b62ff8bd387c6bd18f428cafaf86dcac746..869c076ad4a1d0ede5acb5c5d657a504e12a13eb 100644
+--- a/target/product/base_system.mk
++++ b/target/product/base_system.mk
+@@ -212,7 +212,6 @@ PRODUCT_PACKAGES += \
+     libvulkan \
+     libwilhelm \
+     linker \
+-    llkd \
+     llndk_libs \
+     lmkd \
+     LocalTransport \
+diff --git a/target/product/generic/Android.bp b/target/product/generic/Android.bp
+index 3057137b8e33c0d22df255ac2d6c8aacfd5f8d59..6d1b61d879eb7da66777f3bd6a9121af6e172425 100644
+--- a/target/product/generic/Android.bp
++++ b/target/product/generic/Android.bp
+@@ -598,7 +598,6 @@ system_image_defaults {
+         "keylayout_data",
+         "keystore2",
+         "ld.mc",
+-        "llkd", // base_system
+         "lmkd", // base_system
+         "locksettings", // base_system
+         "logcat", // base_system

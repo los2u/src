@@ -1,0 +1,23 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: someone5678 <59456192+someone5678@users.noreply.github.com>
+Date: Mon, 21 Oct 2024 14:39:03 +0900
+Subject: [PATCH] recovery: Allow selecting apk file
+
+* Support hybrid apk that also sideloadable in recovery
+e.g.) Magisk
+
+Change-Id: Ibc5569a2de1d84f9533cccf54334da29e2517b8a
+Signed-off-by: someone5678 <59456192+someone5678@users.noreply.github.com>
+
+diff --git a/install/fuse_install.cpp b/install/fuse_install.cpp
+index 1e5c6e46a19f2db2f0a74181f6a1f3fbd2e7fec2..13f117185436189dc1975e6fcf28cae107b8f5c1 100644
+--- a/install/fuse_install.cpp
++++ b/install/fuse_install.cpp
+@@ -79,6 +79,7 @@ std::string BrowseDirectory(const std::string& path, Device* device, RecoveryUI*
+       dirs.push_back(name + "/");
+     } else if (entry.is_regular_file()) {
+       if (android::base::EndsWithIgnoreCase(name, ".zip") ||
++          android::base::EndsWithIgnoreCase(name, ".apk") ||
+           android::base::EndsWithIgnoreCase(name, ".map")) {
+         entries.push_back(name);
+       }

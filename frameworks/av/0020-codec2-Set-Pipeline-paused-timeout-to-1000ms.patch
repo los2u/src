@@ -1,0 +1,26 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ShevT <evgeny.shishkov@gmail.com>
+Date: Mon, 11 Sep 2023 08:59:19 +0300
+Subject: [PATCH] codec2: Set Pipeline paused timeout to 1000ms
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+ This fixes an issue where video initially loop when played
+ in Сhrome-like browsers and a connected BT audio device.
+
+Change-Id: I2b5b37131a8df76159b39f44a38abbb8c1003362
+
+diff --git a/media/codec2/sfplugin/CCodecBufferChannel.cpp b/media/codec2/sfplugin/CCodecBufferChannel.cpp
+index 124a9b62ce52f92e2906110e9603c126a61b0873..d45e19228c016f59cd8c6d6eabf415aeeab64118 100644
+--- a/media/codec2/sfplugin/CCodecBufferChannel.cpp
++++ b/media/codec2/sfplugin/CCodecBufferChannel.cpp
+@@ -92,7 +92,7 @@ const static size_t kDequeueTimeoutNs = 0;
+ // If app goes into background, decoding paused. we have WA logic in HAL to sleep some actions.
+ // This value is to monitor if decoding is paused then we can signal a new empty work to HAL
+ // after app resume to foreground to notify HAL something
+-const static uint64_t kPipelinePausedTimeoutMs = 500;
++const static uint64_t kPipelinePausedTimeoutMs = 1000;
+ 
+ static bool areRenderMetricsEnabled() {
+     std::string v = GetServerConfigurableFlag("media_native", "render_metrics_enabled", "false");

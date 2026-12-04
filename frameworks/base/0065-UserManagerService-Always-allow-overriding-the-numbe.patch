@@ -1,0 +1,26 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Pierre-Hugues Husson <phh@phh.me>
+Date: Wed, 13 Nov 2024 17:27:36 +0800
+Subject: [PATCH] UserManagerService: Always allow overriding the number of
+ work profiles
+
+Change-Id: I6eb09aa71663c6fbe7563e3038bffcabdba0ff6a
+
+diff --git a/services/core/java/com/android/server/pm/UserManagerService.java b/services/core/java/com/android/server/pm/UserManagerService.java
+index c94854082a93f5b5ddc396a05c317fd075a80f9f..09f46eef2a3072f71847b921cb5becc61bb4f0e1 100644
+--- a/services/core/java/com/android/server/pm/UserManagerService.java
++++ b/services/core/java/com/android/server/pm/UserManagerService.java
+@@ -8380,13 +8380,9 @@ public class UserManagerService extends IUserManager.Stub {
+      */
+     private static int getMaxUsersOfTypePerParent(UserTypeDetails userTypeDetails) {
+         final int defaultMax = userTypeDetails.getMaxAllowedPerParent();
+-        if (!Build.IS_DEBUGGABLE) {
+-            return defaultMax;
+-        } else {
+             if (userTypeDetails.isManagedProfile()) {
+                 return SystemProperties.getInt("persist.sys.max_profiles", defaultMax);
+             }
+-        }
+         return defaultMax;
+     }
+ 

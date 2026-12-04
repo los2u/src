@@ -1,0 +1,386 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Mayur <ultramayur123@gmail.com>
+Date: Wed, 31 Aug 2022 12:02:23 +0530
+Subject: [PATCH] Revert "Remove QQS brightness controller"
+
+This reverts commit 32b7c35f24d29a4e87e386267c725549cc1b6259.
+
+diff --git a/packages/SystemUI/multivalentTests/src/com/android/systemui/qs/QuickQSPanelControllerTest.kt b/packages/SystemUI/multivalentTests/src/com/android/systemui/qs/QuickQSPanelControllerTest.kt
+index 7880aceb53bed94bca82c679c0971398f793bf53..6cb8b6d22bef67a4e4fd8ac15cf55b94c7d6a1f8 100644
+--- a/packages/SystemUI/multivalentTests/src/com/android/systemui/qs/QuickQSPanelControllerTest.kt
++++ b/packages/SystemUI/multivalentTests/src/com/android/systemui/qs/QuickQSPanelControllerTest.kt
+@@ -64,6 +64,7 @@ class QuickQSPanelControllerTest : SysuiTestCase() {
+     @Captor private lateinit var captor: ArgumentCaptor<QSPanel.OnConfigurationChangedListener>
+     @Mock private lateinit var longPressEffectProvider: Provider<QSLongPressEffect>
+     @Mock private lateinit var mediaCarouselInteractor: MediaCarouselInteractor
++    @Mock private lateinit var quickQsBrightnessController: QuickQSBrightnessController
+ 
+     private val usingMediaPlayer: Boolean
+         get() = false
+@@ -100,6 +101,7 @@ class QuickQSPanelControllerTest : SysuiTestCase() {
+                 dumpManager,
+                 longPressEffectProvider,
+                 mediaCarouselInteractor,
++                quickQsBrightnessController
+             )
+ 
+         controller.init()
+@@ -158,6 +160,10 @@ class QuickQSPanelControllerTest : SysuiTestCase() {
+         verify(mediaHost).expansion = MediaHostState.EXPANDED
+     }
+ 
++    fun testBrightnessVisibilityRefreshedWhenConfigurationChanged() {
++        verify(quickQsBrightnessController).refreshVisibility(anyBoolean())
++    }
++
+     class TestQuickQSPanelController(
+         view: QuickQSPanel,
+         qsHost: QSHost,
+diff --git a/packages/SystemUI/src/com/android/systemui/qs/QSImpl.java b/packages/SystemUI/src/com/android/systemui/qs/QSImpl.java
+index 1ca3927ace333a8a220708a2ed9e926cc53f61f2..cee5a417cf5e88acba5c497e21e50db7193e0c2d 100644
+--- a/packages/SystemUI/src/com/android/systemui/qs/QSImpl.java
++++ b/packages/SystemUI/src/com/android/systemui/qs/QSImpl.java
+@@ -529,6 +529,7 @@ public class QSImpl implements QS, CommandQueue.Callbacks, StatusBarStateControl
+     public void setBrightnessMirrorController(
+             @Nullable MirrorController brightnessMirrorController) {
+         mQSPanelController.setBrightnessMirror(brightnessMirrorController);
++        mQuickQSPanelController.setBrightnessMirror(brightnessMirrorController);
+     }
+ 
+     @Override
+diff --git a/packages/SystemUI/src/com/android/systemui/qs/QuickQSBrightnessController.kt b/packages/SystemUI/src/com/android/systemui/qs/QuickQSBrightnessController.kt
+new file mode 100644
+index 0000000000000000000000000000000000000000..65889d7927698fedb57d8addd2a48863d92f23db
+--- /dev/null
++++ b/packages/SystemUI/src/com/android/systemui/qs/QuickQSBrightnessController.kt
+@@ -0,0 +1,102 @@
++/*
++ * Copyright (C) 2021 The Android Open Source Project
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *      http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++package com.android.systemui.qs
++
++import androidx.annotation.VisibleForTesting
++import com.android.systemui.settings.brightness.BrightnessController
++import com.android.systemui.settings.brightness.BrightnessSliderController
++import com.android.systemui.settings.brightness.MirroredBrightnessController
++import com.android.systemui.statusbar.policy.BrightnessMirrorController
++import javax.inject.Inject
++
++/**
++ * Controls brightness slider in QQS, which is visible only in split shade. It's responsible for
++ * showing/hiding it when appropriate and (un)registering listeners
++ */
++class QuickQSBrightnessController @VisibleForTesting constructor(
++    private val brightnessControllerFactory: () -> BrightnessController
++) : MirroredBrightnessController {
++
++    @Inject constructor(
++        brightnessControllerFactory: BrightnessController.Factory,
++        brightnessSliderControllerFactory: BrightnessSliderController.Factory,
++        quickQSPanel: QuickQSPanel
++    ) : this(brightnessControllerFactory = {
++            val slider = brightnessSliderControllerFactory.create(quickQSPanel.context,
++                    quickQSPanel)
++            slider.init()
++            quickQSPanel.setBrightnessView(slider.rootView)
++            brightnessControllerFactory.create(slider)
++        })
++
++    private var isListening = false
++    private var brightnessController: BrightnessController? = null
++    private var mirrorController: BrightnessMirrorController? = null
++
++    fun init(shouldUseSplitNotificationShade: Boolean) {
++        refreshVisibility(shouldUseSplitNotificationShade)
++    }
++
++    /**
++     * Starts/Stops listening for brightness changing events.
++     * It's fine to call this function even if slider is not visible (which would be the case for
++     * all small screen devices), it will just do nothing in that case
++     */
++    fun setListening(listening: Boolean) {
++        if (listening) {
++            // controller can be null when slider was never shown
++            if (!isListening && brightnessController != null) {
++                brightnessController?.registerCallbacks()
++                isListening = true
++            }
++        } else {
++            brightnessController?.unregisterCallbacks()
++            isListening = false
++        }
++    }
++
++    fun checkRestrictionAndSetEnabled() {
++        brightnessController?.checkRestrictionAndSetEnabled()
++    }
++
++    fun refreshVisibility(shouldUseSplitNotificationShade: Boolean) {
++        if (shouldUseSplitNotificationShade) {
++            showBrightnessSlider()
++        } else {
++            hideBrightnessSlider()
++        }
++    }
++
++    override fun setMirror(controller: BrightnessMirrorController) {
++        mirrorController = controller
++        mirrorController?.let { brightnessController?.setMirror(it) }
++    }
++
++    private fun hideBrightnessSlider() {
++        brightnessController?.hideSlider()
++    }
++
++    private fun showBrightnessSlider() {
++        if (brightnessController == null) {
++            brightnessController = brightnessControllerFactory()
++            mirrorController?.also { brightnessController?.setMirror(it) }
++            brightnessController?.registerCallbacks()
++            isListening = true
++        }
++        brightnessController?.showSlider()
++    }
++}
+diff --git a/packages/SystemUI/src/com/android/systemui/qs/QuickQSPanelController.java b/packages/SystemUI/src/com/android/systemui/qs/QuickQSPanelController.java
+index bc695bdd4e05498eb9751cc6ca29a34b3e6a21ef..40e6da171377af90f8243284a1495cdd2bbef2b6 100644
+--- a/packages/SystemUI/src/com/android/systemui/qs/QuickQSPanelController.java
++++ b/packages/SystemUI/src/com/android/systemui/qs/QuickQSPanelController.java
+@@ -20,6 +20,7 @@ import static com.android.systemui.media.dagger.MediaModule.QUICK_QS_PANEL;
+ import static com.android.systemui.qs.dagger.QSScopeModule.QS_USING_COLLAPSED_LANDSCAPE_MEDIA;
+ import static com.android.systemui.qs.dagger.QSScopeModule.QS_USING_MEDIA_PLAYER;
+ 
++import androidx.annotation.Nullable;
+ import androidx.annotation.VisibleForTesting;
+ 
+ import com.android.internal.logging.MetricsLogger;
+@@ -37,6 +38,8 @@ import com.android.systemui.res.R;
+ import com.android.systemui.scene.shared.flag.SceneContainerFlag;
+ import com.android.systemui.statusbar.policy.SplitShadeStateController;
+ import com.android.systemui.util.leak.RotationUtils;
++import com.android.systemui.settings.brightness.BrightnessMirrorHandler;
++import com.android.systemui.settings.brightness.MirrorController;
+ 
+ import kotlinx.coroutines.flow.StateFlow;
+ 
+@@ -56,6 +59,10 @@ public class QuickQSPanelController extends QSPanelControllerBase<QuickQSPanel>
+ 
+     private final MediaCarouselInteractor mMediaCarouselInteractor;
+ 
++    // brightness is visible only in split shade
++    private final QuickQSBrightnessController mBrightnessController;
++    private final BrightnessMirrorHandler mBrightnessMirrorHandler;
++
+     @Inject
+     QuickQSPanelController(QuickQSPanel view, QSHost qsHost,
+             QSCustomizerController qsCustomizerController,
+@@ -66,13 +73,17 @@ public class QuickQSPanelController extends QSPanelControllerBase<QuickQSPanel>
+             MetricsLogger metricsLogger, UiEventLogger uiEventLogger, QSLogger qsLogger,
+             DumpManager dumpManager, SplitShadeStateController splitShadeStateController,
+             Provider<QSLongPressEffect> longPressEffectProvider,
+-            MediaCarouselInteractor mediaCarouselInteractor
++            MediaCarouselInteractor mediaCarouselInteractor,
++            QuickQSBrightnessController quickQSBrightnessController,
++            @Named(QQS_FOOTER) FooterActionsController footerActionsController
+     ) {
+         super(view, qsHost, qsCustomizerController, usingMediaPlayer, mediaHost, metricsLogger,
+                 uiEventLogger, qsLogger, dumpManager, splitShadeStateController,
+                 longPressEffectProvider);
+         mUsingCollapsedLandscapeMediaProvider = usingCollapsedLandscapeMediaProvider;
+         mMediaCarouselInteractor = mediaCarouselInteractor;
++        mBrightnessController = quickQSBrightnessController;
++        mBrightnessMirrorHandler = new BrightnessMirrorHandler(mBrightnessController);
+     }
+ 
+     @Override
+@@ -82,6 +93,7 @@ public class QuickQSPanelController extends QSPanelControllerBase<QuickQSPanel>
+             updateMediaExpansion();
+             mMediaHost.setShowsOnlyActiveMedia(true);
+             mMediaHost.init(MediaHierarchyManager.LOCATION_QQS);
++            mBrightnessController.init(mShouldUseSplitNotificationShade);
+         }
+     }
+ 
+@@ -110,11 +122,13 @@ public class QuickQSPanelController extends QSPanelControllerBase<QuickQSPanel>
+     @Override
+     protected void onViewAttached() {
+         super.onViewAttached();
++        mBrightnessMirrorHandler.onQsPanelAttached();
+     }
+ 
+     @Override
+     protected void onViewDetached() {
+         super.onViewDetached();
++        mBrightnessMirrorHandler.onQsPanelDettached();
+     }
+ 
+     private void setMaxTiles(int parseNumTiles) {
+@@ -122,6 +136,12 @@ public class QuickQSPanelController extends QSPanelControllerBase<QuickQSPanel>
+         setTiles();
+     }
+ 
++    @Override
++    public void refreshAllTiles() {
++        mBrightnessController.checkRestrictionAndSetEnabled();
++        super.refreshAllTiles();
++    }
++
+     @Override
+     protected void onConfigurationChanged() {
+         int newMaxTiles = getResources().getInteger(R.integer.quick_qs_panel_max_tiles);
+@@ -130,6 +150,7 @@ public class QuickQSPanelController extends QSPanelControllerBase<QuickQSPanel>
+         }
+         if (!SceneContainerFlag.isEnabled()) {
+             updateMediaExpansion();
++            mBrightnessController.refreshVisibility(mShouldUseSplitNotificationShade);
+         }
+     }
+ 
+@@ -152,4 +173,8 @@ public class QuickQSPanelController extends QSPanelControllerBase<QuickQSPanel>
+     public int getNumQuickTiles() {
+         return mView.getNumQuickTiles();
+     }
++
++    public void setBrightnessMirror(@Nullable MirrorController brightnessMirrorController) {
++        mBrightnessMirrorHandler.setController(brightnessMirrorController);
++    }
+ }
+diff --git a/packages/SystemUI/tests/src/com/android/systemui/qs/QuickQSBrightnessControllerTest.kt b/packages/SystemUI/tests/src/com/android/systemui/qs/QuickQSBrightnessControllerTest.kt
+new file mode 100644
+index 0000000000000000000000000000000000000000..de1d86b08785bb468ce428828f5b7dc0fe162602
+--- /dev/null
++++ b/packages/SystemUI/tests/src/com/android/systemui/qs/QuickQSBrightnessControllerTest.kt
+@@ -0,0 +1,118 @@
++/*
++ * Copyright (C) 2021 The Android Open Source Project
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *      http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++package com.android.systemui.qs
++
++import androidx.test.filters.SmallTest
++import com.android.systemui.SysuiTestCase
++import com.android.systemui.settings.brightness.BrightnessController
++import com.android.systemui.statusbar.policy.BrightnessMirrorController
++import org.junit.Before
++import org.junit.Rule
++import org.junit.Test
++import org.mockito.Mock
++import org.mockito.Mockito.times
++import org.mockito.Mockito.verify
++import org.mockito.Mockito.never
++import org.mockito.Mockito.mock
++import org.mockito.junit.MockitoJUnit
++
++@SmallTest
++class QuickQSBrightnessControllerTest : SysuiTestCase() {
++
++    @Mock
++    lateinit var brightnessController: BrightnessController
++    @get:Rule
++    val mockito = MockitoJUnit.rule()
++
++    lateinit var quickQSBrightnessController: QuickQSBrightnessController
++
++    @Before
++    fun setUp() {
++        quickQSBrightnessController = QuickQSBrightnessController(
++                brightnessControllerFactory = { brightnessController })
++    }
++
++    @Test
++    fun testSliderIsShownWhenInitializedInSplitShade() {
++        quickQSBrightnessController.init(shouldUseSplitNotificationShade = true)
++
++        verify(brightnessController).showSlider()
++    }
++
++    @Test
++    fun testSliderIsShownWhenRefreshedInSplitShade() {
++        quickQSBrightnessController.refreshVisibility(shouldUseSplitNotificationShade = true)
++
++        verify(brightnessController, times(1)).showSlider()
++    }
++
++    @Test
++    fun testSliderIsHiddenWhenRefreshedInNonSplitShade() {
++        // needs to be shown first
++        quickQSBrightnessController.refreshVisibility(shouldUseSplitNotificationShade = true)
++        quickQSBrightnessController.refreshVisibility(shouldUseSplitNotificationShade = false)
++
++        verify(brightnessController).hideSlider()
++    }
++
++    @Test
++    fun testSliderChangesVisibilityWhenRotating() {
++        quickQSBrightnessController.refreshVisibility(shouldUseSplitNotificationShade = true)
++        verify(brightnessController, times(1)).showSlider()
++
++        quickQSBrightnessController.refreshVisibility(shouldUseSplitNotificationShade = false)
++        verify(brightnessController, times(1)).hideSlider()
++    }
++
++    @Test
++    fun testCallbacksAreRegisteredOnlyOnce() {
++        // this flow simulates expanding shade in portrait...
++        quickQSBrightnessController.setListening(true)
++        quickQSBrightnessController.refreshVisibility(shouldUseSplitNotificationShade = false)
++        // ... and rotating to landscape/split shade where slider is visible
++        quickQSBrightnessController.refreshVisibility(shouldUseSplitNotificationShade = true)
++
++        verify(brightnessController, times(1)).registerCallbacks()
++    }
++
++    @Test
++    fun testCallbacksAreRegisteredOnlyOnceWhenRotatingPhone() {
++        quickQSBrightnessController.setListening(true)
++        quickQSBrightnessController.refreshVisibility(shouldUseSplitNotificationShade = true)
++        quickQSBrightnessController.refreshVisibility(shouldUseSplitNotificationShade = false)
++        quickQSBrightnessController.refreshVisibility(shouldUseSplitNotificationShade = true)
++
++        verify(brightnessController, times(1)).registerCallbacks()
++    }
++
++    @Test
++    fun testCallbacksAreNotRegisteredWhenSliderNotVisible() {
++        quickQSBrightnessController.setListening(true)
++        quickQSBrightnessController.refreshVisibility(shouldUseSplitNotificationShade = false)
++
++        verify(brightnessController, never()).registerCallbacks()
++    }
++
++    @Test
++    fun testMirrorIsSetWhenSliderIsShown() {
++        val mirrorController = mock(BrightnessMirrorController::class.java)
++        quickQSBrightnessController.setMirror(mirrorController)
++        quickQSBrightnessController.refreshVisibility(shouldUseSplitNotificationShade = true)
++
++        verify(brightnessController).setMirror(mirrorController)
++    }
++}
+\ No newline at end of file

@@ -1,0 +1,20 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Pranav Vashi <neobuddy89@gmail.com>
+Date: Fri, 1 Jul 2022 10:55:17 +0800
+Subject: [PATCH] AndroidManifest: Add permission to hold wake lock
+
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+Change-Id: I4c38b4605337b8273cc9c7ecc8492b9877e3e9e0
+
+diff --git a/AndroidManifest.xml b/AndroidManifest.xml
+index 3b74b931ea9ab4fa6fcb86dd8a7d16e6480a0ec0..46993871c05f3feb0633b6f7b133e11297319244 100644
+--- a/AndroidManifest.xml
++++ b/AndroidManifest.xml
+@@ -148,6 +148,7 @@
+     <uses-permission android:name="android.permission.GET_BACKGROUND_INSTALLED_PACKAGES" />
+     <uses-permission android:name="android.permission.SATELLITE_COMMUNICATION" />
+     <uses-permission android:name="android.permission.READ_SYSTEM_GRAMMATICAL_GENDER" />
++    <uses-permission android:name="android.permission.WAKE_LOCK" />
+ 
+     <application
+             android:name=".SettingsApplication"

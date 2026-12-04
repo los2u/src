@@ -1,0 +1,59 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Evan Laird <evanlaird@google.com>
+Date: Thu, 28 Mar 2024 20:48:11 +0530
+Subject: [PATCH] change the initialization order for adding overlays
+
+ScreenDecorations adds "overlay" views to the window hierarchy, which
+house the appropriate decorations for various pieces of SystemUI. This
+change simply swaps the order in which we initalize those overlays such
+that the HWC overlay (special hardware-accelerated layers), if
+available, are always added last and are thus at the highest z-index.
+
+The reasoning for this is that some display pipelines are optimized to
+only process a HWC layer if it is on top.
+
+Note that this change means that any UI hosted in a software layer can
+potentially be covered by the HWC layer which is now on-top. This
+shouldn't be an issue in practice.
+
+Test: on device with HWC support, launch camera app and verify from
+SurfaceFlinger dumpsys that the HWC layers have the highest z-index
+Bug: 313038036
+Flag: NONE
+
+Change-Id: I2e88774db0a40918c7f0be580ff66fe7a2093798
+CRs-Fixed: 3657031
+
+diff --git a/packages/SystemUI/src/com/android/systemui/ScreenDecorations.java b/packages/SystemUI/src/com/android/systemui/ScreenDecorations.java
+index 66b3e189b6c954f648dc68a498c44008c1339d5a..4e3749eac2ac2e1c390cfb9f4f28d22133c0117f 100644
+--- a/packages/SystemUI/src/com/android/systemui/ScreenDecorations.java
++++ b/packages/SystemUI/src/com/android/systemui/ScreenDecorations.java
+@@ -643,12 +643,8 @@ public class ScreenDecorations implements
+             List<DecorProvider> decorProviders = getProviders(mHwcScreenDecorationSupport != null);
+             removeRedundantOverlayViews(decorProviders);
+ 
+-            if (mHwcScreenDecorationSupport != null) {
+-                createHwcOverlay();
+-            } else {
+-                removeHwcOverlay();
+-            }
+-
++            // Overlays are added in 2 steps: first the standard overlays. Then, if applicable, the
++            // HWC overlays. This ensures that the HWC overlays are always on top
+             boolean[] hasCreatedOverlay = new boolean[BOUNDS_POSITION_LENGTH];
+             final boolean shouldOptimizeVisibility = shouldOptimizeVisibility();
+             Integer bound;
+@@ -665,6 +661,13 @@ public class ScreenDecorations implements
+                 }
+             }
+ 
++            // Adding the HWC overlays second so they are on top by default
++            if (mHwcScreenDecorationSupport != null) {
++                createHwcOverlay();
++            } else {
++                removeHwcOverlay();
++            }
++
+             if (shouldOptimizeVisibility) {
+                 mDotViewController.setShowingListener(mPrivacyDotShowingListener);
+             } else {

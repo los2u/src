@@ -1,0 +1,22 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Danny Lin <danny@kdrag0n.dev>
+Date: Tue, 5 Oct 2021 19:49:52 -0700
+Subject: [PATCH] SystemUI: Speed up actions expansion animation
+
+400 ms feels too long for this, especially when the actions already take
+so long to show up due to how long saving the screenshot takes.
+
+Change-Id: I67a874adeb42cbde31e9b4f7bddc59481dc2f69f
+
+diff --git a/packages/SystemUI/src/com/android/systemui/screenshot/MessageContainerController.kt b/packages/SystemUI/src/com/android/systemui/screenshot/MessageContainerController.kt
+index 28bff51dc041a5064c8d83104789625c652c1efd..e99ee8bd940e33319b03333a54947ea08796be95 100644
+--- a/packages/SystemUI/src/com/android/systemui/screenshot/MessageContainerController.kt
++++ b/packages/SystemUI/src/com/android/systemui/screenshot/MessageContainerController.kt
+@@ -123,6 +123,6 @@ constructor(
+     }
+ 
+     companion object {
+-        const val MESSAGE_EXPANSION_DURATION_MS: Long = 400
++        const val MESSAGE_EXPANSION_DURATION_MS: Long = 300
+     }
+ }

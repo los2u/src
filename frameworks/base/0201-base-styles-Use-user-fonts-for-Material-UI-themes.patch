@@ -1,0 +1,212 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Danny Lin <danny@kdrag0n.dev>
+Date: Wed, 7 Jul 2021 21:17:08 -0700
+Subject: [PATCH] base: styles: Use user fonts for Material UI themes
+
+Only using user-selected fonts for a subset of system apps leads to an
+inconsistent visual experience, so apply them to the system's Material
+UI themes for consistency.
+
+[ghostrider-reborn: revise for android 12]
+
+Co-authored-by: Adithya R <gh0strider.2k18.reborn@gmail.com>
+Change-Id: Ib0be558530ae101fae2a5c9e05610659a87cbae9
+
+diff --git a/core/res/res/layout/accessibility_enable_service_warning.xml b/core/res/res/layout/accessibility_enable_service_warning.xml
+index 01ef10177c5a3bdf8d835ed394322f4a8446c0da..84520a28228f63aebda771838279f47fea249ee7 100644
+--- a/core/res/res/layout/accessibility_enable_service_warning.xml
++++ b/core/res/res/layout/accessibility_enable_service_warning.xml
+@@ -51,7 +51,7 @@
+                 android:gravity="center"
+                 android:textSize="20sp"
+                 android:textColor="?android:attr/textColorPrimary"
+-                android:fontFamily="google-sans-medium"/>
++                android:fontFamily="@string/config_headlineFontFamilyMedium"/>
+ 
+             <TextView
+                 android:id="@+id/accessibility_permissionDialog_description"
+diff --git a/core/res/res/layout/time_picker_material.xml b/core/res/res/layout/time_picker_material.xml
+index 75973798219ef1024121e8a734df4f152bbfd966..ee733f1f39e868a44e8e305261cfac00fb89ac44 100644
+--- a/core/res/res/layout/time_picker_material.xml
++++ b/core/res/res/layout/time_picker_material.xml
+@@ -44,7 +44,7 @@
+         android:paddingTop="20dp"
+         android:paddingBottom="20dp"
+         android:includeFontPadding="false"
+-        android:fontFamily="sans-serif-medium"
++        android:fontFamily="@string/config_bodyFontFamilyMedium"
+         android:textSize="34sp"
+         android:textColor="@color/white"
+         android:text="@string/time_picker_header_text"/>
+diff --git a/core/res/res/values/config.xml b/core/res/res/values/config.xml
+index 559ac0bb98ac1a891b6dff12830c03c99fd97598..0ef988b3f6c2a18bdc5f3ce15f7f477e25961eb8 100644
+--- a/core/res/res/values/config.xml
++++ b/core/res/res/values/config.xml
+@@ -5078,7 +5078,7 @@
+     <integer translatable="false" name="config_storageManagerDaystoRetainDefault">90</integer>
+ 
+     <!-- Name of a font family to use for headlines. If empty, falls back to platform default -->
+-    <string name="config_headlineFontFamily" translatable="false"></string>
++    <string name="config_headlineFontFamily" translatable="false">@string/config_bodyFontFamily</string>
+     <!-- Allows setting custom fontFeatureSettings on specific text. -->
+     <string name="config_headlineFontFeatureSettings" translatable="false"></string>
+ 
+@@ -5163,7 +5163,7 @@
+     <!-- Controls whether system buttons use all caps for text -->
+     <bool name="config_buttonTextAllCaps">true</bool>
+     <!-- Name of the font family used for system surfaces where the font should use medium weight -->
+-    <string name="config_headlineFontFamilyMedium" translateable="false">@string/font_family_button_material</string>
++    <string name="config_headlineFontFamilyMedium" translateable="false">@string/config_bodyFontFamilyMedium</string>
+     <!-- Name of a font family to use for body text. -->
+     <string name="config_bodyFontFamily" translatable="false">sans-serif</string>
+     <!-- Name of a font family to use for medium body text. -->
+diff --git a/core/res/res/values/donottranslate_material.xml b/core/res/res/values/donottranslate_material.xml
+index 9cf9f6cfa86df6c717bb9c38faefdcfb26197e57..013b9a8ecb9ef9a651c630b20d2a020d4b37461c 100644
+--- a/core/res/res/values/donottranslate_material.xml
++++ b/core/res/res/values/donottranslate_material.xml
+@@ -17,16 +17,16 @@
+ <resources>
+ 
+     <string name="font_family_display_4_material">sans-serif-light</string>
+-    <string name="font_family_display_3_material">sans-serif</string>
+-    <string name="font_family_display_2_material">sans-serif</string>
+-    <string name="font_family_display_1_material">sans-serif</string>
+-    <string name="font_family_headline_material">sans-serif</string>
+-    <string name="font_family_title_material">sans-serif-medium</string>
+-    <string name="font_family_subhead_material">sans-serif</string>
+-    <string name="font_family_menu_material">sans-serif</string>
+-    <string name="font_family_body_2_material">sans-serif-medium</string>
+-    <string name="font_family_body_1_material">sans-serif</string>
+-    <string name="font_family_caption_material">sans-serif</string>
+-    <string name="font_family_button_material">sans-serif-medium</string>
++    <string name="font_family_display_3_material">@string/config_bodyFontFamily</string>
++    <string name="font_family_display_2_material">@string/config_bodyFontFamily</string>
++    <string name="font_family_display_1_material">@string/config_bodyFontFamily</string>
++    <string name="font_family_headline_material">@string/config_headlineFontFamily</string>
++    <string name="font_family_title_material">@string/config_headlineFontFamilyMedium</string>
++    <string name="font_family_subhead_material">@string/config_bodyFontFamily</string>
++    <string name="font_family_menu_material">@string/config_bodyFontFamily</string>
++    <string name="font_family_body_2_material">@string/config_bodyFontFamilyMedium</string>
++    <string name="font_family_body_1_material">@string/config_bodyFontFamily</string>
++    <string name="font_family_caption_material">@string/config_bodyFontFamily</string>
++    <string name="font_family_button_material">@string/config_bodyFontFamilyMedium</string>
+ 
+ </resources>
+diff --git a/core/res/res/values/styles.xml b/core/res/res/values/styles.xml
+index 579dc91d2ca102f3fbe466060a6c1c05a21594c6..90a3780ee4f26344b23e0dd3abf4f1699c8add2d 100644
+--- a/core/res/res/values/styles.xml
++++ b/core/res/res/values/styles.xml
+@@ -997,7 +997,7 @@ please see styles_device_defaults.xml.
+     </style>
+ 
+     <style name="TextAppearance.Tooltip">
+-        <item name="fontFamily">sans-serif</item>
++        <item name="fontFamily">@*android:string/config_bodyFontFamily</item>
+         <item name="textSize">?android:attr/tooltipFontSize</item>
+     </style>
+ 
+diff --git a/core/res/res/values/styles_material.xml b/core/res/res/values/styles_material.xml
+index 73681d26f2975b29e006a949da2ba867f51058d3..dab58c33329d76e351c0da00e9a1816a23b0e8af 100644
+--- a/core/res/res/values/styles_material.xml
++++ b/core/res/res/values/styles_material.xml
+@@ -429,7 +429,7 @@ please see styles_device_defaults.xml.
+     <style name="TextAppearance.Material.TimePicker.InputHeader" parent="TextAppearance.Material">
+         <item name="textSize">@dimen/text_size_display_1_material</item>
+         <item name="textColor">@color/white</item>
+-        <item name="fontFamily">sans-serif-medium</item>
++        <item name="fontFamily">@string/config_bodyFontFamilyMedium</item>
+     </style>
+ 
+     <style name="TextAppearance.Material.TimePicker.InputField" parent="TextAppearance.Material">
+@@ -438,31 +438,31 @@ please see styles_device_defaults.xml.
+ 
+     <style name="TextAppearance.Material.TimePicker.PromptLabel" parent="TextAppearance.Material">
+         <item name="textSize">@dimen/timepicker_text_size_normal</item>
+-        <item name="fontFamily">sans-serif-medium</item>
++        <item name="fontFamily">@string/config_bodyFontFamilyMedium</item>
+     </style>
+ 
+     <style name="TextAppearance.Material.DatePicker.YearLabel" parent="TextAppearance.Material">
+         <item name="textColor">@color/primary_text_secondary_when_activated_material_inverse</item>
+         <item name="textSize">@dimen/date_picker_year_label_size</item>
+-        <item name="fontFamily">sans-serif-medium</item>
++        <item name="fontFamily">@string/config_bodyFontFamilyMedium</item>
+     </style>
+ 
+     <style name="TextAppearance.Material.DatePicker.DateLabel" parent="TextAppearance.Material">
+         <item name="textColor">@color/primary_text_secondary_when_activated_material_inverse</item>
+         <item name="textSize">@dimen/date_picker_date_label_size</item>
+-        <item name="fontFamily">sans-serif-medium</item>
++        <item name="fontFamily">@string/config_bodyFontFamilyMedium</item>
+     </style>
+ 
+     <style name="TextAppearance.Material.DatePicker.List.YearLabel" parent="TextAppearance.Material">
+         <item name="textColor">?attr/textColorPrimary</item>
+         <item name="textSize">@dimen/datepicker_list_year_label_size</item>
+-        <item name="fontFamily">sans-serif</item>
++        <item name="fontFamily">@string/config_bodyFontFamily</item>
+     </style>
+ 
+     <style name="TextAppearance.Material.DatePicker.List.YearLabel.Activated">
+         <item name="textColor">?attr/colorControlActivated</item>
+         <item name="textSize">@dimen/datepicker_list_year_activated_label_size</item>
+-        <item name="fontFamily">sans-serif-medium</item>
++        <item name="fontFamily">@string/config_bodyFontFamilyMedium</item>
+     </style>
+ 
+     <style name="TextAppearance.Material.Notification">
+@@ -474,13 +474,13 @@ please see styles_device_defaults.xml.
+ 
+     <style name="TextAppearance.Material.Notification.Title">
+         <item name="textColor">@color/notification_primary_text_color_current</item>
+-        <item name="fontFamily">sans-serif-medium</item>
++        <item name="fontFamily">@string/config_bodyFontFamilyMedium</item>
+         <item name="textSize">@dimen/notification_title_text_size</item>
+     </style>
+ 
+     <style name="TextAppearance.Material.Notification.BigTitle">
+         <item name="textColor">@color/notification_primary_text_color_current</item>
+-        <item name="fontFamily">sans-serif-medium</item>
++        <item name="fontFamily">@string/config_bodyFontFamilyMedium</item>
+         <item name="textSize">@dimen/notification_big_title_text_size</item>
+     </style>
+ 
+diff --git a/libs/WindowManager/Shell/res/layout/one_handed_tutorial.xml b/libs/WindowManager/Shell/res/layout/one_handed_tutorial.xml
+index d29ed8b5a9eca48b838c8a77dc4e5b50190e2316..8835289c163ea124b13f0735fb522b78c24ab44b 100644
+--- a/libs/WindowManager/Shell/res/layout/one_handed_tutorial.xml
++++ b/libs/WindowManager/Shell/res/layout/one_handed_tutorial.xml
+@@ -42,7 +42,7 @@
+         android:layout_marginBottom="0dp"
+         android:gravity="center_horizontal"
+         android:textAlignment="center"
+-        android:fontFamily="google-sans-medium"
++        android:fontFamily="@*android:string/config_headlineFontFamily"
+         android:text="@string/one_handed_tutorial_title"
+         android:textSize="16sp"
+         android:textColor="@android:color/white"/>
+diff --git a/packages/SettingsLib/LayoutPreference/res/values/styles.xml b/packages/SettingsLib/LayoutPreference/res/values/styles.xml
+index c9d35975a907ebe9fc3fc74971d5cdc3599a1b04..f5412f0ba98b371a9d450d7ce540a79c45140a04 100644
+--- a/packages/SettingsLib/LayoutPreference/res/values/styles.xml
++++ b/packages/SettingsLib/LayoutPreference/res/values/styles.xml
+@@ -82,7 +82,7 @@
+         <item name="android:layout_gravity">center</item>
+         <item name="android:textSize">18sp</item>
+         <item name="android:textColor">?android:attr/textColorPrimary</item>
+-        <item name="android:fontFamily">google-sans-medium</item>
++        <item name="android:fontFamily">@*android:string/config_headlineFontFamilyMedium</item>
+         <item name="android:layout_marginTop">8dp</item>
+     </style>
+ </resources>
+diff --git a/packages/SystemUI/res/layout/contaminant_dialog.xml b/packages/SystemUI/res/layout/contaminant_dialog.xml
+index 5f8c305322552f6d065a33b12a756daa7299c28d..230df6ceb13883c0919efd48d5ddc42f1d3222c6 100644
+--- a/packages/SystemUI/res/layout/contaminant_dialog.xml
++++ b/packages/SystemUI/res/layout/contaminant_dialog.xml
+@@ -32,7 +32,7 @@
+         android:paddingTop="18dp"
+         android:paddingBottom="18dp"
+         android:textAlignment="center"
+-        android:fontFamily="google-sans-medium"
++        android:fontFamily="@*android:string/config_headlineFontFamilyMedium"
+         android:textSize="20sp"
+         android:textStyle="bold"
+         android:textColor="?android:attr/textColorPrimary"/>

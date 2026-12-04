@@ -1,0 +1,57 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Frankie Chang <frankiec@nvidia.com>
+Date: Sun, 9 Mar 2025 21:11:51 +0800
+Subject: [PATCH] PowerStats: Extend the MAX_STATS_ARRAY_LENGTH
+
+Shrink the bits of parcel version to extend the MAX_STATS_ARRAY_LENGTH
+to prevent the OOB of MAX_STATS_ARRAY_LENGTH when the number of cpu frequencies
+exceeds the original MAX_STATS_ARRAY_LENGTH.
+
+Google: 3480310
+Change-Id: Iba678056d1ba81b6ddc98eb817721e11bb0499a9
+
+diff --git a/core/java/com/android/internal/os/PowerStats.java b/core/java/com/android/internal/os/PowerStats.java
+index aafef6c8b5fd9bab06464048f0c223bb2836c730..44424d7647537f756b8571868dc72089152beb13 100644
+--- a/core/java/com/android/internal/os/PowerStats.java
++++ b/core/java/com/android/internal/os/PowerStats.java
+@@ -52,12 +52,12 @@ public final class PowerStats {
+ 
+     private static final BatteryStatsHistory.VarintParceler VARINT_PARCELER =
+             new BatteryStatsHistory.VarintParceler();
+-    private static final byte PARCEL_FORMAT_VERSION = 2;
++    private static final byte PARCEL_FORMAT_VERSION = 3;
+ 
+-    private static final int PARCEL_FORMAT_VERSION_MASK = 0x000000FF;
++    private static final int PARCEL_FORMAT_VERSION_MASK = 0x0000003F;
+     private static final int PARCEL_FORMAT_VERSION_SHIFT =
+             Integer.numberOfTrailingZeros(PARCEL_FORMAT_VERSION_MASK);
+-    private static final int STATS_ARRAY_LENGTH_MASK = 0x0000FF00;
++    private static final int STATS_ARRAY_LENGTH_MASK = 0x0000FFC0;
+     private static final int STATS_ARRAY_LENGTH_SHIFT =
+             Integer.numberOfTrailingZeros(STATS_ARRAY_LENGTH_MASK);
+     public static final int MAX_STATS_ARRAY_LENGTH =
+diff --git a/services/core/jni/com_android_server_power_stats_CpuPowerStatsCollector.cpp b/services/core/jni/com_android_server_power_stats_CpuPowerStatsCollector.cpp
+index cac13ebef410a6f12e3630e4a3d8762bedcd7477..1991317ecab5f2297941ca55e76f823e7224e6ff 100644
+--- a/services/core/jni/com_android_server_power_stats_CpuPowerStatsCollector.cpp
++++ b/services/core/jni/com_android_server_power_stats_CpuPowerStatsCollector.cpp
+@@ -113,7 +113,7 @@ static jlong nativeReadCpuStats(JNIEnv *env, [[maybe_unused]] jobject zis, jobje
+ static int flatten(JNIEnv *env, const std::vector<std::vector<uint64_t>> &times,
+                    jlongArray outArray) {
+     ScopedLongArrayRW scopedOutArray(env, outArray);
+-    const uint8_t scalingStepCount = scopedOutArray.size();
++    const uint32_t scalingStepCount = scopedOutArray.size();
+     uint64_t *out = reinterpret_cast<uint64_t *>(scopedOutArray.get());
+     uint32_t scalingStep = 0;
+     for (const auto &subVec : times) {
+@@ -136,9 +136,9 @@ static int combineByBracket(JNIEnv *env, const std::vector<std::vector<uint64_t>
+                             jlongArray outBrackets) {
+     ScopedLongArrayRW scopedOutBrackets(env, outBrackets);
+     uint64_t *brackets = reinterpret_cast<uint64_t *>(scopedOutBrackets.get());
+-    const uint8_t statsSize = scopedOutBrackets.size();
++    const uint32_t statsSize = scopedOutBrackets.size();
+     memset(brackets, 0, statsSize * sizeof(uint64_t));
+-    const uint8_t scalingStepCount = scopedScalingStepToPowerBracketMap.size();
++    const uint32_t scalingStepCount = scopedScalingStepToPowerBracketMap.size();
+ 
+     uint32_t scalingStep = 0;
+     for (const auto &subVec : times) {

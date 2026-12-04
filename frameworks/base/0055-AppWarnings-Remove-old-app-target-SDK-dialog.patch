@@ -1,0 +1,26 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Danny Lin <danny@kdrag0n.dev>
+Date: Thu, 18 Aug 2022 12:42:54 +0800
+Subject: [PATCH] AppWarnings: Remove old app target SDK dialog
+
+If an app is old, users should already know that, and there's usually no
+point in warning them about it because they would already be using a
+newer version if one existed. Sometimes, using an old app is necessary
+for one reason or another, so remove this annoyance and let the user use
+their old app in peace.
+
+Change-Id: I1a3021f0f9bec1ab6ff7641776391e1bd4c3cc49
+
+diff --git a/services/core/java/com/android/server/wm/AppWarnings.java b/services/core/java/com/android/server/wm/AppWarnings.java
+index 601b17c46c0361b06888c7f21a1abf60770e0c1c..9886785fafd29eba87ad29098f16596cfdfaeea3 100644
+--- a/services/core/java/com/android/server/wm/AppWarnings.java
++++ b/services/core/java/com/android/server/wm/AppWarnings.java
+@@ -276,8 +276,6 @@ class AppWarnings {
+     public void onStartActivity(ActivityRecord r) {
+         showUnsupportedCompileSdkDialogIfNeeded(r);
+         showUnsupportedDisplaySizeDialogIfNeeded(r);
+-        showDeprecatedTargetDialogIfNeeded(r);
+-        showDeprecatedAbiDialogIfNeeded(r);
+         if (Flags.appCompatOption16kb()) {
+             showPageSizeMismatchDialogIfNeeded(r);
+         }

@@ -1,0 +1,26 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Vala Zadeh <quic_vzadeh@quicinc.com>
+Date: Thu, 18 Apr 2024 10:57:09 +0800
+Subject: [PATCH] SystemUI: Fix incorrect text shown at PUK lock screen
+
+This fixes the incorrect text shown on the PUK screen when user entered
+an incorrect PIN 3 times, entered the PUK and the new PIN, removed and
+reinserted the SIM and entered an incorrect PIN 3 times. At this point,
+the UE should show "Enter PUK code to continue", but it instead showed "Unlocking SIM card...".
+
+Change-Id: Ic9c6b185301d3215ad39cb8e40931d0365b47faa
+CRs-Fixed: 3382789
+
+diff --git a/packages/SystemUI/src/com/android/keyguard/KeyguardSimPukViewController.java b/packages/SystemUI/src/com/android/keyguard/KeyguardSimPukViewController.java
+index 9adc5bae1adaeb4043ae67122890ac5de46633e6..8b175537772eb4db3a57fd8968837b831ef72a76 100644
+--- a/packages/SystemUI/src/com/android/keyguard/KeyguardSimPukViewController.java
++++ b/packages/SystemUI/src/com/android/keyguard/KeyguardSimPukViewController.java
+@@ -244,7 +244,7 @@ public class KeyguardSimPukViewController
+                 else {
+                     Log.d(TAG, "onSimCheckResponse " + " empty One result "
+                             + result.toString());
+-                    if (result.getAttemptsRemaining() >= 0) {
++                    if (result.getAttemptsRemaining() > 0) {
+                         mRemainingAttempts = result.getAttemptsRemaining();
+                         mMessageAreaController.setMessage(
+                                 mView.getPukPasswordErrorMessage(

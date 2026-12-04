@@ -1,0 +1,42 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Santosh Rotti <quic_srotti@quicinc.com>
+Date: Fri, 28 Feb 2025 15:41:51 +0530
+Subject: [PATCH] LE AUDIO : Do not reset A2dpSuspended flag during call
+
+Issue: While switching the active device during a call from HFP to an
+LE AUDIO, headset service active device is set to null.
+This leads to the A2dpSuspended flag being reset,
+causing A2DP to start during the call.
+
+Fix: Do not reset the A2dpSuspended flag during the call. Instead,
+reset it after the AudioDevice is added to the LE audio service.
+
+Change-Id: I4072ee85d5148828208821e31985cbf58f4b6978
+CRs-Fixed: 4050722
+
+diff --git a/services/core/java/com/android/server/audio/BtHelper.java b/services/core/java/com/android/server/audio/BtHelper.java
+index b4212641346f5a03a9ad5354f3a718c0c95a5be7..a4b42a4c99ee08bf3de96643e37bb7ff2bb2682d 100644
+--- a/services/core/java/com/android/server/audio/BtHelper.java
++++ b/services/core/java/com/android/server/audio/BtHelper.java
+@@ -48,6 +48,7 @@ import android.media.AudioManager;
+ import android.media.AudioManager.AudioDeviceCategory;
+ import android.media.AudioSystem;
+ import android.media.BluetoothProfileConnectionInfo;
++import android.telecom.TelecomManager;
+ import android.os.Binder;
+ import android.os.Bundle;
+ import android.os.UserHandle;
+@@ -582,7 +583,12 @@ public class BtHelper {
+     /*package*/ void resetBluetoothSco() {
+         mScoAudioState = SCO_STATE_INACTIVE;
+         broadcastScoConnectionState(AudioManager.SCO_AUDIO_STATE_DISCONNECTED);
+-        mDeviceBroker.clearA2dpSuspended(false /* internalOnly */);
++
++        TelecomManager telecomManager =
++                (TelecomManager) mContext.getSystemService(Context.TELECOM_SERVICE);
++        if (telecomManager == null || !telecomManager.isInCall()) {
++            mDeviceBroker.clearA2dpSuspended(false /* internalOnly */);
++        }
+         mDeviceBroker.clearLeAudioSuspended(false /* internalOnly */);
+         mDeviceBroker.setBluetoothScoOn(false, "resetBluetoothSco");
+     }

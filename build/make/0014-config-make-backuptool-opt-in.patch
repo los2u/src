@@ -1,0 +1,20 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: fukiame <fukiame@proton.me>
+Date: Fri, 8 May 2026 02:28:54 +0700
+Subject: [PATCH] config: make backuptool opt in
+
+Signed-off-by: fukiame <fukiame@proton.me>
+
+diff --git a/core/Makefile b/core/Makefile
+index 82f93d84f6fa791400ad81877f4fb0cb904c2efc..2be7fdd207aaad1d2c5600ae6a1a78928706c417 100644
+--- a/core/Makefile
++++ b/core/Makefile
+@@ -7223,7 +7223,7 @@ INTERNAL_OTA_METADATA := $(PRODUCT_OUT)/ota_metadata
+ 
+ $(call declare-0p-target,$(INTERNAL_OTA_METADATA))
+ 
+-ifneq ($(TARGET_SKIP_BACKUPTOOL),true)
++ifeq ($(TARGET_BUILD_BACKUPTOOL),true)
+ ifeq ($(TARGET_BUILD_VARIANT),user)
+     $(INTERNAL_OTA_PACKAGE_TARGET): backuptool := false
+ else

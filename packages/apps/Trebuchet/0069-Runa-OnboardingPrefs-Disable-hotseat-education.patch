@@ -1,0 +1,24 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: rmp22 <195054967+rmp22@users.noreply.github.com>
+Date: Sat, 2 Aug 2025 11:00:28 +0800
+Subject: [PATCH] Runa: OnboardingPrefs: Disable hotseat education
+
+hotseat education causes random blocking of inputs caused by showEdu() calls
+
+Change-Id: Ia3c7a9368776f754c635aeec808880356725849d
+Signed-off-by: rmp22 <195054967+rmp22@users.noreply.github.com>
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+
+diff --git a/src/com/android/launcher3/util/OnboardingPrefs.kt b/src/com/android/launcher3/util/OnboardingPrefs.kt
+index 771594ea9d21a3826f132d8b7c20f7f9bbbac714..9634a00913aa923791e34b273c0db75acab95309 100644
+--- a/src/com/android/launcher3/util/OnboardingPrefs.kt
++++ b/src/com/android/launcher3/util/OnboardingPrefs.kt
+@@ -68,7 +68,7 @@ object OnboardingPrefs {
+     @JvmField val HOME_BOUNCE_COUNT = CountedItem("launcher.home_bounce_count", 3)
+ 
+     @JvmField
+-    val HOTSEAT_DISCOVERY_TIP_COUNT = CountedItem("launcher.hotseat_discovery_tip_count", 5)
++    val HOTSEAT_DISCOVERY_TIP_COUNT = CountedItem("launcher.hotseat_discovery_tip_count", 0)
+ 
+     @JvmField val ALL_APPS_VISITED_COUNT = CountedItem("launcher.all_apps_visited_count", 20)
+ 

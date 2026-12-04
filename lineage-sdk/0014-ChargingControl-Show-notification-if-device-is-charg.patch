@@ -1,0 +1,25 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: tavukkdoner <166294260+tavukkdoner@users.noreply.github.com>
+Date: Mon, 24 Mar 2025 10:49:03 +0200
+Subject: [PATCH] ChargingControl: Show notification if device is charging
+
+Enable charge control mode
+Set limit to 80% (default value)
+Charge to 80% and unplug and restart the device, then there is a charge control notification but the device is not charging
+
+diff --git a/lineage/lib/main/java/org/lineageos/platform/internal/health/ChargingControlController.java b/lineage/lib/main/java/org/lineageos/platform/internal/health/ChargingControlController.java
+index a3859f2669593ef6eee68de9a35d4351de4bcc6d..2ebd00d399fba3f0ef63c3d2e21fdd8e202596c2 100644
+--- a/lineage/lib/main/java/org/lineageos/platform/internal/health/ChargingControlController.java
++++ b/lineage/lib/main/java/org/lineageos/platform/internal/health/ChargingControlController.java
+@@ -435,8 +435,10 @@ public class ChargingControlController extends LineageHealthFeature {
+         mCurrentProvider.enable();
+ 
+         if (mode == MODE_LIMIT) {
+-            if (mCurrentProvider.update(mBatteryPct, limit)) {
++            if (mCurrentProvider.update(mBatteryPct, limit) && mIsPowerConnected) {
+                 mChargingNotification.post(limit, mBatteryPct >= limit);
++            } else {
++                mChargingNotification.cancel();
+             }
+         } else {
+             ChargeTime chargeTime = getChargeTime();

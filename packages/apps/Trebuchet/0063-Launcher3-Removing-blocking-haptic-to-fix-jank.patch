@@ -1,0 +1,31 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: rmp22 <195054967+rmp22@users.noreply.github.com>
+Date: Wed, 19 Nov 2025 21:03:28 +0800
+Subject: [PATCH] Launcher3: Removing blocking haptic to fix jank
+
+Change-Id: I5a81fdfe8d40d3578d43e2e39d1436e596a6cf12
+
+diff --git a/src/com/android/launcher3/allapps/AllAppsTransitionController.java b/src/com/android/launcher3/allapps/AllAppsTransitionController.java
+index 7a8f8208617b5595d6cecb5d2ab856ffa997ac97..05e049cae016bc043f87f97f29bfad4e73980566 100644
+--- a/src/com/android/launcher3/allapps/AllAppsTransitionController.java
++++ b/src/com/android/launcher3/allapps/AllAppsTransitionController.java
+@@ -371,19 +371,6 @@ public class AllAppsTransitionController
+         builder.add(anim);
+ 
+         setAlphas(toState, config, builder);
+-        // This controls both haptics for tapping on QSB and going to all apps.
+-        if (ALL_APPS.equals(toState) && mLauncher.isInState(NORMAL)) {
+-            if (Flags.msdlFeedback()) {
+-                if (config.isUserControlled()) {
+-                    mMSDLPlayerWrapper.playToken(MSDLToken.SWIPE_THRESHOLD_INDICATOR);
+-                } else {
+-                    mMSDLPlayerWrapper.playToken(MSDLToken.TAP_HIGH_EMPHASIS);
+-                }
+-            } else {
+-                mLauncher.getAppsView().performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY,
+-                        HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING);
+-            }
+-        }
+     }
+ 
+     public Animator createSpringAnimation(float... progressValues) {

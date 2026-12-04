@@ -1,0 +1,166 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: someone5678 <nemui3353@gmail.com>
+Date: Sun, 13 Aug 2023 22:16:38 +0900
+Subject: [PATCH] Settings: HideDeveloperStatus: Add "Show system" menu
+
+* Based on ManageApplications.java
+
+Change-Id: Ie13fab41561eb51e0cf940714cbb2df393809b03
+
+diff --git a/res/menu/hide_developer_status_menu.xml b/res/menu/hide_developer_status_menu.xml
+index d625715198aee187a09c3f6d1ad060dc2860349d..d0b638028a9f29ab00f983b40a4ed4965483df96 100644
+--- a/res/menu/hide_developer_status_menu.xml
++++ b/res/menu/hide_developer_status_menu.xml
+@@ -24,4 +24,13 @@
+         android:showAsAction="ifRoom|collapseActionView"
+         android:title="@string/search"
+         tools:ignore="AppCompatResource" />
++
++    <item
++        android:id="@+id/show_system"
++        android:title="@string/menu_show_system"
++        android:showAsAction="never" />
++    <item
++        android:id="@+id/hide_system"
++        android:title="@string/menu_hide_system"
++        android:showAsAction="never" />
+ </menu>
+diff --git a/res/values/parasite_arrays.xml b/res/values/parasite_arrays.xml
+index 8086afea7c9dd0ca0ad904d81dd52a31a37c4af2..a731768119245b8ec8f16b8e30c261f4ab8f9f83 100644
+--- a/res/values/parasite_arrays.xml
++++ b/res/values/parasite_arrays.xml
+@@ -10,4 +10,12 @@
+         <item>com.android.webview</item>
+         <item>com.google.android.webview</item>
+     </string-array>
++
++    <!-- Apps list to hide from Hide developer status setting -->
++    <string-array name="hide_developer_status_hidden_apps" translatable="false">
++        <item>android</item>
++        <item>com.android.settings</item>
++        <item>com.android.systemui</item>
++        <item>com.android.shell</item>
++    </string-array>
+ </resources>
+diff --git a/src/com/android/settings/security/HideDeveloperStatusSettings.kt b/src/com/android/settings/security/HideDeveloperStatusSettings.kt
+index 86f90b8a10aa32017c1112189228d645a53cbd3c..5a1ed2a801d95a13b9d63ac25142313cfc20efd9 100644
+--- a/src/com/android/settings/security/HideDeveloperStatusSettings.kt
++++ b/src/com/android/settings/security/HideDeveloperStatusSettings.kt
+@@ -22,7 +22,6 @@ import android.annotation.SuppressLint
+ import android.app.ActivityManager
+ import android.content.pm.PackageInfo
+ import android.content.pm.PackageManager
+-import android.content.Context
+ import android.graphics.drawable.Drawable
+ import android.os.Bundle
+ import android.provider.Settings
+@@ -59,10 +58,20 @@ class HideDeveloperStatusSettings: Fragment(R.layout.hide_developer_status_layou
+     private lateinit var appBarLayout: AppBarLayout
+ 
+     private var searchText = ""
+-    private var category: Int = CATEGORY_USER_ONLY
+     private var customFilter: ((PackageInfo) -> Boolean)? = null
+     private var comparator: ((PackageInfo, PackageInfo) -> Int)? = null
+     private var hideDeveloperStatusUtils: HideDeveloperStatusUtils = HideDeveloperStatusUtils()
++    private var showSystem = false
++    private var optionsMenu: Menu? = null
++
++    override fun onStart() {
++        super.onStart()
++        updateOptionsMenu()
++        val host = getActivity()
++        if (host != null) {
++            host.invalidateOptionsMenu();
++        }
++    }
+ 
+     @SuppressLint("QueryPermissionsNeeded")
+     override fun onCreate(savedInstanceState: Bundle?) {
+@@ -102,7 +111,16 @@ class HideDeveloperStatusSettings: Fragment(R.layout.hide_developer_status_layou
+     }
+ 
+     override fun onCreateOptionsMenu(menu: Menu, inflater: MenuInflater) {
++        val activity = getActivity()
++        if (activity == null) {
++            return;
++        }
++        optionsMenu = menu;
+         inflater.inflate(R.menu.hide_developer_status_menu, menu)
++
++        menu.findItem(R.id.show_system).setVisible(showSystem);
++        menu.findItem(R.id.hide_system).setVisible(!showSystem);
++
+         val searchMenuItem = menu.findItem(R.id.search) as MenuItem
+         searchMenuItem.setOnActionExpandListener(object: MenuItem.OnActionExpandListener {
+             override fun onMenuItemActionExpand(item: MenuItem): Boolean {
+@@ -131,6 +149,37 @@ class HideDeveloperStatusSettings: Fragment(R.layout.hide_developer_status_layou
+                 return true
+             }
+         })
++
++        updateOptionsMenu()
++    }
++
++    override fun onOptionsItemSelected(item: MenuItem): Boolean {
++        var i = item.getItemId()
++        if (i == R.id.show_system || i == R.id.hide_system) {
++            showSystem = !showSystem;
++            refreshList();
++        }
++        updateOptionsMenu()
++        return true
++    }
++
++    override fun onPrepareOptionsMenu(menu: Menu) {
++        updateOptionsMenu()
++    }
++
++    override fun onDestroyOptionsMenu() {
++        optionsMenu = null;
++    }
++
++    private fun updateOptionsMenu() {
++        if (optionsMenu == null) {
++            return;
++        }
++
++        var menu = optionsMenu as Menu
++
++        menu.findItem(R.id.show_system).setVisible(!showSystem);
++        menu.findItem(R.id.hide_system).setVisible(showSystem);
+     }
+ 
+     /**
+@@ -157,10 +206,18 @@ class HideDeveloperStatusSettings: Fragment(R.layout.hide_developer_status_layou
+ 
+     private fun refreshList() {
+         var list = packageList.filter {
+-            when (category) {
+-                CATEGORY_SYSTEM_ONLY -> it.applicationInfo.isSystemApp()
+-                CATEGORY_USER_ONLY -> !it.applicationInfo.isSystemApp()
+-                else -> true
++            if (!showSystem) {
++                !it.applicationInfo.isSystemApp()
++                && !resources.getStringArray(
++                        R.array.hide_developer_status_hidden_apps)
++                            .asList().contains(it.applicationInfo.packageName)
++                && !it.applicationInfo.packageName.contains("android.settings")
++            } else {
++                !resources.getStringArray(
++                    R.array.hide_developer_status_hidden_apps)
++                        .asList().contains(it.applicationInfo.packageName)
++                && !it.applicationInfo.packageName.contains("android.settings")
++                && !it.applicationInfo.isResourceOverlay()
+             }
+         }.filter {
+             getLabel(it).contains(searchText, true)
+@@ -240,9 +297,6 @@ class HideDeveloperStatusSettings: Fragment(R.layout.hide_developer_status_layou
+     )
+ 
+     companion object {
+-        const val CATEGORY_SYSTEM_ONLY = 0
+-        const val CATEGORY_USER_ONLY = 1
+-
+         private val itemCallback = object: DiffUtil.ItemCallback<AppInfo>() {
+             override fun areItemsTheSame(oldInfo: AppInfo, newInfo: AppInfo) =
+                 oldInfo.packageName == newInfo.packageName

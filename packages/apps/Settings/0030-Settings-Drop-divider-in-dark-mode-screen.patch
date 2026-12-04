@@ -1,0 +1,21 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: V1t0rrr <pondebatata@outlook.com>
+Date: Sat, 4 Jun 2022 23:45:02 -0500
+Subject: [PATCH] Settings: Drop divider in dark mode screen
+
+ * this make ui ugglyAF
+
+Change-Id: I8bc189f9e2e1a01b55fda5aeac05858b9429d349
+
+diff --git a/res/xml/dark_mode_settings.xml b/res/xml/dark_mode_settings.xml
+index e2a44f3ebf0469b169e5300b78a4ac23271fc811..487d87430e0e83670f20729a91d95d4b2eda5370 100644
+--- a/res/xml/dark_mode_settings.xml
++++ b/res/xml/dark_mode_settings.xml
+@@ -41,7 +41,6 @@
+         android:summary="%s"
+         android:entries="@array/dark_ui_scheduler_preference_titles"
+         android:entryValues="@array/dark_ui_scheduler_preference_titles"
+-        settings:allowDividerAbove="true"
+         settings:controller="com.android.settings.display.darkmode.DarkModeScheduleSelectorController"
+         settings:keywords="@string/keywords_dark_ui_mode"/>
+ 

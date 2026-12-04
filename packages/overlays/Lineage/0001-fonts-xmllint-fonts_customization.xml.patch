@@ -1,0 +1,31 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Luca Stefani <luca.stefani.ge1@gmail.com>
+Date: Mon, 17 Nov 2025 21:56:59 +0100
+Subject: [PATCH] fonts: xmllint fonts_customization.xml
+
+Change-Id: Iad31cc3ca702d97290d07ee6bc654a38dfe0ca09
+
+diff --git a/fonts/etc/fonts_customization.xml b/fonts/etc/fonts_customization.xml
+index 0c9a7fb3f754a46083078650c21bb75895a3a0d4..50ff0bfbecb041c236d9582d38f12ed7598326b7 100644
+--- a/fonts/etc/fonts_customization.xml
++++ b/fonts/etc/fonts_customization.xml
+@@ -8,8 +8,8 @@
+         <font weight="700" style="normal">Lato-Bold.ttf</font>
+         <font weight="700" style="italic">Lato-BoldItalic.ttf</font>
+     </family>
+-    <alias name="lato-medium" to="lato" weight="500" />
+-    <alias name="lato-bold" to="lato" weight="700" />
++    <alias name="lato-medium" to="lato" weight="500"/>
++    <alias name="lato-bold" to="lato" weight="700"/>
+ 
+     <family customizationType="new-named-family" name="rubik">
+         <font weight="400" style="normal">Rubik-Regular.ttf</font>
+@@ -19,6 +19,6 @@
+         <font weight="700" style="normal">Rubik-Bold.ttf</font>
+         <font weight="700" style="italic">Rubik-BoldItalic.ttf</font>
+     </family>
+-    <alias name="rubik-medium" to="rubik" weight="500" />
+-    <alias name="rubik-bold" to="rubik" weight="700" />
++    <alias name="rubik-medium" to="rubik" weight="500"/>
++    <alias name="rubik-bold" to="rubik" weight="700"/>
+ </fonts-modification>

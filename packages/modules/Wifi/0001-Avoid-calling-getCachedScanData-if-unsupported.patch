@@ -1,0 +1,97 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: sunilravi <sunilravi@google.com>
+Date: Mon, 18 Aug 2025 19:47:31 +0000
+Subject: [PATCH] Avoid calling getCachedScanData if unsupported
+
+Avoid calling the `getCachedScanData()` HAL API if the
+device reports that it is not supported.
+
+This is fixed by assuming the feature is supported on startup.
+If a call to the HAL returns a `ServiceSpecificException` with
+the error code `ERROR_NOT_SUPPORTED`, the feature is marked as
+unsupported to prevent any subsequent calls.
+
+Bug: 428876881
+Flag: EXEMPT bug fix
+Test: atest WifiStaIfaceAidlImplTest
+Change-Id: I86e45f7d042e74ca9aa23e142e2492b53a10f095
+
+diff --git a/service/java/com/android/server/wifi/hal/WifiStaIfaceAidlImpl.java b/service/java/com/android/server/wifi/hal/WifiStaIfaceAidlImpl.java
+index 583c63709dcb8bfa9088de9e6c60b73b6111f6ca..4a6c0c3db63faea3af3258fafc4565b35946f3da 100644
+--- a/service/java/com/android/server/wifi/hal/WifiStaIfaceAidlImpl.java
++++ b/service/java/com/android/server/wifi/hal/WifiStaIfaceAidlImpl.java
+@@ -97,6 +97,7 @@ public class WifiStaIfaceAidlImpl implements IWifiStaIface {
+     private SsidTranslator mSsidTranslator;
+ 
+     private final boolean mWifiLinkLayerAllRadiosStatsAggregationEnabled;
++    private boolean mIsGetCachedScanDataSupported = true;
+ 
+     public WifiStaIfaceAidlImpl(@NonNull android.hardware.wifi.IWifiStaIface staIface,
+             @NonNull Context context, @NonNull SsidTranslator ssidTranslator) {
+@@ -394,12 +395,22 @@ public class WifiStaIfaceAidlImpl implements IWifiStaIface {
+         synchronized (mLock) {
+             try {
+                 if (!isServiceVersionAtLeast(2)
+-                        || !checkIfaceAndLogFailure(methodStr)) return null;
++                        || !checkIfaceAndLogFailure(methodStr))  {
++                    return null;
++                }
++                if (!mIsGetCachedScanDataSupported) {
++                    return null;
++                }
+                 CachedScanData scanData = mWifiStaIface.getCachedScanData();
+                 return halToFrameworkCachedScanData(scanData);
+             } catch (RemoteException e) {
+                 handleRemoteException(e, methodStr);
+             } catch (ServiceSpecificException e) {
++                if (e.errorCode == WifiStatusCode.ERROR_NOT_SUPPORTED) {
++                    Log.e(TAG, "getCachedScanData is not supported on this device."
++                            + " Disabling for subsequent calls.");
++                    mIsGetCachedScanDataSupported = false;
++                }
+                 handleServiceSpecificException(e, methodStr);
+             }
+             return null;
+diff --git a/service/tests/wifitests/src/com/android/server/wifi/hal/WifiStaIfaceAidlImplTest.java b/service/tests/wifitests/src/com/android/server/wifi/hal/WifiStaIfaceAidlImplTest.java
+index 5bd0b260f12557778d38133bdcce3a81663b7406..a1442b8917a68f3a13639553fb2ec04d458d7cde 100644
+--- a/service/tests/wifitests/src/com/android/server/wifi/hal/WifiStaIfaceAidlImplTest.java
++++ b/service/tests/wifitests/src/com/android/server/wifi/hal/WifiStaIfaceAidlImplTest.java
+@@ -23,6 +23,8 @@ import static org.junit.Assert.assertEquals;
+ import static org.junit.Assert.assertNotNull;
+ import static org.junit.Assert.assertTrue;
+ import static org.mockito.ArgumentMatchers.any;
++import static org.mockito.Mockito.doThrow;
++import static org.mockito.Mockito.times;
+ import static org.mockito.Mockito.verify;
+ import static org.mockito.Mockito.when;
+ 
+@@ -57,6 +59,7 @@ import android.net.wifi.ScanResult;
+ import android.net.wifi.WifiManager;
+ import android.net.wifi.WifiScanner.ScanData;
+ import android.net.wifi.WifiSsid;
++import android.os.ServiceSpecificException;
+ 
+ import com.android.dx.mockito.inline.extended.ExtendedMockito;
+ import com.android.dx.mockito.inline.extended.StaticMockitoSession;
+@@ -376,6 +379,21 @@ public class WifiStaIfaceAidlImplTest extends WifiBaseTest {
+         assertEquals("61:52:43:34:25:16", scanResults[0].BSSID);
+     }
+ 
++    /**
++     * Verifies that the framework does not call the HAL for getCachedScanData when the device
++     * returns not supported for this feature.
++     */
++    @Test
++    public void testGetCachedScanDataNotSupported() throws Exception {
++        when(WifiHalAidlImpl.isServiceVersionAtLeast(2)).thenReturn(true);
++        doThrow(new ServiceSpecificException(WifiStatusCode.ERROR_NOT_SUPPORTED))
++                .when(mIWifiStaIfaceMock).getCachedScanData();
++        mDut.getCachedScanData();
++        mDut.getCachedScanData();
++        // Expect to get called only once, since subsequent calls to this method will be ignored.
++        verify(mIWifiStaIfaceMock, times(1)).getCachedScanData();
++    }
++
+     /**
+      * Tests setRoamingMode.
+      */

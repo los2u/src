@@ -1,0 +1,21 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Chet Kener <Cl3Kener@gmail.com>
+Date: Thu, 21 Sep 2023 14:30:56 +0800
+Subject: [PATCH] GpsNetInitiatedHandler: Disable more debugging
+
+Change-Id: I1ced2943df0986bcfc0f44d2847e50e393101e82
+Signed-off-by: Chet Kener <Cl3Kener@gmail.com>
+
+diff --git a/location/java/com/android/internal/location/GpsNetInitiatedHandler.java b/location/java/com/android/internal/location/GpsNetInitiatedHandler.java
+index 8b6194fa66f5b52bdbc256adf5d25fbceec29dc7..0e6a14914c71d9f46a55ddead15157ccf7d23656 100644
+--- a/location/java/com/android/internal/location/GpsNetInitiatedHandler.java
++++ b/location/java/com/android/internal/location/GpsNetInitiatedHandler.java
+@@ -41,7 +41,7 @@ public class GpsNetInitiatedHandler {
+ 
+     private static final String TAG = "GpsNetInitiatedHandler";
+ 
+-    private static final boolean DEBUG = Log.isLoggable(TAG, Log.DEBUG);
++    private static final boolean DEBUG = false;
+ 
+     private final Context mContext;
+     private final TelephonyManager mTelephonyManager;

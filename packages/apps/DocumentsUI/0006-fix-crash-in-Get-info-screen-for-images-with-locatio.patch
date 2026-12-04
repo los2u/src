@@ -1,0 +1,31 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Dmitry Muhomor <muhomor.dmitry@gmail.com>
+Date: Tue, 8 Nov 2022 10:22:58 +0200
+Subject: [PATCH] fix crash in "Get info" screen for images with location
+ metadata
+
+
+diff --git a/src/com/android/documentsui/inspector/MediaView.java b/src/com/android/documentsui/inspector/MediaView.java
+index 19ec94cb65898a1cccbfa124dfb6b8ba755b7f2b..bdc00dd33db80278344a1dd34105a6a7e79372e7 100644
+--- a/src/com/android/documentsui/inspector/MediaView.java
++++ b/src/com/android/documentsui/inspector/MediaView.java
+@@ -221,11 +221,16 @@ public class MediaView extends TableView implements MediaDisplay {
+                 assert (coords.length == 2);
+                 Geocoder geocoder = new Geocoder(mContext);
+                 try {
+-                    Address address = geocoder.getFromLocation(coords[0], // latitude
++                    var list = geocoder.getFromLocation(coords[0], // latitude
+                             coords[1], // longitude
+                             1 // amount of results returned
+-                    ).get(0);
+-                    return address;
++                    );
++
++                    if (list != null && list.size() != 0) {
++                        return list.get(0);
++                    }
++
++                    return null;
+                 } catch (IOException e) {
+                     return null;
+                 }

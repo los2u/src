@@ -1,0 +1,27 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: LibXZR <i@xzr.moe>
+Date: Fri, 8 Apr 2022 17:41:11 +0800
+Subject: [PATCH] SystemUI: Dismiss screenshot window on touch outside
+
+This window can be annoying because it blocks content and we
+have to swipe to dismiss it, which is unintuitive.
+
+[neobuddy89: Adapted for A15.]
+
+Change-Id: I72e28b8c6c071b14d5dde419660aeff4c58069fa
+Signed-off-by: LibXZR <i@xzr.moe>
+
+diff --git a/packages/SystemUI/src/com/android/systemui/screenshot/ScreenshotController.kt b/packages/SystemUI/src/com/android/systemui/screenshot/ScreenshotController.kt
+index 287148a11bc87020fe6ef919d02095e02e0c3289..6f95520e308e41a0d051a8947a5e9e2e863bf4d2 100644
+--- a/packages/SystemUI/src/com/android/systemui/screenshot/ScreenshotController.kt
++++ b/packages/SystemUI/src/com/android/systemui/screenshot/ScreenshotController.kt
+@@ -345,8 +345,7 @@ internal constructor(
+                 }
+ 
+                 override fun onTouchOutside() {
+-                    // TODO(159460485): Remove this when focus is handled properly in the system
+-                    window.setFocusable(false)
++                    viewProxy.requestDismissal(ScreenshotEvent.SCREENSHOT_DISMISSED_OTHER)
+                 }
+             }
+ 

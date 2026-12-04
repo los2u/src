@@ -1,0 +1,34 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Andre Luis de Souza <alsouza@motorola.com>
+Date: Thu, 18 Apr 2024 08:43:38 +0800
+Subject: [PATCH] libprocessgroup: Adjust the bg task slack
+
+Adjust BG task timer slack for Audio
+performance issues.
+
+Propagation of https://gerrit.mot.com/#/c/1413992/
+
+Change-Id: Id24756fbfb7713571ca850f03d7fd2e3eb5da63e
+Reviewed-on: https://gerrit.mot.com/2358430
+SME-Granted: SME Approvals Granted
+SLTApproved: Slta Waiver
+Tested-by: Jira Key
+Reviewed-by: Hujun Liao <liaohj@motorola.com>
+Reviewed-by: Nelson Guedes Paulo Junior <npaulo@motorola.com>
+Reviewed-by: Monica Mabuchi <monicam@motorola.com>
+Reviewed-by: Fabio Gomes de Souza <fabiogos@motorola.com>
+Submit-Approved: Jira Key
+
+diff --git a/libprocessgroup/profiles/task_profiles.json b/libprocessgroup/profiles/task_profiles.json
+index c0802159a5148281f82a352669e0f42273b45492..90b70214b2ba33e8476dfbdc5b6aab071fecbb80 100644
+--- a/libprocessgroup/profiles/task_profiles.json
++++ b/libprocessgroup/profiles/task_profiles.json
+@@ -449,7 +449,7 @@
+           "Name": "SetTimerSlack",
+           "Params":
+           {
+-            "Slack": "40000000"
++            "Slack": "10000000"
+           }
+         }
+       ]

@@ -1,0 +1,21 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: fukiame <fukiame@proton.me>
+Date: Sun, 11 Jan 2026 22:39:03 +0700
+Subject: [PATCH] hatethiscommit
+
+Change-Id: Ie2624a589b6870c2ec05eb3739aa5434ff399e41
+Signed-off-by: fukiame <fukiame@proton.me>
+
+diff --git a/services/sensorservice/SensorService.cpp b/services/sensorservice/SensorService.cpp
+index eabbb3977cdbf4f7594a020ea16e82da2552e8d4..79b004f4596986efb64bd9c6ef083738d85c8a38 100644
+--- a/services/sensorservice/SensorService.cpp
++++ b/services/sensorservice/SensorService.cpp
+@@ -2130,7 +2130,7 @@ status_t SensorService::enable(const sp<SensorEventConnection>& connection,
+         samplingPeriodNs = minDelayNs;
+     }
+ 
+-    ALOGD_IF(DEBUG_CONNECTIONS, "Calling batch handle==%d flags=%d"
++    ALOGI_IF(DEBUG_CONNECTIONS, "Calling batch handle==%d flags=%d"
+                                 "rate=%" PRId64 " timeout== %" PRId64"",
+              handle, reservedFlags, samplingPeriodNs, maxBatchReportLatencyNs);
+ 

@@ -1,0 +1,20 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Pranav Vashi <neobuddy89@gmail.com>
+Date: Sun, 29 Sep 2024 12:10:19 +0530
+Subject: [PATCH] InternetDialog: Properly nullify wifi toggle
+
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+
+diff --git a/packages/SystemUI/src/com/android/systemui/qs/tiles/dialog/InternetDialogDelegate.java b/packages/SystemUI/src/com/android/systemui/qs/tiles/dialog/InternetDialogDelegate.java
+index 4af99db52fbdfdf05e792e04ec99dce371579617..fcdb46071d524007fdfd00fed34b3f58b67cce29 100644
+--- a/packages/SystemUI/src/com/android/systemui/qs/tiles/dialog/InternetDialogDelegate.java
++++ b/packages/SystemUI/src/com/android/systemui/qs/tiles/dialog/InternetDialogDelegate.java
+@@ -349,7 +349,7 @@ public class InternetDialogDelegate implements
+             mSecondaryMobileNetworkLayout.setOnClickListener(null);
+         }
+         mSeeAllLayout.setOnClickListener(null);
+-        mWiFiToggle.setOnCheckedChangeListener(null);
++        mWiFiToggle.setOnClickListener(null);
+         mDoneButton.setOnClickListener(null);
+         mShareWifiButton.setOnClickListener(null);
+         mAirplaneModeButton.setOnClickListener(null);

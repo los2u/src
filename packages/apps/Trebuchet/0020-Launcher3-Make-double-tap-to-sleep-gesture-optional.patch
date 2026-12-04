@@ -1,0 +1,93 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Hikari-no-Tenshi <kyryljan.serhij@gmail.com>
+Date: Wed, 5 Feb 2020 22:05:00 +0200
+Subject: [PATCH] Launcher3: Make double tap to sleep gesture optional
+
+[neobuddy89: Move to SwitchPreferenceCompat]
+
+Change-Id: Ia5d72973dbe40252a03f9894ab564352fb974158
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+
+diff --git a/res/values/strings.xml b/res/values/strings.xml
+index cdfbefea64c5a1c280b3655c4bbcc240591836e8..b0bec68189754c1e7eaa46b5efe9ae0c0dd74565 100644
+--- a/res/values/strings.xml
++++ b/res/values/strings.xml
+@@ -533,4 +533,8 @@
+     <string name="ps_add_button_label">Install</string>
+     <!-- Content description for install app icon -->
+     <string name="ps_add_button_content_description">Install apps to Private Space</string>
++    
++    <!-- DT2S -->
++     <string name="pref_sleep_gesture_title">Double tap to sleep</string>
++     <string name="pref_sleep_gesture_summary">Double tap on empty space for screen off</string>
+ </resources>
+diff --git a/res/xml/launcher_preferences.xml b/res/xml/launcher_preferences.xml
+index a2876d9dc1573f3adb1f6eb8b0f28986bc172f94..9ceec3907585ac9424065f8d9d271db08e27e811 100644
+--- a/res/xml/launcher_preferences.xml
++++ b/res/xml/launcher_preferences.xml
+@@ -77,6 +77,14 @@
+         <intent android:action="android.settings.ACTION_CONTENT_SUGGESTIONS_SETTINGS" />
+     </androidx.preference.PreferenceScreen>
+ 
++    <SwitchPreferenceCompat
++         android:key="pref_sleep_gesture"
++         android:title="@string/pref_sleep_gesture_title"
++         android:summary="@string/pref_sleep_gesture_summary"
++         android:defaultValue="true"
++         android:persistent="true"
++         launcher:iconSpaceReserved="false" />
++
+     <SwitchPreferenceCompat
+         android:key="pref_drawer_open_keyboard"
+         android:title="@string/drawer_open_keyboard_title"
+diff --git a/src/com/android/launcher3/touch/WorkspaceTouchListener.java b/src/com/android/launcher3/touch/WorkspaceTouchListener.java
+index a957e7a3ae281681d3b77275639664a1e37c6450..c8c386c4d6488f4d5d275f26b700aac61c4b7919 100644
+--- a/src/com/android/launcher3/touch/WorkspaceTouchListener.java
++++ b/src/com/android/launcher3/touch/WorkspaceTouchListener.java
+@@ -42,6 +42,7 @@ import com.android.launcher3.AbstractFloatingView;
+ import com.android.launcher3.CellLayout;
+ import com.android.launcher3.DeviceProfile;
+ import com.android.launcher3.Launcher;
++import com.android.launcher3.LauncherPrefs;
+ import com.android.launcher3.Workspace;
+ import com.android.launcher3.config.FeatureFlags;
+ import com.android.launcher3.dragndrop.DragLayer;
+@@ -67,6 +68,8 @@ public class WorkspaceTouchListener extends GestureDetector.SimpleOnGestureListe
+     private static final int STATE_PENDING_PARENT_INFORM = 2;
+     private static final int STATE_COMPLETED = 3;
+ 
++    private static final String SLEEP_GESTURE = "pref_sleep_gesture";
++
+     private final Rect mTempRect = new Rect();
+     private final Launcher mLauncher;
+     private final Workspace<?> mWorkspace;
+@@ -79,14 +82,17 @@ public class WorkspaceTouchListener extends GestureDetector.SimpleOnGestureListe
+ 
+     private final GestureDetector mGestureDetector;
+ 
++    private final Context mContext;
++
+     public WorkspaceTouchListener(Launcher launcher, Workspace<?> workspace) {
+         mLauncher = launcher;
+         mWorkspace = workspace;
++        mContext = workspace.getContext();
+         // Use twice the touch slop as we are looking for long press which is more
+         // likely to cause movement.
+         mTouchSlop = 2 * ViewConfiguration.get(launcher).getScaledTouchSlop();
+-        mPm = (PowerManager) workspace.getContext().getSystemService(Context.POWER_SERVICE);
+-        mGestureDetector = new GestureDetector(workspace.getContext(), this);
++        mPm = (PowerManager) mContext.getSystemService(Context.POWER_SERVICE);
++        mGestureDetector = new GestureDetector(mContext, this);
+     }
+ 
+     @Override
+@@ -223,7 +229,8 @@ public class WorkspaceTouchListener extends GestureDetector.SimpleOnGestureListe
+ 
+     @Override
+     public boolean onDoubleTap(MotionEvent event) {
+-        mPm.goToSleep(event.getEventTime());
++        if (LauncherPrefs.getPrefs(mContext).getBoolean(SLEEP_GESTURE, true))
++            mPm.goToSleep(event.getEventTime());
+         return true;
+     }
+ }

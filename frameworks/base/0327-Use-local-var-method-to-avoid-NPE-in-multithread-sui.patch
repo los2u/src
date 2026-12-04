@@ -1,0 +1,32 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: lijilou <lijilou@xiaomi.corp-partner.google.com>
+Date: Mon, 20 Jan 2025 19:45:19 +0800
+Subject: [PATCH] Use local var method to avoid NPE in multithread suition.
+
+Test: monkey test
+Flag: EXEMPT bugfix
+Bug: 391091209
+Change-Id: Ic094631fcbf8784b8f037733ea445737c2abec6e
+
+diff --git a/services/core/java/com/android/server/statusbar/StatusBarManagerService.java b/services/core/java/com/android/server/statusbar/StatusBarManagerService.java
+index 8a87f858060c43d4fbd15b2e3eb1a7cba0d7ac41..c1bc2f1a667219a459d435d4a9f2010f610b0893 100644
+--- a/services/core/java/com/android/server/statusbar/StatusBarManagerService.java
++++ b/services/core/java/com/android/server/statusbar/StatusBarManagerService.java
+@@ -1517,10 +1517,13 @@ public class StatusBarManagerService extends IStatusBarService.Stub implements D
+             getUiState(displayId).setImeWindowState(vis, backDisposition, showImeSwitcher);
+ 
+             mHandler.post(() -> {
+-                if (mBar == null) return;
+-                try {
+-                    mBar.setImeWindowStatus(displayId, vis, backDisposition, showImeSwitcher);
+-                } catch (RemoteException ex) { }
++                IStatusBar bar = mBar;
++                if (bar != null) {
++                    try {
++                        bar.setImeWindowStatus(displayId, vis, backDisposition, showImeSwitcher);
++                    } catch (RemoteException ex) {
++                    }
++                }
+             });
+         }
+     }

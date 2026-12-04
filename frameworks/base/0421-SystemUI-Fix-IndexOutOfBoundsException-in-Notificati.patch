@@ -1,0 +1,139 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Joey Huab <jhuab@edukasyon.ph>
+Date: Fri, 20 Dec 2024 20:24:25 +0900
+Subject: [PATCH] SystemUI: Fix IndexOutOfBoundsException in
+ NotificationBackgroundView
+
+time: 1734691576321
+msg: java.lang.IndexOutOfBoundsException
+stacktrace: java.lang.IndexOutOfBoundsException
+	at android.graphics.drawable.LayerDrawable.getDrawable(LayerDrawable.java:659)
+	at com.android.systemui.statusbar.notification.row.NotificationBackgroundView.getStatefulBackgroundLayer(NotificationBackgroundView.java:183)
+	at com.android.systemui.statusbar.notification.row.NotificationBackgroundView.setStatefulColors(NotificationBackgroundView.java:146)
+	at com.android.systemui.statusbar.notification.row.NotificationBackgroundView.setTint(NotificationBackgroundView.java:191)
+	at com.android.systemui.statusbar.notification.row.NotificationBackgroundView.setCustomBackground(NotificationBackgroundView.java:164)
+	at com.android.systemui.statusbar.notification.row.NotificationBackgroundView.setCustomBackground(NotificationBackgroundView.java:175)
+	at com.android.systemui.statusbar.notification.row.ActivatableNotificationView.setTranslucentBackground(ActivatableNotificationView.java:195)
+	at com.android.systemui.statusbar.notification.row.ExpandableNotificationRow.setPinned(ExpandableNotificationRow.java:1108)
+	at com.android.systemui.statusbar.notification.collection.NotificationEntry.setRowPinned(NotificationEntry.java:673)
+	at com.android.systemui.statusbar.policy.BaseHeadsUpManager$HeadsUpEntry.setRowPinned(BaseHeadsUpManager.java:773)
+	at com.android.systemui.statusbar.phone.HeadsUpManagerPhone$HeadsUpEntryPhone.setRowPinned(HeadsUpManagerPhone.java:562)
+	at com.android.systemui.statusbar.policy.BaseHeadsUpManager.setEntryPinned(BaseHeadsUpManager.java:358)
+	at com.android.systemui.statusbar.policy.BaseHeadsUpManager.onEntryAdded(BaseHeadsUpManager.java:389)
+	at com.android.systemui.statusbar.phone.HeadsUpManagerPhone.onEntryAdded(HeadsUpManagerPhone.java:412)
+	at com.android.systemui.statusbar.policy.BaseHeadsUpManager.lambda$showNotification$0(BaseHeadsUpManager.java:178)
+	at com.android.systemui.statusbar.policy.BaseHeadsUpManager.$r8$lambda$rk6qJoR16WFZskxRVNfEzwHzob0(BaseHeadsUpManager.java:0)
+	at com.android.systemui.statusbar.policy.BaseHeadsUpManager$$ExternalSyntheticLambda4.run(R8$$SyntheticClass:0)
+	at com.android.systemui.statusbar.policy.AvalancheController.update(AvalancheController.kt:91)
+	at com.android.systemui.statusbar.policy.BaseHeadsUpManager.showNotification(BaseHeadsUpManager.java:186)
+	at com.android.systemui.statusbar.notification.collection.coordinator.HeadsUpCoordinator.onHeadsUpViewBound(HeadsUpCoordinator.kt:101)
+	at com.android.systemui.statusbar.notification.collection.coordinator.HeadsUpCoordinator.access$onHeadsUpViewBound(HeadsUpCoordinator.kt:65)
+	at com.android.systemui.statusbar.notification.collection.coordinator.HeadsUpCoordinator$bindForAsyncHeadsUp$1.onBindFinished(HeadsUpCoordinator.kt:386)
+	at com.android.systemui.statusbar.notification.interruption.HeadsUpViewBinder.lambda$bindHeadsUpView$0(HeadsUpViewBinder.java:92)
+	at com.android.systemui.statusbar.notification.interruption.HeadsUpViewBinder.$r8$lambda$xA9yAv9QZlq_MvLFonfgT5fqr8c(HeadsUpViewBinder.java:0)
+	at com.android.systemui.statusbar.notification.interruption.HeadsUpViewBinder$$ExternalSyntheticLambda1.onBindFinished(R8$$SyntheticClass:0)
+	at com.android.systemui.statusbar.notification.row.NotifBindPipeline.onPipelineComplete(NotifBindPipeline.java:199)
+	at com.android.systemui.statusbar.notification.row.NotifBindPipeline.lambda$startPipeline$1(NotifBindPipeline.java:183)
+	at com.android.systemui.statusbar.notification.row.NotifBindPipeline.$r8$lambda$tvMSPAX146IHwFCV3wTAg5VX-EE(NotifBindPipeline.java:0)
+	at com.android.systemui.statusbar.notification.row.NotifBindPipeline$$ExternalSyntheticLambda2.onStageFinished(R8$$SyntheticClass:0)
+	at com.android.systemui.statusbar.notification.row.RowContentBindStage$1.onAsyncInflationFinished(RowContentBindStage.java:91)
+	at com.android.systemui.statusbar.notification.row.NotificationContentInflater$AsyncInflationTask.onAsyncInflationFinished(NotificationContentInflater.java:1298)
+	at com.android.systemui.statusbar.notification.row.NotificationContentInflater.finishIfDone(NotificationContentInflater.java:1009)
+	at com.android.systemui.statusbar.notification.row.NotificationContentInflater.-$$Nest$smfinishIfDone(NotificationContentInflater.java:0)
+	at com.android.systemui.statusbar.notification.row.NotificationContentInflater$7.onViewApplied(NotificationContentInflater.java:733)
+	at android.widget.RemoteViews$AsyncApplyTask.onPostExecute(RemoteViews.java:6334)
+	at android.widget.RemoteViews$AsyncApplyTask.onPostExecute(RemoteViews.java:6241)
+	at android.os.AsyncTask.finish(AsyncTask.java:771)
+	at android.os.AsyncTask.-$$Nest$mfinish(Unknown Source:0)
+	at android.os.AsyncTask$InternalHandler.handleMessage(AsyncTask.java:788)
+	at android.os.Handler.dispatchMessage(Handler.java:107)
+	at android.os.Looper.loopOnce(Looper.java:232)
+	at android.os.Looper.loop(Looper.java:317)
+	at android.app.ActivityThread.main(ActivityThread.java:8701)
+	at java.lang.reflect.Method.invoke(Native Method)
+	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:580)
+	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:886)
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+
+diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/notification/row/NotificationBackgroundView.java b/packages/SystemUI/src/com/android/systemui/statusbar/notification/row/NotificationBackgroundView.java
+index 34ef63944f14aad5049a2c3b8dc38511dbf84627..9200f0ac0c347b2c3662208fdef7d338dda59f3e 100644
+--- a/packages/SystemUI/src/com/android/systemui/statusbar/notification/row/NotificationBackgroundView.java
++++ b/packages/SystemUI/src/com/android/systemui/statusbar/notification/row/NotificationBackgroundView.java
+@@ -237,9 +237,12 @@ public class NotificationBackgroundView extends View implements Dumpable,
+      */
+     private void setStatefulColors() {
+         if (mTintColor != mNormalColor) {
+-            ColorStateList newColor = ContrastColorUtil.isColorDark(mTintColor)
+-                    ? mDarkColoredStatefulColors : mLightColoredStatefulColors;
+-            ((GradientDrawable) getStatefulBackgroundLayer().mutate()).setColor(newColor);
++            Drawable statefulLayer = getStatefulBackgroundLayer();
++            if (statefulLayer instanceof GradientDrawable gradientDrawable) {
++                ColorStateList newColor = ContrastColorUtil.isColorDark(mTintColor)
++                        ? mDarkColoredStatefulColors : mLightColoredStatefulColors;
++                gradientDrawable.setColor(newColor);
++            }
+         }
+     }
+ 
+@@ -248,22 +251,22 @@ public class NotificationBackgroundView extends View implements Dumpable,
+      * the notion of a background independently of the regular View background..
+      */
+     public void setCustomBackground(Drawable background) {
+-        if (mBackground != null) {
+-            mBackground.setCallback(null);
+-            unscheduleDrawable(mBackground);
+-        }
+-        mBackground = background;
+-        mRippleColor = null;
+-        mBackground.mutate();
+-        if (mBackground != null) {
+-            mBackground.setCallback(this);
+-            setTint(mTintColor);
+-        }
+-        if (mBackground instanceof RippleDrawable) {
+-            ((RippleDrawable) mBackground).setForceSoftware(true);
++        if (background instanceof LayerDrawable || background == null) {
++            if (mBackground != null) {
++                mBackground.setCallback(null);
++                unscheduleDrawable(mBackground);
++            }
++            mBackground = background;
++            if (mBackground != null) {
++                mBackground.mutate();
++                mBackground.setCallback(this);
++                setTint(mTintColor);
++            }
++            updateBackgroundRadii();
++            invalidate();
++        } else {
++            Log.e("NotificationBackgroundView", "Invalid background type: " + background);
+         }
+-        updateBackgroundRadii();
+-        invalidate();
+     }
+ 
+     public void setCustomBackground(int drawableResId) {
+@@ -272,11 +275,21 @@ public class NotificationBackgroundView extends View implements Dumpable,
+     }
+ 
+     private Drawable getBaseBackgroundLayer() {
+-        return ((LayerDrawable) mBackground).getDrawable(0);
++        if (mBackground instanceof LayerDrawable layerDrawable) {
++            if (layerDrawable.getNumberOfLayers() > 0) {
++                return layerDrawable.getDrawable(0);
++            }
++        }
++        return null; // Return null if no valid layer exists
+     }
+ 
+     private Drawable getStatefulBackgroundLayer() {
+-        return ((LayerDrawable) mBackground).getDrawable(1);
++        if (mBackground instanceof LayerDrawable layerDrawable) {
++            if (layerDrawable.getNumberOfLayers() > 1) {
++                return layerDrawable.getDrawable(1);
++            }
++        }
++        return null; // Return null if no valid layer exists
+     }
+ 
+     public void setTint(int tintColor) {

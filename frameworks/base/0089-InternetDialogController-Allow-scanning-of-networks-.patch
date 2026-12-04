@@ -1,0 +1,20 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: minaripenguin <minaripenguin@users.noreply.github.com>
+Date: Fri, 9 May 2025 19:43:19 +0800
+Subject: [PATCH] InternetDialogController: Allow scanning of networks while
+ device is locked
+
+
+diff --git a/packages/SystemUI/src/com/android/systemui/qs/tiles/dialog/InternetDialogController.java b/packages/SystemUI/src/com/android/systemui/qs/tiles/dialog/InternetDialogController.java
+index 6797e368d61855c5de101bc555dc6f56c5d588e2..21d9b075fb91e664db10610f6b5119e3a6be33a5 100644
+--- a/packages/SystemUI/src/com/android/systemui/qs/tiles/dialog/InternetDialogController.java
++++ b/packages/SystemUI/src/com/android/systemui/qs/tiles/dialog/InternetDialogController.java
+@@ -1052,7 +1052,7 @@ public class InternetDialogController implements AccessPointController.AccessPoi
+     }
+ 
+     public boolean isDeviceLocked() {
+-        return !mKeyguardStateController.isUnlocked();
++        return false;
+     }
+ 
+     boolean activeNetworkIsCellular() {

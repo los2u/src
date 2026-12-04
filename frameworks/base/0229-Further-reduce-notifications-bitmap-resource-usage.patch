@@ -1,0 +1,83 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: minaripenguin <minaripenguin@users.noreply.github.com>
+Date: Tue, 14 Jan 2025 15:43:34 +0800
+Subject: [PATCH] Further reduce notifications bitmap resource usage
+
+* we're having qs panel lags when too many notifications with large bitmaps shows up (like youtube video preview), try compressing the notification bitmaps to webp to reduce memory usage by 40-60% assuming the bitmap is using jpg compression format
+
+Change-Id: Ie3c98a09abe5ec75081752c78d30ba6ac879c329
+
+diff --git a/core/java/android/app/Notification.java b/core/java/android/app/Notification.java
+index 8e5b5dd6ef1a3fb958211b00f61eb537fc3c59ae..2a431df805610fe1d795fd9d8362593b97a9afe3 100644
+--- a/core/java/android/app/Notification.java
++++ b/core/java/android/app/Notification.java
+@@ -7717,7 +7717,7 @@ public class Notification implements Parcelable
+         if (extras.getBoolean(EXTRA_REDUCED_IMAGES)) {
+             return;
+         }
+-        boolean isLowRam = ActivityManager.isLowRamDeviceStatic();
++        boolean isLowRam = true;
+ 
+         if (mSmallIcon != null
+                 // Only bitmap icons can be downscaled.
+@@ -8453,7 +8453,7 @@ public class Notification implements Parcelable
+         public void reduceImageSizes(Context context) {
+             super.reduceImageSizes(context);
+             Resources resources = context.getResources();
+-            boolean isLowRam = ActivityManager.isLowRamDeviceStatic();
++            boolean isLowRam = true;
+             if (mPictureIcon != null) {
+                 int maxPictureHeight = resources.getDimensionPixelSize(isLowRam
+                         ? R.dimen.notification_big_picture_max_height_low_ram
+@@ -9679,7 +9679,7 @@ public class Notification implements Parcelable
+         public void reduceImageSizes(Context context) {
+             super.reduceImageSizes(context);
+             Resources resources = context.getResources();
+-            boolean isLowRam = ActivityManager.isLowRamDeviceStatic();
++            boolean isLowRam = true;
+             if (mShortcutIcon != null) {
+                 int maxSize = resources.getDimensionPixelSize(
+                         isLowRam ? R.dimen.notification_small_icon_size_low_ram
+@@ -10834,9 +10834,7 @@ public class Notification implements Parcelable
+             super.reduceImageSizes(context);
+             if (mVerificationIcon != null) {
+                 int rightIconSize = context.getResources().getDimensionPixelSize(
+-                        ActivityManager.isLowRamDeviceStatic()
+-                                ? R.dimen.notification_right_icon_size_low_ram
+-                                : R.dimen.notification_right_icon_size);
++                        R.dimen.notification_right_icon_size_low_ram);
+                 mVerificationIcon.scaleDownIfNecessary(rightIconSize, rightIconSize);
+             }
+         }
+diff --git a/graphics/java/android/graphics/drawable/Icon.java b/graphics/java/android/graphics/drawable/Icon.java
+index f8cb050fb360fb0fe656e8c08cdf8b8c398e751f..48a80c1edd514d535a10f5b80cd0aa4eee6754aa 100644
+--- a/graphics/java/android/graphics/drawable/Icon.java
++++ b/graphics/java/android/graphics/drawable/Icon.java
+@@ -1150,12 +1150,23 @@ public final class Icon implements Parcelable {
+         if (bitmapWidth > maxWidth || bitmapHeight > maxHeight) {
+             float scale = Math.min((float) maxWidth / bitmapWidth,
+                     (float) maxHeight / bitmapHeight);
+-            bitmap = Bitmap.createScaledBitmap(bitmap,
+-                    Math.max(1, (int) (scale * bitmapWidth)),
+-                    Math.max(1, (int) (scale * bitmapHeight)),
++            int scaledWidth = (int) (scale * bitmapWidth);
++            int scaledHeight = (int) (scale * bitmapHeight);
++            if (scaledWidth > maxWidth) {
++                scaledWidth = maxWidth;
++            }
++            if (scaledHeight > maxHeight) {
++                scaledHeight = maxHeight;
++            }
++            bitmap = Bitmap.createScaledBitmap(bitmap, 
++                    Math.max(1, scaledWidth), 
++                    Math.max(1, scaledHeight), 
+                     true /* filter */);
+         }
+-        return bitmap;
++        java.io.ByteArrayOutputStream byteArrayOutputStream = new java.io.ByteArrayOutputStream();
++        bitmap.compress(Bitmap.CompressFormat.WEBP_LOSSY, 100, byteArrayOutputStream);
++        byte[] compressedBytes = byteArrayOutputStream.toByteArray();
++        return BitmapFactory.decodeByteArray(compressedBytes, 0, compressedBytes.length);
+     }
+ 
+     /**

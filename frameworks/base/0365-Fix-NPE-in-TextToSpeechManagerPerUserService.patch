@@ -1,0 +1,26 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Jiangyou Li <jiangyou.li@unisoc.com>
+Date: Fri, 8 Dec 2023 15:13:09 +0800
+Subject: [PATCH] Fix NPE in TextToSpeechManagerPerUserService
+
+TTS Engine crash many times continuously.
+Then onServiceDisconnected will reentry, lead to NPE in TextToSpeechManagerPerUserService
+
+Google: 2864431
+Change-Id: I34c55dec87573e5d82cccbbbdc29b7d93cbad5b1
+
+diff --git a/services/texttospeech/java/com/android/server/texttospeech/TextToSpeechManagerPerUserService.java b/services/texttospeech/java/com/android/server/texttospeech/TextToSpeechManagerPerUserService.java
+index d49214ab718bef9ec5a58844f7238ea6b1b8e7c1..027f374dc0a27a7d0c10965d6fad157ca1bb1dee 100644
+--- a/services/texttospeech/java/com/android/server/texttospeech/TextToSpeechManagerPerUserService.java
++++ b/services/texttospeech/java/com/android/server/texttospeech/TextToSpeechManagerPerUserService.java
+@@ -148,6 +148,10 @@ final class TextToSpeechManagerPerUserService extends
+         protected void onServiceConnectionStatusChanged(
+                 ITextToSpeechService service, boolean connected) {
+             if (!connected) {
++                if (mCallback == null) {
++                    Slog.w(TAG, "Client disconnected, not sending engine disconnect callback!");
++                    return;
++                }
+                 Slog.w(TAG, "Disconnected from TTS engine");
+                 runSessionCallbackMethod(mCallback::onDisconnected);
+ 

@@ -1,0 +1,21 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: someone5678 <59456192+someone5678@users.noreply.github.com>
+Date: Sat, 11 Jan 2025 00:52:42 +0900
+Subject: [PATCH] Android: Add {mkfs,fsck,mount}.ntfs to required libs
+
+Change-Id: Ie4229aa784562adcda12e287888d38c57ed4cc83
+
+diff --git a/Android.bp b/Android.bp
+index 5fe72cf16f15750269ac134b3260c2f751205319..64ce4aedb883b76268ca96308f226915722d0bd2 100644
+--- a/Android.bp
++++ b/Android.bp
+@@ -190,6 +190,9 @@ cc_binary {
+         "mke2fs",
+         "mkfs.exfat",
+         "fsck.exfat",
++        "mkfs.ntfs",
++        "fsck.ntfs",
++        "mount.ntfs",
+         "vold_prepare_subdirs",
+         "fuseMedia.o",
+     ],

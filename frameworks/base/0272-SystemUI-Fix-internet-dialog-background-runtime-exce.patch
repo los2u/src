@@ -1,0 +1,36 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: rmp22 <195054967+rmp22@users.noreply.github.com>
+Date: Sun, 23 Feb 2025 18:22:57 +0800
+Subject: [PATCH] SystemUI: Fix internet dialog background runtime exception
+
+Change-Id: I9ced4105db8393aea776dcee149e32ef7da1861f
+
+diff --git a/packages/SystemUI/src/com/android/systemui/qs/tiles/dialog/InternetDialogDelegate.java b/packages/SystemUI/src/com/android/systemui/qs/tiles/dialog/InternetDialogDelegate.java
+index 5da4b8e7d9b8edf615e68ed73826af67e43847a2..6a49c4464817ded266c9bd40bee282accce233cf 100644
+--- a/packages/SystemUI/src/com/android/systemui/qs/tiles/dialog/InternetDialogDelegate.java
++++ b/packages/SystemUI/src/com/android/systemui/qs/tiles/dialog/InternetDialogDelegate.java
+@@ -162,6 +162,7 @@ public class InternetDialogDelegate implements
+     protected Button mShareWifiButton;
+     private Button mAirplaneModeButton;
+     private Drawable mBackgroundOn;
++    private Drawable mSecondaryBackgroundOn;
+     private final KeyguardStateController mKeyguard;
+     @Nullable
+     private Drawable mBackgroundOff = null;
+@@ -321,6 +322,7 @@ public class InternetDialogDelegate implements
+         mInternetDialogTitle.setText(getDialogTitleText());
+         mInternetDialogTitle.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
+         mBackgroundOff = context.getDrawable(R.drawable.internet_dialog_selected_effect);
++        mSecondaryBackgroundOn = mBackgroundOn.getConstantState().newDrawable().mutate();
+         setOnClickListener(dialog);
+         setHotspotLayout();
+         mTurnWifiOnLayout.setBackground(null);
+@@ -619,7 +621,7 @@ public class InternetDialogDelegate implements
+                         R.id.secondary_mobile_network_layout);
+                 mSecondaryMobileNetworkLayout.setOnClickListener(
+                         this::onClickConnectedSecondarySub);
+-                mSecondaryMobileNetworkLayout.setBackground(mBackgroundOn);
++                mSecondaryMobileNetworkLayout.setBackground(mSecondaryBackgroundOn);
+ 
+                 TextView mSecondaryMobileTitleText = mDialogView.requireViewById(
+                         R.id.secondary_mobile_title);

@@ -1,0 +1,25 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Wen Zhang <zhangwen8@xiaomi.corp-partner.google.com>
+Date: Mon, 22 Jul 2024 22:42:04 +0800
+Subject: [PATCH] ContentProviderHelper: Avoid device reboot caused by
+ SecurityException
+
+The user manually installed an old version of the GMS core app on a device without the GMS framework. When unlocking the device, the lack of INTERACT_ACROSS_USERS permission caused the system server to crash.
+
+Bug:322749757
+
+Change-Id: If68206b4ebe223d94b91dbbcc3246a2ed41563aa
+
+diff --git a/services/core/java/com/android/server/am/ContentProviderHelper.java b/services/core/java/com/android/server/am/ContentProviderHelper.java
+index e74672d7106f10224d4ef2dd8d5d4ceb52115955..029af6398e7f34d59bf0e98ceb5cec8b3951a1aa 100644
+--- a/services/core/java/com/android/server/am/ContentProviderHelper.java
++++ b/services/core/java/com/android/server/am/ContentProviderHelper.java
+@@ -1433,7 +1433,7 @@ public class ContentProviderHelper {
+                                     }
+                                 }
+                             }
+-                        } catch (RemoteException ignored) {
++                        } catch (RemoteException|SecurityException ignored) {
+                         }
+                     });
+                 }

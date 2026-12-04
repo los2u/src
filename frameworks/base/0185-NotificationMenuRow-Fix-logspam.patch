@@ -1,0 +1,20 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: tejasvp25 <tejasvp25@gmail.com>
+Date: Mon, 17 Apr 2023 15:56:15 +0530
+Subject: [PATCH] NotificationMenuRow: Fix logspam
+
+Signed-off-by: tejasvp25 <tejasvp25@gmail.com>
+
+diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/notification/row/NotificationMenuRow.java b/packages/SystemUI/src/com/android/systemui/statusbar/notification/row/NotificationMenuRow.java
+index 6e8ec9576f80a145e064dbb69f75a1dab02c044e..31f1814caf2ffb82f2cd200d2722d156de7c7294 100644
+--- a/packages/SystemUI/src/com/android/systemui/statusbar/notification/row/NotificationMenuRow.java
++++ b/packages/SystemUI/src/com/android/systemui/statusbar/notification/row/NotificationMenuRow.java
+@@ -809,7 +809,7 @@ public class NotificationMenuRow implements NotificationMenuRowPlugin, View.OnCl
+             if (iconResId >= 0) {
+                 AlphaOptimizedImageView iv = new AlphaOptimizedImageView(context);
+                 iv.setPadding(padding, padding, padding, padding);
+-                Drawable icon = context.getResources().getDrawable(iconResId);
++                Drawable icon = context.getDrawable(iconResId);
+                 iv.setImageDrawable(icon);
+                 iv.setColorFilter(tint);
+                 iv.setAlpha(1f);

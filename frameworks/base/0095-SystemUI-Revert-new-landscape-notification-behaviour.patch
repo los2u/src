@@ -1,0 +1,22 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ProchyGaming <dominikprochazka100@gmail.com>
+Date: Sun, 6 Jul 2025 02:22:56 +0800
+Subject: [PATCH] SystemUI: Revert new landscape notification behaviour
+
+Who in their right mind thought making the notifications in landscape mode small was a good idea?
+
+Change-Id: I1cb85cde744b4ce671fa17a7b4e10c91b565cff1
+
+diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/notification/stack/NotificationStackScrollLayout.java b/packages/SystemUI/src/com/android/systemui/statusbar/notification/stack/NotificationStackScrollLayout.java
+index e3b318469d5c05e16d0f43a27ab7acb78e864fc8..a9aa33176faf494a932fee6397ebbbd147d462e7 100644
+--- a/packages/SystemUI/src/com/android/systemui/statusbar/notification/stack/NotificationStackScrollLayout.java
++++ b/packages/SystemUI/src/com/android/systemui/statusbar/notification/stack/NotificationStackScrollLayout.java
+@@ -1025,7 +1025,7 @@ public class NotificationStackScrollLayout
+ 
+         final int innerWidth = viewWidth - mMinimumPaddings * 2;
+         final int qsTileWidth = (innerWidth - mQsTilePadding * 3) / 4;
+-        mSidePaddings = mMinimumPaddings + qsTileWidth + mQsTilePadding;
++        mSidePaddings = mMinimumPaddings;
+     }
+ 
+     void updateCornerRadius() {

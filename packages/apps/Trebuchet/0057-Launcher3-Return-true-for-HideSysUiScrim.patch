@@ -1,0 +1,22 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Sourajit Karmakar <sourajitk@statixos.com>
+Date: Mon, 10 Jul 2023 23:16:00 -0400
+Subject: [PATCH] Launcher3: Return true for HideSysUiScrim
+
+It's awful.
+
+Change-Id: I1c412d7ba9a2c865df5b059735e53fbe1b500a7b
+
+diff --git a/src/com/android/launcher3/graphics/SysUiScrim.java b/src/com/android/launcher3/graphics/SysUiScrim.java
+index d59fc1934ca49bfcac9a3f4834c568d10c23b8bb..3be1a2df532f6e65b42c637f539204ca00bd4e23 100644
+--- a/src/com/android/launcher3/graphics/SysUiScrim.java
++++ b/src/com/android/launcher3/graphics/SysUiScrim.java
+@@ -99,7 +99,7 @@ public class SysUiScrim implements View.OnAttachStateChangeListener {
+ 
+         mTopMaskHeight = ResourceUtils.pxFromDp(TOP_MASK_HEIGHT_DP, dm);
+         mBottomMaskHeight = ResourceUtils.pxFromDp(BOTTOM_MASK_HEIGHT_DP, dm);
+-        mHideSysUiScrim = Themes.getAttrBoolean(view.getContext(), R.attr.isWorkspaceDarkText);
++        mHideSysUiScrim = true;
+ 
+         mTopMaskBitmap = mHideSysUiScrim ? null : createDitheredAlphaMask(mTopMaskHeight,
+                 new int[]{0x3DFFFFFF, 0x0AFFFFFF, 0x00FFFFFF},

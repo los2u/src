@@ -1,0 +1,25 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: someone5678 <59456192+someone5678@users.noreply.github.com>
+Date: Sun, 15 Dec 2024 10:34:12 +0900
+Subject: [PATCH] Settings: Import androidx.room_room-runtime
+
+Log:
+Output:
+packages/apps/Settings/src/com/android/settings/fuelgauge/batteryusage/db/BatteryStateDatabase.java:35: error: Schema export directory was not provided to the annotation processor so Room cannot export the schema. You can either provide `room.schemaLocation` annotation processor argument by applying the Room Gradle plugin (id 'androidx.room') OR set exportSchema to false.
+public abstract class BatteryStateDatabase extends RoomDatabase {
+                      ^
+
+Change-Id: I493d978ee204761e93fb177680bd102c30b45e9c
+
+diff --git a/Android.bp b/Android.bp
+index b2c28554b5ee0fb6eabfc6ea79cefe877c014a89..7a5bd6febf43300a9fc41c4a23b93576190b7e38 100644
+--- a/Android.bp
++++ b/Android.bp
+@@ -72,6 +72,7 @@ android_library {
+         "androidx.legacy_legacy-support-v4",
+         "androidx.navigation_navigation-fragment-ktx",
+         "androidx.palette_palette",
++        "androidx.room_room-runtime",
+         "androidx.slice_slice-builders",
+         "androidx.slice_slice-core",
+         "androidx.slice_slice-view",

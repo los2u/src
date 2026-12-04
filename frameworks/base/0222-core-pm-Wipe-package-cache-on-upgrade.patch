@@ -1,0 +1,51 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Pranav Vashi <neobuddy89@gmail.com>
+Date: Thu, 14 Nov 2019 01:40:35 +0530
+Subject: [PATCH] core: pm: Wipe package cache on upgrade
+
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+
+diff --git a/services/core/java/com/android/server/pm/PackageManagerService.java b/services/core/java/com/android/server/pm/PackageManagerService.java
+index fcc0083dcfb681e11cfbcedadf2491525fdf6cd8..914b8d8c3b968eb62e6ce873256993b0eeb6c0d0 100644
+--- a/services/core/java/com/android/server/pm/PackageManagerService.java
++++ b/services/core/java/com/android/server/pm/PackageManagerService.java
+@@ -2279,7 +2279,7 @@ public class PackageManagerService implements PackageSender, TestUtilityService
+             }
+ 
+             mCacheDir = PackageManagerServiceUtils.preparePackageParserCache(
+-                    mIsEngBuild, mIsUserDebugBuild, mIncrementalVersion);
++                    mIsEngBuild, mIsUserDebugBuild, mIncrementalVersion, mIsUpgrade);
+ 
+             mInitialNonStoppedSystemPackages = mInjector.getSystemConfig()
+                     .getInitialNonStoppedSystemPackages();
+diff --git a/services/core/java/com/android/server/pm/PackageManagerServiceUtils.java b/services/core/java/com/android/server/pm/PackageManagerServiceUtils.java
+index 4bd83e739a52f6a2f6e5a94cf6129f2ed2dd81c6..a187a89212de4baa740aed29051715a3ad1f62f1 100644
+--- a/services/core/java/com/android/server/pm/PackageManagerServiceUtils.java
++++ b/services/core/java/com/android/server/pm/PackageManagerServiceUtils.java
+@@ -1343,7 +1343,7 @@ public class PackageManagerServiceUtils {
+     }
+ 
+     public static @Nullable File preparePackageParserCache(boolean forEngBuild,
+-            boolean isUserDebugBuild, String incrementalVersion) {
++            boolean isUserDebugBuild, String incrementalVersion, boolean isUpgrade) {
+         if (!FORCE_PACKAGE_PARSED_CACHE_ENABLED) {
+             if (!DEFAULT_PACKAGE_PARSER_CACHE_ENABLED) {
+                 return null;
+@@ -1374,7 +1374,7 @@ public class PackageManagerServiceUtils {
+ 
+         // Reconcile cache directories, keeping only what we'd actually use.
+         for (File cacheDir : FileUtils.listFilesOrEmpty(cacheBaseDir)) {
+-            if (Objects.equals(cacheName, cacheDir.getName())) {
++            if (!isUpgrade && Objects.equals(cacheName, cacheDir.getName())) {
+                 Slog.d(TAG, "Keeping known cache " + cacheDir.getName());
+             } else {
+                 Slog.d(TAG, "Destroying unknown cache " + cacheDir.getName());
+@@ -1399,7 +1399,7 @@ public class PackageManagerServiceUtils {
+         // NOTE: When no BUILD_NUMBER is set by the build system, it defaults to a build
+         // that starts with "eng." to signify that this is an engineering build and not
+         // destined for release.
+-        if (isUserDebugBuild && incrementalVersion.startsWith("eng.")) {
++        if (isUpgrade || (isUserDebugBuild && incrementalVersion.startsWith("eng."))) {
+             // Heuristic: If the /system directory has been modified recently due to an "adb sync"
+             // or a regular make, then blow away the cache. Note that mtimes are *NOT* reliable
+             // in general and should not be used for production changes. In this specific case,

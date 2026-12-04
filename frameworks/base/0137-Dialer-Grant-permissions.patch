@@ -1,0 +1,27 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: 1582130940 <19632674+1582130940@users.noreply.github.com>
+Date: Sun, 28 Aug 2022 00:56:21 +0800
+Subject: [PATCH] Dialer: Grant permissions
+
+* Grant NETWORK_STACK permissions for Dialer
+Joey Huab <joey@evolution-x.org>
+
+* Whitelist CAPTURE_AUDIO_OUTPUT for Dialer
+Daniel Micay <danielmicay@gmail.com>
+
+Co-authored-by: Joey Huab <joey@evolution-x.org>
+Co-authored-by: Daniel Micay <danielmicay@gmail.com>
+
+diff --git a/data/etc/com.android.dialer.xml b/data/etc/com.android.dialer.xml
+index 405279f8b1a4f227479634c8cd373fe354d89e15..488b04cd46fd09c110e539955b02d44d0f9c3f2a 100644
+--- a/data/etc/com.android.dialer.xml
++++ b/data/etc/com.android.dialer.xml
+@@ -26,5 +26,8 @@
+         <permission name="com.android.voicemail.permission.WRITE_VOICEMAIL"/>
+         <permission name="android.permission.CONNECTIVITY_USE_RESTRICTED_NETWORKS"/>
+         <permission name="android.permission.READ_PRIVILEGED_PHONE_STATE"/>
++        <permission name="android.permission.CAPTURE_AUDIO_OUTPUT"/>
++        <permission name="android.permission.NETWORK_STACK"/>
++        <permission name="android.permission.MAINLINE_NETWORK_STACK"/>
+     </privapp-permissions>
+ </permissions>

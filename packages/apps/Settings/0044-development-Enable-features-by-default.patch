@@ -1,0 +1,34 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: 1582130940 <19632674+1582130940@users.noreply.github.com>
+Date: Thu, 1 Sep 2022 17:06:05 +0800
+Subject: [PATCH] development: Enable features by default
+
+* development: Enable force resizable activities by default
+seems working fine with freeform windows, plus the two features only shows up when supported
+
+* development: Enable freeform windows by default
+OEMS has this feature enabled by default
+minaripenguin <alexfinhart@gmail.com>
+
+Co-authored-by: minaripenguin <alexfinhart@gmail.com>
+
+diff --git a/res/xml/development_settings.xml b/res/xml/development_settings.xml
+index e57d584f6543fcd78e4b58fddf6e45be08ab1818..5a5368b2a6e0a5eea071ecabd69d6c9e575b353c 100644
+--- a/res/xml/development_settings.xml
++++ b/res/xml/development_settings.xml
+@@ -736,6 +736,7 @@
+         <SwitchPreferenceCompat
+             android:key="force_resizable_activities"
+             android:title="@string/force_resizable_activities"
++            android:defaultValue="true"
+             android:summary="@string/force_resizable_activities_summary" />
+ 
+         <SwitchPreferenceCompat
+@@ -744,6 +745,7 @@
+ 
+         <SwitchPreferenceCompat
+             android:key="enable_freeform_support"
++            android:defaultValue="true"
+             android:title="@string/enable_freeform_support" />
+ 
+         <SwitchPreferenceCompat

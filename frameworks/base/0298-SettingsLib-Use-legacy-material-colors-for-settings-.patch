@@ -1,0 +1,53 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: minaripenguin <minaripenguin@users.noreply.github.com>
+Date: Thu, 21 Nov 2024 13:00:07 +0800
+Subject: [PATCH] SettingsLib: Use legacy material colors for settings' surface
+ container
+
+* the monet engine background color changes doesnt seem to be noticeable with the latest material surface colors
+
+Change-Id: I0c449d9c8464aa8fb5bef9fe77130c476b2b755e
+Signed-off-by: minaripenguin <minaripenguin@users.noreply.github.com>
+
+diff --git a/packages/SettingsLib/SettingsTheme/res/values-night-v35/colors.xml b/packages/SettingsLib/SettingsTheme/res/values-night-v35/colors.xml
+index 84a3ed68af01281b4728f7dd76134d0eb71bea7e..3ff90d52506721e287ea7890d29ab799365f955c 100644
+--- a/packages/SettingsLib/SettingsTheme/res/values-night-v35/colors.xml
++++ b/packages/SettingsLib/SettingsTheme/res/values-night-v35/colors.xml
+@@ -79,4 +79,5 @@
+     <color name="settingslib_materialColorPrimary">@android:color/system_primary_dark</color>
+     <color name="settingslib_materialColorSecondary">@android:color/system_secondary_dark</color>
+     <color name="settingslib_materialColorTertiary">@android:color/system_tertiary_dark</color>
++    <color name="legacy_settingslib_materialColorSurfaceContainer">@android:color/system_neutral1_900</color>
+ </resources>
+diff --git a/packages/SettingsLib/SettingsTheme/res/values-v35/colors.xml b/packages/SettingsLib/SettingsTheme/res/values-v35/colors.xml
+index 90c19e1aa67695ac30f50ff0a3048d8c5a16082a..aea6fe0e8fecf4c10471ffe68dd64c3e63bdb4b9 100644
+--- a/packages/SettingsLib/SettingsTheme/res/values-v35/colors.xml
++++ b/packages/SettingsLib/SettingsTheme/res/values-v35/colors.xml
+@@ -99,4 +99,5 @@
+     <color name="settingslib_materialColorPrimary">@android:color/system_primary_light</color>
+     <color name="settingslib_materialColorSecondary">@android:color/system_secondary_light</color>
+     <color name="settingslib_materialColorTertiary">@android:color/system_tertiary_light</color>
+-</resources>
+\ No newline at end of file
++    <color name="legacy_settingslib_materialColorSurfaceContainer">@android:color/system_neutral1_50</color>
++</resources>
+diff --git a/packages/SettingsLib/SettingsTheme/res/values-v35/themes.xml b/packages/SettingsLib/SettingsTheme/res/values-v35/themes.xml
+index b6e80c784f10f85673a460aba877cb78b5638959..5f70949420c6258c73dcf89292efaf3422907d4c 100644
+--- a/packages/SettingsLib/SettingsTheme/res/values-v35/themes.xml
++++ b/packages/SettingsLib/SettingsTheme/res/values-v35/themes.xml
+@@ -18,7 +18,7 @@
+ <resources>
+     <style name="Theme.SettingsBase_v35" parent="Theme.SettingsBase_v33" >
+         <item name="android:colorAccent">@color/settingslib_materialColorPrimary</item>
+-        <item name="android:colorBackground">@color/settingslib_materialColorSurfaceContainer</item>
++        <item name="android:colorBackground">@color/legacy_settingslib_materialColorSurfaceContainer</item>
+         <item name="android:textColorPrimary">@color/settingslib_materialColorOnSurface</item>
+         <item name="android:textColorSecondary">@color/settingslib_text_color_secondary</item>
+         <item name="android:textColorTertiary">@color/settingslib_materialColorOutline</item>
+@@ -28,4 +28,4 @@
+     </style>
+ 
+     <style name="Theme.SettingsBase" parent="Theme.SettingsBase_v35" />
+-</resources>
+\ No newline at end of file
++</resources>

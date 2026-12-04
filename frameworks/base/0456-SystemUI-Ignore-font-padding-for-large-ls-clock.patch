@@ -1,0 +1,22 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: minaripenguin <minaripenguin@users.noreply.github.com>
+Date: Wed, 3 May 2023 09:35:18 +0800
+Subject: [PATCH] SystemUI: Ignore font padding for large ls clock
+
+* as seen on NOS 1.5
+
+Signed-off-by: minaripenguin <minaripenguin@users.noreply.github.com>
+
+diff --git a/packages/SystemUI/customization/res/layout/clock_default_large.xml b/packages/SystemUI/customization/res/layout/clock_default_large.xml
+index 0139d50dcfba2e00904920761256adeafadbcc1d..b27bfaeca0aba3a5b95e987b954d74f34625626f 100644
+--- a/packages/SystemUI/customization/res/layout/clock_default_large.xml
++++ b/packages/SystemUI/customization/res/layout/clock_default_large.xml
+@@ -25,6 +25,8 @@
+     android:textSize="@dimen/large_clock_text_size"
+     android:fontFamily="@*android:string/config_clockFontFamily"
+     android:typeface="monospace"
++    android:textAlignment="center"
++    android:includeFontPadding="false"
+     android:elegantTextHeight="false"
+     chargeAnimationDelay="200"
+     dozeWeight="200"

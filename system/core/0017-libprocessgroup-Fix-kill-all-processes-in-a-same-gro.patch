@@ -1,0 +1,27 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: guolun Xue <xueguolun@xiaomi.corp-partner.google.com>
+Date: Wed, 20 Dec 2023 15:05:54 +0800
+Subject: [PATCH] libprocessgroup: Fix kill all processes in a same group
+
+DoKillProcessGroupOnce() aim to kill all process in the same group with
+initialPid. InitialPid was initially add into pgids sets when pgids defined
+
+pgids contain main process in cgroup and pids contain subprocess in cgroup. So it need to erase subprocess in pids but its pgid not in pgids
+
+Bug: 265338381
+
+Change-Id: I2da7cd7cc1a4248d8c8c47fb2df782409cbb203c
+
+diff --git a/libprocessgroup/processgroup.cpp b/libprocessgroup/processgroup.cpp
+index 95221594b6be7f4545ae406a9190388cd5ac3150..dea7a90c277061aaf6db2362fda6de531def3ba1 100644
+--- a/libprocessgroup/processgroup.cpp
++++ b/libprocessgroup/processgroup.cpp
+@@ -431,7 +431,7 @@ bool sendSignalToProcessGroup(uid_t uid, pid_t initialPid, int signal) {
+             // Erase all pids that will be killed when we kill the process groups.
+             for (auto it = pids.begin(); it != pids.end();) {
+                 pid_t pgid = getpgid(*it);
+-                if (pgids.count(pgid) == 1) {
++                if (pgids.count(pgid) == 0) {
+                     it = pids.erase(it);
+                 } else {
+                     ++it;

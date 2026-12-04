@@ -1,0 +1,126 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: someone5678 <someone5678@users.noreply.github.com>
+Date: Mon, 23 Oct 2023 16:22:07 +0900
+Subject: [PATCH] Settings: HideDeveloperStatus: Query all apps installed by
+ any user [2/2]
+
+* And set value for all user
+
+Change-Id: I8a8c830e21f45941ab05a39e127a20a99919393f
+
+diff --git a/src/com/android/settings/security/HideDeveloperStatusPreferenceController.java b/src/com/android/settings/security/HideDeveloperStatusPreferenceController.java
+index aa35ede16f71519396173dc8099f77de48d7d0b0..ae6eea2d43fb5d6dfe0c3fa74a3b1dac6df2892a 100644
+--- a/src/com/android/settings/security/HideDeveloperStatusPreferenceController.java
++++ b/src/com/android/settings/security/HideDeveloperStatusPreferenceController.java
+@@ -17,21 +17,31 @@
+ package com.android.settings.security;
+ 
+ import android.content.Context;
++import android.content.pm.UserInfo;
+ import android.provider.Settings;
+-import android.os.UserHandle;
++import android.os.UserManager;
+ 
+ import com.android.settings.core.BasePreferenceController;
+ 
+ import com.android.internal.util.ltu.HideDeveloperStatusUtils;
+ 
++import java.util.List;
++
+ public class HideDeveloperStatusPreferenceController extends BasePreferenceController {
+ 
+     private static final String PREF_KEY = "hide_developer_status_settings";
+     private static HideDeveloperStatusUtils hideDeveloperStatusUtils = new HideDeveloperStatusUtils();
+ 
++    private UserManager userManager;
++    private List<UserInfo> userInfos;
++
+     public HideDeveloperStatusPreferenceController(Context context) {
+         super(context, PREF_KEY);
+-        hideDeveloperStatusUtils.setApps(context);
++        userManager = UserManager.get(context);
++        userInfos = userManager.getUsers();
++        for (UserInfo info: userInfos) {
++            hideDeveloperStatusUtils.setApps(context, info.id);
++        }
+     }
+ 
+     @Override
+diff --git a/src/com/android/settings/security/HideDeveloperStatusSettings.kt b/src/com/android/settings/security/HideDeveloperStatusSettings.kt
+index 5a1ed2a801d95a13b9d63ac25142313cfc20efd9..e3bfc235aea06f5b3b2fff40fdb835b6f88f2f00 100644
+--- a/src/com/android/settings/security/HideDeveloperStatusSettings.kt
++++ b/src/com/android/settings/security/HideDeveloperStatusSettings.kt
+@@ -22,8 +22,10 @@ import android.annotation.SuppressLint
+ import android.app.ActivityManager
+ import android.content.pm.PackageInfo
+ import android.content.pm.PackageManager
++import android.content.pm.UserInfo
+ import android.graphics.drawable.Drawable
+ import android.os.Bundle
++import android.os.UserManager
+ import android.provider.Settings
+ import android.view.Menu
+ import android.view.MenuInflater
+@@ -56,6 +58,8 @@ class HideDeveloperStatusSettings: Fragment(R.layout.hide_developer_status_layou
+     private lateinit var adapter: AppListAdapter
+     private lateinit var packageList: List<PackageInfo>
+     private lateinit var appBarLayout: AppBarLayout
++    private lateinit var userManager: UserManager
++    private lateinit var userInfos: List<UserInfo>
+ 
+     private var searchText = ""
+     private var customFilter: ((PackageInfo) -> Boolean)? = null
+@@ -81,8 +85,12 @@ class HideDeveloperStatusSettings: Fragment(R.layout.hide_developer_status_layou
+         appBarLayout = requireActivity().findViewById(R.id.app_bar)
+         activityManager = requireContext().getSystemService(ActivityManager::class.java)
+         packageManager = requireContext().packageManager
+-        packageList = packageManager.getInstalledPackages(0)
+-        hideDeveloperStatusUtils.setApps(requireContext())
++        packageList = packageManager.getInstalledPackages(PackageManager.MATCH_ANY_USER)
++        userManager = UserManager.get(requireContext())
++        userInfos = userManager.getUsers()
++        for (info in userInfos) {
++            hideDeveloperStatusUtils.setApps(requireContext(), info.id)
++        }
+     }
+ 
+     private fun getTitle(): Int {
+@@ -118,8 +126,8 @@ class HideDeveloperStatusSettings: Fragment(R.layout.hide_developer_status_layou
+         optionsMenu = menu;
+         inflater.inflate(R.menu.hide_developer_status_menu, menu)
+ 
+-        menu.findItem(R.id.show_system).setVisible(showSystem);
+-        menu.findItem(R.id.hide_system).setVisible(!showSystem);
++        menu.findItem(R.id.show_system).setVisible(showSystem)
++        menu.findItem(R.id.hide_system).setVisible(!showSystem)
+ 
+         val searchMenuItem = menu.findItem(R.id.search) as MenuItem
+         searchMenuItem.setOnActionExpandListener(object: MenuItem.OnActionExpandListener {
+@@ -178,8 +186,8 @@ class HideDeveloperStatusSettings: Fragment(R.layout.hide_developer_status_layou
+ 
+         var menu = optionsMenu as Menu
+ 
+-        menu.findItem(R.id.show_system).setVisible(!showSystem);
+-        menu.findItem(R.id.hide_system).setVisible(showSystem);
++        menu.findItem(R.id.show_system).setVisible(!showSystem)
++        menu.findItem(R.id.hide_system).setVisible(showSystem)
+     }
+ 
+     /**
+@@ -189,10 +197,12 @@ class HideDeveloperStatusSettings: Fragment(R.layout.hide_developer_status_layou
+      */
+     private fun onListUpdate(packageName: String, isChecked: Boolean) {
+         if (packageName.isBlank()) return
+-        if (isChecked) {
+-            hideDeveloperStatusUtils.addApp(requireContext(), packageName);
+-        } else {
+-            hideDeveloperStatusUtils.removeApp(requireContext(), packageName);
++        for (info in userInfos) {
++            if (isChecked) {
++                hideDeveloperStatusUtils.addApp(requireContext(), packageName, info.id)
++            } else {
++                hideDeveloperStatusUtils.removeApp(requireContext(), packageName, info.id)
++            }
+         }
+         try {
+             activityManager.forceStopPackage(packageName);

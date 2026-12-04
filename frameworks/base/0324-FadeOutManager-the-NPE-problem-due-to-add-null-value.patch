@@ -1,0 +1,49 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: lijilou <lijilou@xiaomi.corp-partner.google.com>
+Date: Mon, 16 Dec 2024 21:11:26 +0800
+Subject: [PATCH] FadeOutManager: the NPE problem due to add null value to
+ SparseArray.
+
+In some cases,the getFadeOutVolumeShaperConfig method may return null value.
+
+Test: OEM monkey test
+Flag: EXEMPT bugfix
+Bug: 384435132
+Change-Id: Ie75934f9520d0747c3baeb82bbef48c9d3227660
+
+diff --git a/media/java/android/media/FadeManagerConfiguration.java b/media/java/android/media/FadeManagerConfiguration.java
+index 6d84e70668396edbe36af7e3c0d17c8484d13713..b91a5b57ac6bfdab1df39acd210e722597b2691c 100644
+--- a/media/java/android/media/FadeManagerConfiguration.java
++++ b/media/java/android/media/FadeManagerConfiguration.java
+@@ -673,6 +673,7 @@ public final class FadeManagerConfiguration implements Parcelable {
+         return config != null ? config.getDuration() : DURATION_NOT_SET;
+     }
+ 
++    @Nullable
+     private VolumeShaper.Configuration getVolumeShaperConfigFromWrapper(
+             FadeVolumeShaperConfigsWrapper wrapper, boolean isFadeIn) {
+         // if no volume shaper config is available, return null
+diff --git a/services/core/java/com/android/server/audio/FadeOutManager.java b/services/core/java/com/android/server/audio/FadeOutManager.java
+index 4d5bce559a91d8bdc8b4b7683c37574ba6aff34f..fedfe511b7474956fe2e47151158dcbe89b64cc0 100644
+--- a/services/core/java/com/android/server/audio/FadeOutManager.java
++++ b/services/core/java/com/android/server/audio/FadeOutManager.java
+@@ -199,7 +199,9 @@ public final class FadeOutManager {
+             for (AudioPlaybackConfiguration apc : players) {
+                 final VolumeShaper.Configuration volShaper =
+                         mFadeConfigurations.getFadeOutVolumeShaperConfig(apc.getAudioAttributes());
+-                fa.addFade(apc, /* skipRamp= */ false, volShaper);
++                if (volShaper != null) {
++                    fa.addFade(apc, /* skipRamp= */ false, volShaper);
++                }
+             }
+         }
+     }
+@@ -249,7 +251,7 @@ public final class FadeOutManager {
+             final VolumeShaper.Configuration volShaper =
+                     mFadeConfigurations.getFadeOutVolumeShaperConfig(apc.getAudioAttributes());
+             final FadedOutApp fa = mUidToFadedAppsMap.get(apc.getClientUid());
+-            if (fa == null) {
++            if (fa == null || volShaper == null) {
+                 return;
+             }
+             fa.addFade(apc, /* skipRamp= */ true, volShaper);

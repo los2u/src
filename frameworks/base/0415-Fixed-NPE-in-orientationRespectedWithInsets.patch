@@ -1,0 +1,37 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Shuangxi Xiang <xiangshuangxi@xiaomi.corp-partner.google.com>
+Date: Fri, 1 Aug 2025 19:37:48 -0700
+Subject: [PATCH] Fixed NPE in orientationRespectedWithInsets
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+crash log:
+det：java.lang.NullPointerException: Attempt to invoke virtual method 'void com.android.server.wm.Task.calculateInsetFrames(android.graphics.Rect, android.graphics.Rect, android.graphics.Rect, android.view.DisplayInfo, boolean)' on a null object reference
+at com.android.server.wm.ActivityRecord.orientationRespectedWithInsets(ActivityRecord.java:11122)
+at com.android.server.wm.ActivityRecord.resolveFixedOrientationConfiguration(ActivityRecord.java:11172)
+at com.android.server.wm.ActivityRecord.resolveOverrideConfiguration(ActivityRecord.java:10596)
+at com.android.server.wm.ConfigurationContainer.onConfigurationChanged(ConfigurationContainer.java:147)
+at com.android.server.wm.WindowContainer.onConfigurationChanged(WindowContainer.java:632)
+at com.android.server.wm.ActivityRecord.onConfigurationChanged(ActivityRecord.java:11810)
+at com.android.server.wm.ConfigurationContainer.dispatchConfigurationToChild(ConfigurationContainer.java:204)
+
+Signed-off-by:
+Shuangxi Xiang <xiangshuangxi@xiaomi.corp-partner.google.com>
+
+Change-Id: If768f3f40a4eda30ec2ba50b0194db6562527864
+
+diff --git a/services/core/java/com/android/server/wm/ActivityRecord.java b/services/core/java/com/android/server/wm/ActivityRecord.java
+index d677fd95adffe82abbc95fea4e412d00ea92dc28..8a31349db049dec018f720d3cd9ec1444dbcd702 100644
+--- a/services/core/java/com/android/server/wm/ActivityRecord.java
++++ b/services/core/java/com/android/server/wm/ActivityRecord.java
+@@ -8903,6 +8903,9 @@ final class ActivityRecord extends WindowToken implements WindowManagerService.A
+                 ? getFixedRotationTransformDisplayInfo()
+                 : mDisplayContent.getDisplayInfo();
+         final Task task = getTask();
++        if (task == null) {
++            return true;
++        }
+         task.calculateInsetFrames(outNonDecorBounds /* outNonDecorBounds */,
+                 outStableBounds /* outStableBounds */, parentBounds /* bounds */, di,
+                 mResolveConfigHint.mUseOverrideInsetsForConfig);

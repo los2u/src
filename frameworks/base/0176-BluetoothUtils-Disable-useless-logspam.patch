@@ -1,0 +1,21 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?=3D=3FUTF-8=3Fq=3FSim=3DC3=3DA3o=3D20Gomes=3D20Viana=3F=3D?=
+ <devel@superboring.dev>
+Date: Thu, 21 Sep 2023 14:33:18 +0800
+Subject: [PATCH] BluetoothUtils: Disable useless logspam
+
+Change-Id: I351dab8bc0b9fb98a720ac1e25d358ef925afcc3
+
+diff --git a/packages/SettingsLib/src/com/android/settingslib/bluetooth/BluetoothUtils.java b/packages/SettingsLib/src/com/android/settingslib/bluetooth/BluetoothUtils.java
+index 429e4c958f053f2f8100a600ec3e2eb9d92a24f8..49ec8a8e9125d52d851f57592923248a721e8e42 100644
+--- a/packages/SettingsLib/src/com/android/settingslib/bluetooth/BluetoothUtils.java
++++ b/packages/SettingsLib/src/com/android/settingslib/bluetooth/BluetoothUtils.java
+@@ -61,7 +61,7 @@ public class BluetoothUtils {
+     private static final String TAG = "BluetoothUtils";
+ 
+     public static final boolean V = false; // verbose logging
+-    public static final boolean D = true; // regular logging
++    public static final boolean D = false; // regular logging
+ 
+     public static final int META_INT_ERROR = -1;
+     public static final String BT_ADVANCED_HEADER_ENABLED = "bt_advanced_header_enabled";

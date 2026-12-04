@@ -1,0 +1,30 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Ido Ben-Hur <idoybh2@gmail.com>
+Date: Wed, 24 Sep 2025 16:29:19 +0800
+Subject: [PATCH] BiometricViewSizeBinder: Correct wrong corner radius px to px
+ conversion
+
+Resources' getDimension(int id) *already* returns in pixels (when will google read their own docs??)
+Convert from pixels, thinking it's dp, to pixels again and you get a huge value...
+This should fix overly rounded corner radius in the biometric prompt
+
+diff --git a/packages/SystemUI/src/com/android/systemui/biometrics/ui/binder/BiometricViewSizeBinder.kt b/packages/SystemUI/src/com/android/systemui/biometrics/ui/binder/BiometricViewSizeBinder.kt
+index 02c378417f3d8237996b990384e822c85ecde064..96466258a811b107909f142c8e49ccdac03f271c 100644
+--- a/packages/SystemUI/src/com/android/systemui/biometrics/ui/binder/BiometricViewSizeBinder.kt
++++ b/packages/SystemUI/src/com/android/systemui/biometrics/ui/binder/BiometricViewSizeBinder.kt
+@@ -90,14 +90,13 @@ object BiometricViewSizeBinder {
+ 
+         val iconHolderView = view.requireViewById<View>(R.id.biometric_icon)
+         val panelView = view.requireViewById<View>(R.id.panel)
+-        val cornerRadius = view.resources.getDimension(R.dimen.biometric_dialog_corner_size)
++        val cornerRadiusPx = view.resources.getDimension(R.dimen.biometric_dialog_corner_size).toInt()
+         val pxToDp =
+             TypedValue.applyDimension(
+                 TypedValue.COMPLEX_UNIT_DIP,
+                 1f,
+                 view.resources.displayMetrics,
+             )
+-        val cornerRadiusPx = (pxToDp * cornerRadius).toInt()
+ 
+         var currentSize: PromptSize? = null
+         var currentPosition: PromptPosition = PromptPosition.Bottom

@@ -1,0 +1,20 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: nift4 <nift4@protonmail.com>
+Date: Thu, 18 Apr 2024 16:44:23 +0800
+Subject: [PATCH] SystemUI: Always allow plugins
+
+Change-Id: I98aff3bebcb0ef6f607dfbcbca617b8cb92bead7
+
+diff --git a/packages/SystemUI/shared/src/com/android/systemui/shared/plugins/PluginManagerImpl.java b/packages/SystemUI/shared/src/com/android/systemui/shared/plugins/PluginManagerImpl.java
+index 9a264c6ca414452d312f33d4bba40789a4c62e15..59c6199adc824e8532602c5577aa7ba5c984bae5 100644
+--- a/packages/SystemUI/shared/src/com/android/systemui/shared/plugins/PluginManagerImpl.java
++++ b/packages/SystemUI/shared/src/com/android/systemui/shared/plugins/PluginManagerImpl.java
+@@ -70,7 +70,7 @@ public class PluginManagerImpl extends BroadcastReceiver implements PluginManage
+             List<String> privilegedPlugins) {
+         mContext = context;
+         mActionManagerFactory = actionManagerFactory;
+-        mIsDebuggable = debuggable;
++        mIsDebuggable = true;
+         mPrivilegedPlugins.addAll(privilegedPlugins);
+         mPluginPrefs = pluginPrefs;
+         mPluginEnabler = pluginEnabler;

@@ -1,0 +1,20 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: rmp22 <195054967+rmp22@users.noreply.github.com>
+Date: Wed, 24 Sep 2025 16:33:10 +0800
+Subject: [PATCH] SystemUI: Reduce status bar app icon memory usage
+
+Change-Id: Icd07e254f7a305d292ad94c0ffb7980321f283e1
+
+diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/notification/row/icon/AppIconProvider.kt b/packages/SystemUI/src/com/android/systemui/statusbar/notification/row/icon/AppIconProvider.kt
+index 98d704c75d3327d97c7cd3400a15d4f5c1cef121..512b4f11574c3972a11533f3e091ff4904daa690 100644
+--- a/packages/SystemUI/src/com/android/systemui/statusbar/notification/row/icon/AppIconProvider.kt
++++ b/packages/SystemUI/src/com/android/systemui/statusbar/notification/row/icon/AppIconProvider.kt
+@@ -76,7 +76,7 @@ constructor(@ShadeDisplayAware private val sysuiContext: Context, dumpManager: D
+ 
+     private val iconFactory: BaseIconFactory
+         get() {
+-            val isLowRam = ActivityManager.isLowRamDeviceStatic()
++            val isLowRam = true
+             val res = sysuiContext.resources
+             val iconSize: Int =
+                 res.getDimensionPixelSize(

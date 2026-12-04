@@ -1,0 +1,55 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: minaripenguin <minaripenguin@users.noreply.github.com>
+Date: Tue, 12 Nov 2024 14:44:48 +0800
+Subject: [PATCH] Status Bar Tuner: Fix preference icon tint
+
+* some icon packs have undefined/missing color/tint attributes, to avoid ui iconsistensies, make sure that we always apply the correct tint to the preference icon
+
+Signed-off-by: minaripenguin <minaripenguin@users.noreply.github.com>
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+
+diff --git a/packages/SystemUI/src/com/android/systemui/tuner/StatusBarSwitch.java b/packages/SystemUI/src/com/android/systemui/tuner/StatusBarSwitch.java
+index cc848bef41e0ad33e54a155e405cd26d9035d414..6a80093607a3bcaad80adbe4e37adbf40f69d115 100644
+--- a/packages/SystemUI/src/com/android/systemui/tuner/StatusBarSwitch.java
++++ b/packages/SystemUI/src/com/android/systemui/tuner/StatusBarSwitch.java
+@@ -18,10 +18,13 @@ package com.android.systemui.tuner;
+ import android.app.ActivityManager;
+ import android.content.ContentResolver;
+ import android.content.Context;
++import android.content.res.TypedArray;
++import android.graphics.drawable.Drawable;
+ import android.provider.Settings;
+ import android.text.TextUtils;
+ import android.util.AttributeSet;
+ 
++import androidx.core.graphics.drawable.DrawableCompat;
+ import androidx.preference.SwitchPreferenceCompat;
+ 
+ import com.android.internal.logging.MetricsLogger;
+@@ -44,6 +47,7 @@ public class StatusBarSwitch extends SwitchPreferenceCompat implements Tunable {
+     public void onAttached() {
+         super.onAttached();
+         Dependency.get(TunerService.class).addTunable(this, StatusBarIconController.ICON_HIDE_LIST);
++        setupTheme();
+     }
+ 
+     @Override
+@@ -79,6 +83,18 @@ public class StatusBarSwitch extends SwitchPreferenceCompat implements Tunable {
+         }
+         return true;
+     }
++    
++    private void setupTheme() {
++        Drawable icon = getIcon();
++        if (icon != null) {
++            TypedArray a = getContext().obtainStyledAttributes(new int[]{android.R.attr.textColorPrimary});
++            int color = a.getColor(0, 0);
++            a.recycle();
++            Drawable wrappedIcon = DrawableCompat.wrap(icon);
++            DrawableCompat.setTint(wrappedIcon, color);
++            setIcon(wrappedIcon);
++        }
++    }
+ 
+     private void setList(Set<String> hideList) {
+         ContentResolver contentResolver = getContext().getContentResolver();

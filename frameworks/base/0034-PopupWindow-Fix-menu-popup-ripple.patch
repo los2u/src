@@ -1,0 +1,21 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: timjosten <timjosten@gmail.com>
+Date: Sun, 6 Jul 2025 02:02:20 +0800
+Subject: [PATCH] PopupWindow: Fix menu popup ripple
+
+Fixes: crdroidandroid/android_frameworks_base#864
+
+Change-Id: If724fafb6c222c0871e8cd55ae18c7227fd32c5f
+
+diff --git a/core/java/android/widget/PopupWindow.java b/core/java/android/widget/PopupWindow.java
+index d54addbbcb8d02e24da5316f2bd29a066f594fd9..376707deaa7219a56b3e93248a6804dbbff26cb9 100644
+--- a/core/java/android/widget/PopupWindow.java
++++ b/core/java/android/widget/PopupWindow.java
+@@ -1531,6 +1531,7 @@ public class PopupWindow {
+         final PopupBackgroundView.LayoutParams listParams = new PopupBackgroundView.LayoutParams(
+                 MATCH_PARENT, height);
+         backgroundView.addView(contentView, listParams);
++        backgroundView.setClipToOutline(true);
+ 
+         return backgroundView;
+     }

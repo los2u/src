@@ -1,0 +1,61 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: minaripenguin <minaripenguin@users.noreply.github.com>
+Date: Sun, 8 Sep 2024 19:42:16 +0800
+Subject: [PATCH] NSSLC: Prevent possible memory leak
+
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+
+diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/notification/stack/NotificationStackScrollLayoutController.java b/packages/SystemUI/src/com/android/systemui/statusbar/notification/stack/NotificationStackScrollLayoutController.java
+index 245b1d29fb790ffd3c19c360f297e2d8b788815c..f457cfe4631d77681dfa43f1eaec11f09c9f27d9 100644
+--- a/packages/SystemUI/src/com/android/systemui/statusbar/notification/stack/NotificationStackScrollLayoutController.java
++++ b/packages/SystemUI/src/com/android/systemui/statusbar/notification/stack/NotificationStackScrollLayoutController.java
+@@ -268,6 +268,7 @@ public class NotificationStackScrollLayoutController implements Dumpable {
+                         mZenModeController.removeCallback(mZenModeControllerCallback);
+                     }
+                     mStatusBarStateController.removeCallback(mStateListener);
++                    mTunerService.removeTunable(mTunable);
+                 }
+             };
+ 
+@@ -910,19 +911,7 @@ public class NotificationStackScrollLayoutController implements Dumpable {
+         mVisibilityLocationProviderDelegator.setDelegate(this::isInVisibleLocation);
+ 
+         mTunerService.addTunable(
+-                (key, newValue) -> {
+-                    switch (key) {
+-                        case Settings.Secure.NOTIFICATION_HISTORY_ENABLED:
+-                            mHistoryEnabled = null;  // invalidate
+-                            if (!FooterViewRefactor.isEnabled()) {
+-                                updateFooter();
+-                            }
+-                            break;
+-                        case HIGH_PRIORITY:
+-                            mView.setHighPriorityBeforeSpeedBump("1".equals(newValue));
+-                            break;
+-                    }
+-                },
++                mTunable,
+                 HIGH_PRIORITY,
+                 Settings.Secure.NOTIFICATION_HISTORY_ENABLED);
+ 
+@@ -969,6 +958,20 @@ public class NotificationStackScrollLayoutController implements Dumpable {
+ 
+         mView.setWallpaperInteractor(mWallpaperInteractor);
+     }
++    
++    private TunerService.Tunable mTunable = (key, newValue) -> {
++        switch (key) {
++            case Settings.Secure.NOTIFICATION_HISTORY_ENABLED:
++                mHistoryEnabled = null;  // Invalidate
++                if (!FooterViewRefactor.isEnabled()) {
++                    updateFooter();
++                }
++                break;
++            case HIGH_PRIORITY:
++                mView.setHighPriorityBeforeSpeedBump("1".equals(newValue));
++                break;
++        }
++    };
+ 
+     private boolean isInVisibleLocation(NotificationEntry entry) {
+         ExpandableNotificationRow row = entry.getRow();

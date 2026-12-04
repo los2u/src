@@ -1,0 +1,21 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: pix106 <sbordenave@gmail.com>
+Date: Sat, 19 Oct 2024 15:46:37 +0200
+Subject: [PATCH] TelephonyManager: Gracefully handle null telephony service -
+ isNullCipherNotificationsEnabled
+
+
+diff --git a/telephony/java/android/telephony/TelephonyManager.java b/telephony/java/android/telephony/TelephonyManager.java
+index 0ef5855b936527bc91113b59599086eea9685bcd..82a43434a807a520c3d0fb3a149c9f6ee15a8bf0 100644
+--- a/telephony/java/android/telephony/TelephonyManager.java
++++ b/telephony/java/android/telephony/TelephonyManager.java
+@@ -19503,7 +19503,8 @@ public class TelephonyManager {
+             if (telephony != null) {
+                 return telephony.isNullCipherNotificationsEnabled();
+             } else {
+-                throw new IllegalStateException("telephony service is null.");
++                Log.d(TAG, "Telephony service is null.");
++                return false;
+             }
+         } catch (RemoteException ex) {
+             Rlog.e(TAG, "isNullCipherNotificationsEnabled RemoteException", ex);

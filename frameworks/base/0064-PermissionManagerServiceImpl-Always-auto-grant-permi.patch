@@ -1,0 +1,47 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Dmitry Muhomor <muhomor.dmitry@gmail.com>
+Date: Mon, 20 Nov 2023 14:33:48 +0800
+Subject: [PATCH] PermissionManagerServiceImpl: Always auto-grant permissions
+ that have "normal" protectionLevel
+
+They are auto-granted unconditionally anyway during OS upgrade, app update, user profile creation etc.
+Before this commit, auto-grants were skipped after app install in some cases, eg when an app that
+declares a permission is installed after app that uses that permission.
+
+Change-Id: Id3423fd18875ca381acb65f7c7077cb13f98a775
+
+diff --git a/services/core/java/com/android/server/pm/permission/PermissionManagerServiceImpl.java b/services/core/java/com/android/server/pm/permission/PermissionManagerServiceImpl.java
+index 1983628627a4d7d933208e23fce5b6e870a15115..647340e92922b8eca5756f86223bd7c93a7e3ac0 100644
+--- a/services/core/java/com/android/server/pm/permission/PermissionManagerServiceImpl.java
++++ b/services/core/java/com/android/server/pm/permission/PermissionManagerServiceImpl.java
+@@ -2743,29 +2743,13 @@ public class PermissionManagerServiceImpl implements PermissionManagerServiceInt
+                         mRegistry.addAppOpPermissionPackage(perm, pkg.getPackageName());
+                     }
+ 
+-                    boolean shouldGrantNormalPermission = true;
+-                    if (bp.isNormal() && !origState.isPermissionGranted(perm)) {
+-                        // If this is an existing, non-system package, then
+-                        // we can't add any new permissions to it. Runtime
+-                        // permissions can be added any time - they are dynamic.
+-                        if (!ps.isSystem() && userState.areInstallPermissionsFixed(
+-                                ps.getPackageName())) {
+-                            // Except...  if this is a permission that was added
+-                            // to the platform (note: need to only do this when
+-                            // updating the platform).
+-                            if (!isCompatPlatformPermissionForPackage(perm, pkg)) {
+-                                shouldGrantNormalPermission = false;
+-                            }
+-                        }
+-                    }
+-
+                     if (DEBUG_PERMISSIONS) {
+                         Slog.i(TAG, "Considering granting permission " + perm + " to package "
+                                 + pkg.getPackageName());
+                     }
+ 
+                     if (bp.isNormal() || bp.isSignature() || bp.isInternal()) {
+-                        if ((bp.isNormal() && shouldGrantNormalPermission)
++                        if (bp.isNormal()
+                                 || (bp.isSignature()
+                                         && (!bp.isPrivileged() || CollectionUtils.contains(
+                                                 isPrivilegedPermissionAllowlisted, permName))

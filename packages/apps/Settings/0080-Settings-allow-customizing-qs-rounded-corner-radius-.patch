@@ -1,0 +1,37 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: fukiame <fukiame@proton.me>
+Date: Fri, 4 Dec 2026 15:51:50 +0700
+Subject: [PATCH] Settings: allow customizing qs rounded corner radius [2/2]
+
+Change-Id: I7b4c332c3c821b46f0f4399cfa7d43a66f10d2f9
+Signed-off-by: fukiame <fukiame@proton.me>
+
+diff --git a/res/values/lineage_strings.xml b/res/values/lineage_strings.xml
+index aeabe980b302a0592d19ad6275eecea48976bc59..5967835f80971d429d6802010f1624377cda4603 100644
+--- a/res/values/lineage_strings.xml
++++ b/res/values/lineage_strings.xml
+@@ -94,5 +94,6 @@
+     <string name="qs_rows_landscape_title">Rows (landscape)</string>
+     <string name="qqs_rows_portrait_title">Quick QS Rows (portrait)</string>
+     <string name="qqs_rows_landscape_title">Quick QS Rows (landscape)</string>
++    <string name="qs_tile_corner_rad_title">Tile rounded corner radius</string>
+ 
+ </resources>
+diff --git a/res/xml/qs_panel_settings.xml b/res/xml/qs_panel_settings.xml
+index 4674cd34ee82cdefec5e9330235052eed351ff7a..5681e912c3d201761b582cd52cdf33cbb4a39282 100644
+--- a/res/xml/qs_panel_settings.xml
++++ b/res/xml/qs_panel_settings.xml
+@@ -42,6 +42,13 @@
+             android:summary="@string/qs_tile_layout_summary"
+             android:defaultValue="false" />
+ 
++        <com.android.settings.support.SystemSettingSeekBarPreference
++            android:key="qs_tile_corner_radius"
++            android:title="@string/qs_tile_corner_rad_title"
++            android:max="40"
++            android:min="4"
++            android:defaultValue="32" />
++
+         <com.android.settings.support.SystemSettingSeekBarPreference
+             android:key="qs_layout_columns"
+             android:title="@string/qs_columns_portrait_title"

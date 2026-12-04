@@ -1,0 +1,19 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: flakeforever <113103193+flakeforever@users.noreply.github.com>
+Date: Sat, 7 Jun 2025 23:19:15 +0800
+Subject: [PATCH] Settings: Fix bluetooth generateSummary out-of-bounds
+
+
+diff --git a/src/com/android/settings/development/bluetooth/BaseBluetoothDialogPreference.java b/src/com/android/settings/development/bluetooth/BaseBluetoothDialogPreference.java
+index b0c60a83ca54653f19db56f2e67134cbf9a70e3f..b14c012cf0b52bdff987251289d4a52c7ce53313 100644
+--- a/src/com/android/settings/development/bluetooth/BaseBluetoothDialogPreference.java
++++ b/src/com/android/settings/development/bluetooth/BaseBluetoothDialogPreference.java
+@@ -130,7 +130,7 @@ public abstract class BaseBluetoothDialogPreference extends CustomDialogPreferen
+      * Method to get summary strings by index.
+      */
+     protected String generateSummary(int index) {
+-        if (index > mSummaryStrings.size()) {
++        if (index >= mSummaryStrings.size()) {
+             Log.e(TAG, "Unable to get summary of " + index + ". Size is " + mSummaryStrings.size());
+             return null;
+         }

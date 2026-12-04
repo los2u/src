@@ -1,0 +1,19 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: fukiame <fukiame@proton.me>
+Date: Mon, 23 Nov 2026 00:21:29 +0700
+Subject: [PATCH] Revert "clock_default_large: Don't hardcode monospace font"
+
+This reverts commit a508b0aa4a05199f964b08aa8af009b0f7fe18c4.
+
+diff --git a/packages/SystemUI/customization/res/layout/clock_default_large.xml b/packages/SystemUI/customization/res/layout/clock_default_large.xml
+index 76919ac9587d6cd2549edd95266e69769c8088b2..0139d50dcfba2e00904920761256adeafadbcc1d 100644
+--- a/packages/SystemUI/customization/res/layout/clock_default_large.xml
++++ b/packages/SystemUI/customization/res/layout/clock_default_large.xml
+@@ -24,6 +24,7 @@
+     android:gravity="center_horizontal"
+     android:textSize="@dimen/large_clock_text_size"
+     android:fontFamily="@*android:string/config_clockFontFamily"
++    android:typeface="monospace"
+     android:elegantTextHeight="false"
+     chargeAnimationDelay="200"
+     dozeWeight="200"

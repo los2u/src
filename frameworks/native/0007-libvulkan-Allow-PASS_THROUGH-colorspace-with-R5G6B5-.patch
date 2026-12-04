@@ -1,0 +1,46 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Jason Macnak <natsu@google.com>
+Date: Mon, 18 Jul 2022 13:33:10 -0700
+Subject: [PATCH] libvulkan: Allow PASS_THROUGH colorspace with R5G6B5,
+ R16G16B16A16, A2B10G10R10
+
+... to continue aosp/2157379 to pass dEQP tests with ANGLE
+using PASS_THROUGH color space as the default.
+
+Bug: 237512291
+Bug: b/234703161
+Test: cts -m CtsDeqpTestCases
+          --module-arg CtsDeqpTestCases:include-filter:dEQP-EGL.*
+Change-Id: I7753858bf5d740f5083e0e48d97be75b127ad11b
+
+diff --git a/vulkan/libvulkan/swapchain.cpp b/vulkan/libvulkan/swapchain.cpp
+index 0841a1d3e7fa23dfe7271a389adbf7ae47c34d5e..6980de122dd60b760562cf54f4c277a4578380ee 100644
+--- a/vulkan/libvulkan/swapchain.cpp
++++ b/vulkan/libvulkan/swapchain.cpp
+@@ -793,6 +793,8 @@ VkResult GetPhysicalDeviceSurfaceFormatsKHR(VkPhysicalDevice pdev,
+     if (AHardwareBuffer_isSupported(&desc)) {
+         all_formats.emplace_back(
+             VkSurfaceFormatKHR{format, VK_COLOR_SPACE_SRGB_NONLINEAR_KHR});
++        all_formats.emplace_back(
++            VkSurfaceFormatKHR{format, VK_COLOR_SPACE_PASS_THROUGH_EXT});
+         if (colorspace_ext) {
+             for (VkColorSpaceKHR colorSpace :
+                  colorSpaceSupportedByVkEXTSwapchainColorspace) {
+@@ -810,6 +812,8 @@ VkResult GetPhysicalDeviceSurfaceFormatsKHR(VkPhysicalDevice pdev,
+     if (AHardwareBuffer_isSupported(&desc)) {
+         all_formats.emplace_back(
+             VkSurfaceFormatKHR{format, VK_COLOR_SPACE_SRGB_NONLINEAR_KHR});
++        all_formats.emplace_back(
++            VkSurfaceFormatKHR{format, VK_COLOR_SPACE_PASS_THROUGH_EXT});
+         if (colorspace_ext) {
+             for (VkColorSpaceKHR colorSpace :
+                  colorSpaceSupportedByVkEXTSwapchainColorspace) {
+@@ -837,6 +841,8 @@ VkResult GetPhysicalDeviceSurfaceFormatsKHR(VkPhysicalDevice pdev,
+     if (AHardwareBuffer_isSupported(&desc)) {
+         all_formats.emplace_back(
+             VkSurfaceFormatKHR{format, VK_COLOR_SPACE_SRGB_NONLINEAR_KHR});
++        all_formats.emplace_back(
++            VkSurfaceFormatKHR{format, VK_COLOR_SPACE_PASS_THROUGH_EXT});
+         if (colorspace_ext) {
+             for (VkColorSpaceKHR colorSpace :
+                  colorSpaceSupportedByVkEXTSwapchainColorspace) {

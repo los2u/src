@@ -1,0 +1,22 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: minaripenguin <minaripenguin@users.noreply.github.com>
+Date: Tue, 27 Feb 2024 14:30:21 +0800
+Subject: [PATCH] services: Disable automatic system server heap dumps by
+ default
+
+Change-Id: I5406c6c5687eebf751ae20d035169ff42059f143
+Signed-off-by: minaripenguin <minaripenguin@users.noreply.github.com>
+
+diff --git a/services/core/java/com/android/server/am/ActivityManagerConstants.java b/services/core/java/com/android/server/am/ActivityManagerConstants.java
+index 4944cafeb83d97d17273df669726bb6c273103e7..e9181cb40a63a483eddb54767f058267d1c7ce98 100644
+--- a/services/core/java/com/android/server/am/ActivityManagerConstants.java
++++ b/services/core/java/com/android/server/am/ActivityManagerConstants.java
+@@ -2031,7 +2031,7 @@ final class ActivityManagerConstants extends ContentObserver {
+         // Monitoring is on by default, so if the setting hasn't been set by the user,
+         // monitoring should be on.
+         final boolean enabled = Settings.Global.getInt(mResolver,
+-                Settings.Global.ENABLE_AUTOMATIC_SYSTEM_SERVER_HEAP_DUMPS, 1) == 1;
++                Settings.Global.ENABLE_AUTOMATIC_SYSTEM_SERVER_HEAP_DUMPS, 0) == 1;
+ 
+         // Setting the threshold to 0 stops the checking.
+         final long threshold = enabled ? mSystemServerAutomaticHeapDumpPssThresholdBytes : 0;

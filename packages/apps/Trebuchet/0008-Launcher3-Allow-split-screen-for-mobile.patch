@@ -1,0 +1,21 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: rmp22 <195054967+rmp22@users.noreply.github.com>
+Date: Sat, 5 Apr 2025 01:22:01 +0800
+Subject: [PATCH] Launcher3: Allow split screen for mobile
+
+Change-Id: Ic877af5ce46168f5ea80ae64a09b0b55d25f5b19
+
+diff --git a/quickstep/src/com/android/quickstep/orientation/PortraitPagedViewHandler.java b/quickstep/src/com/android/quickstep/orientation/PortraitPagedViewHandler.java
+index c0b697daf80d21352c6a93ee251b6a51c3cf8e44..0bb8ba640b93604b3097f61a9f7b3941e81f5ccc 100644
+--- a/quickstep/src/com/android/quickstep/orientation/PortraitPagedViewHandler.java
++++ b/quickstep/src/com/android/quickstep/orientation/PortraitPagedViewHandler.java
+@@ -785,9 +785,6 @@ public class PortraitPagedViewHandler extends DefaultPagedViewHandler implements
+ 
+     @Override
+     public int getDefaultSplitPosition(DeviceProfile deviceProfile) {
+-        if (!deviceProfile.isTablet) {
+-            throw new IllegalStateException("Default position available only for large screens");
+-        }
+         if (deviceProfile.isLeftRightSplit) {
+             return STAGE_POSITION_BOTTOM_OR_RIGHT;
+         } else {

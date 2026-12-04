@@ -1,0 +1,20 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: fukiame <fukiame@proton.me>
+Date: Sat, 5 Dec 2026 01:52:40 +0700
+Subject: [PATCH] dnm
+
+Change-Id: I7568e4e65831a523b4a6cfbf8b5804476724346f
+Signed-off-by: fukiame <fukiame@proton.me>
+
+diff --git a/private/property.te b/private/property.te
+index bf6a9caa3182c448fbed257db2e9044f5b3504cd..e588d038068b2990b879b13a08b70bf9aaa473d8 100644
+--- a/private/property.te
++++ b/private/property.te
+@@ -485,6 +485,7 @@ compatible_property_only(`
+     coredomain
+     -init
+     -system_writes_vendor_properties_violators
++    -system_app
+   } {
+     property_type
+     -system_property_type

@@ -1,0 +1,74 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Nauval Rizky <enuma.alrizky@gmail.com>
+Date: Mon, 1 May 2023 21:19:39 +0700
+Subject: [PATCH] QRCodeScannerController: Use Lens as fallback activity
+
+When .mlkit.barcode.ui.PlatformBarcodeScanningActivityProxy cannot be found
+(such as on non-Tensor devices), the tile will never works.
+
+Add a fallback mechanism to use Lens as it can also scan QRCode as well.
+
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+
+diff --git a/packages/SystemUI/src/com/android/systemui/qrcodescanner/controller/QRCodeScannerController.java b/packages/SystemUI/src/com/android/systemui/qrcodescanner/controller/QRCodeScannerController.java
+index bab88c0b0bf93a45ba1c2ecc1279e174ee1cdfa4..edd87f019aa221a270131a547fcb98c1486019ba 100644
+--- a/packages/SystemUI/src/com/android/systemui/qrcodescanner/controller/QRCodeScannerController.java
++++ b/packages/SystemUI/src/com/android/systemui/qrcodescanner/controller/QRCodeScannerController.java
+@@ -24,6 +24,9 @@ import android.content.Context;
+ import android.content.Intent;
+ import android.content.pm.PackageManager;
+ import android.database.ContentObserver;
++import android.net.Uri;
++import android.os.Bundle;
++import android.os.SystemClock;
+ import android.provider.DeviceConfig;
+ import android.provider.Settings;
+ import android.util.Log;
+@@ -86,6 +89,9 @@ public class QRCodeScannerController implements
+ 
+     private static final String TAG = "QRCodeScannerController";
+ 
++    public static final String GSA_PACKAGE = "com.google.android.googlequicksearchbox";
++    public static final String LENS_ACTIVITY = "com.google.android.apps.lens.MainActivity";
++
+     private final Context mContext;
+     private final Executor mExecutor;
+     private final SecureSettings mSecureSettings;
+@@ -266,6 +272,21 @@ public class QRCodeScannerController implements
+             com.android.internal.R.string.config_defaultQrCodeComponent);
+     }
+ 
++    private Intent getLensIntent() {
++        Intent intent = new Intent();
++        Bundle bundle = new Bundle();
++
++        bundle.putString("caller_package", GSA_PACKAGE);
++        bundle.putLong("start_activity_time_nanos", SystemClock.elapsedRealtimeNanos());
++        intent.setComponent(new ComponentName(GSA_PACKAGE, LENS_ACTIVITY))
++                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
++                .setPackage(GSA_PACKAGE)
++                .setData(Uri.parse("google://lens"))
++                .putExtra("lens_activity_params", bundle);
++
++        return intent;
++    }
++
+     private void updateQRCodeScannerActivityDetails() {
+         String qrCodeScannerActivity = mDeviceConfigProxy.getString(
+                 DeviceConfig.NAMESPACE_SYSTEMUI,
+@@ -286,10 +307,15 @@ public class QRCodeScannerController implements
+             intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
+         }
+ 
++        Intent lensIntent = getLensIntent();
+         if (isActivityAvailable(intent)) {
+             mQRCodeScannerActivity = qrCodeScannerActivity;
+             mComponentName = componentName;
+             mIntent = intent;
++        } else if (isActivityCallable(lensIntent)) {
++            mQRCodeScannerActivity = LENS_ACTIVITY;
++            mComponentName = lensIntent.getComponent();
++            mIntent = lensIntent;
+         } else {
+             mQRCodeScannerActivity = null;
+             mComponentName = null;

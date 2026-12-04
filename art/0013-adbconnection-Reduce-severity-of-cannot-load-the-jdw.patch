@@ -1,0 +1,31 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Abdelrahman Daim <adaim@meta.com>
+Date: Thu, 8 May 2025 13:55:19 +0800
+Subject: [PATCH] adbconnection: Reduce severity of 'cannot load the jdwp
+ agent' logs to remove spam
+
+Summary: 'Not starting debugger since process cannot load the jdwp agent'
+is not an error. it just means that the launched app is not debuggable
+so ART won't start the JDWP thread. By default processes are not
+debuggable so having this log at error level is confusing and spammy.
+Making it verbose instead so it's not logged by default.
+
+Test: The said log no longer appears during boot up as various processes
+start up.
+
+Change-Id: I1844813c09f3a7d250ea6a055a5552f4db013b6b
+Signed-off-by: Abdelrahman Daim <adaim@meta.com>
+
+diff --git a/adbconnection/adbconnection.cc b/adbconnection/adbconnection.cc
+index 2ef7a842fac18779bb3e25519b2a7eb2a579cf15..ebafd108a06aa8ffc6a056f4025f92bcd5df0607 100644
+--- a/adbconnection/adbconnection.cc
++++ b/adbconnection/adbconnection.cc
+@@ -184,7 +184,7 @@ void AdbConnectionDebuggerController::StartDebugger() {
+   if (IsDebuggableOrProfilable()) {
+     connection_->StartDebuggerThreads();
+   } else {
+-    LOG(ERROR) << "Not starting debugger since process cannot load the jdwp agent.";
++    LOG(VERBOSE) << "Not starting debugger since process cannot load the jdwp agent.";
+   }
+ }
+ 

@@ -1,0 +1,31 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: lijilou <lijilou@xiaomi.corp-partner.google.com>
+Date: Fri, 26 Apr 2024 09:50:31 +0800
+Subject: [PATCH] FileRotator:fix NPE due to The File.list() method may be
+ return null.
+
+Bug: 337070728
+Change-Id: I63707b4f9fe3bcd705e98ac2e69a5101d092de76
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+
+diff --git a/core/java/com/android/internal/util/FileRotator.java b/core/java/com/android/internal/util/FileRotator.java
+index 71a14a4480d5bcbdc4e75b741dc244ccc92e48d7..e8d62511eed1380647f180d44d131a74eea07ffe 100644
+--- a/core/java/com/android/internal/util/FileRotator.java
++++ b/core/java/com/android/internal/util/FileRotator.java
+@@ -335,7 +335,15 @@ public class FileRotator {
+         long oldestActiveStart = Long.MAX_VALUE;
+ 
+         final FileInfo info = new FileInfo(mPrefix);
+-        for (String name : mBasePath.list()) {
++        String[] baseFiles = mBasePath.list();
++        if (baseFiles == null) {
++            // no file in the path and create one starting now
++            info.startMillis = currentTimeMillis;
++            info.endMillis = Long.MAX_VALUE;
++            return info.build();
++        }
++
++        for (String name : baseFiles) {
+             if (!info.parse(name)) continue;
+ 
+             // pick the oldest active file which covers current time

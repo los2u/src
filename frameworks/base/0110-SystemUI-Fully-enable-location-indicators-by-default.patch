@@ -1,0 +1,43 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Daniel Micay <danielmicay@gmail.com>
+Date: Wed, 13 Nov 2024 15:11:01 +0800
+Subject: [PATCH] SystemUI: Fully enable location indicators by default
+
+
+diff --git a/packages/SystemUI/src/com/android/systemui/privacy/PrivacyConfig.kt b/packages/SystemUI/src/com/android/systemui/privacy/PrivacyConfig.kt
+index 67d390d4f10ddd10316080f7756983dff2d12306..ce36b4c1d6e15d0d01de0ece04351d1f5d8fdb34 100644
+--- a/packages/SystemUI/src/com/android/systemui/privacy/PrivacyConfig.kt
++++ b/packages/SystemUI/src/com/android/systemui/privacy/PrivacyConfig.kt
+@@ -47,7 +47,7 @@ class PrivacyConfig @Inject constructor(
+         private const val MEDIA_PROJECTION =
+                 SystemUiDeviceConfigFlags.PROPERTY_MEDIA_PROJECTION_INDICATORS_ENABLED
+         private const val DEFAULT_MIC_CAMERA = true
+-        private const val DEFAULT_LOCATION = false
++        private const val DEFAULT_LOCATION = true
+         private const val DEFAULT_MEDIA_PROJECTION = true
+     }
+ 
+diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/policy/LocationControllerImpl.java b/packages/SystemUI/src/com/android/systemui/statusbar/policy/LocationControllerImpl.java
+index f57b69639677116e19f94e7e38423f10da9f18e4..2508ebc94d6ad6828c92d42101509f81b35ff619 100644
+--- a/packages/SystemUI/src/com/android/systemui/statusbar/policy/LocationControllerImpl.java
++++ b/packages/SystemUI/src/com/android/systemui/statusbar/policy/LocationControllerImpl.java
+@@ -210,16 +210,16 @@ public class LocationControllerImpl extends BroadcastReceiver implements Locatio
+ 
+     private boolean getAllAccessesSetting() {
+         return mDeviceConfigProxy.getBoolean(DeviceConfig.NAMESPACE_PRIVACY,
+-                SystemUiDeviceConfigFlags.PROPERTY_LOCATION_INDICATORS_SMALL_ENABLED, false);
++                SystemUiDeviceConfigFlags.PROPERTY_LOCATION_INDICATORS_SMALL_ENABLED, true);
+     }
+ 
+     private boolean getShowSystemFlag() {
+         return mDeviceConfigProxy.getBoolean(DeviceConfig.NAMESPACE_PRIVACY,
+-                SystemUiDeviceConfigFlags.PROPERTY_LOCATION_INDICATORS_SHOW_SYSTEM, false);
++                SystemUiDeviceConfigFlags.PROPERTY_LOCATION_INDICATORS_SHOW_SYSTEM, true);
+     }
+ 
+     private boolean getShowSystemSetting() {
+-        return mSecureSettings.getIntForUser(Settings.Secure.LOCATION_SHOW_SYSTEM_OPS, 0,
++        return mSecureSettings.getIntForUser(Settings.Secure.LOCATION_SHOW_SYSTEM_OPS, 1,
+                 UserHandle.USER_CURRENT) == 1;
+     }
+ 

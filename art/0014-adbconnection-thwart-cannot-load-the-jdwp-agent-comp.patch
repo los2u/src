@@ -1,0 +1,21 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: fukiame <fukiame@proton.me>
+Date: Sat, 10 Jan 2026 22:58:04 +0700
+Subject: [PATCH] adbconnection: thwart "cannot load the jdwp agent" completely
+
+Change-Id: I8786ce800053c40cc16cd3f5af82d65d9648859a
+Signed-off-by: fukiame <fukiame@proton.me>
+
+diff --git a/adbconnection/adbconnection.cc b/adbconnection/adbconnection.cc
+index ebafd108a06aa8ffc6a056f4025f92bcd5df0607..6fa60c7e8cdc1db7c6ddf05ec68cdb54256fd7bc 100644
+--- a/adbconnection/adbconnection.cc
++++ b/adbconnection/adbconnection.cc
+@@ -183,8 +183,6 @@ void AdbConnectionDebuggerController::StartDebugger() {
+   // The thread will also set up the jdwp tunnel if the process is debuggable.
+   if (IsDebuggableOrProfilable()) {
+     connection_->StartDebuggerThreads();
+-  } else {
+-    LOG(VERBOSE) << "Not starting debugger since process cannot load the jdwp agent.";
+   }
+ }
+ 

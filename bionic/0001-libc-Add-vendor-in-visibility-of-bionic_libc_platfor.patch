@@ -1,0 +1,21 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Sungwook Jung <sungwook.jung@codeaurora.org>
+Date: Fri, 31 Jul 2020 00:42:33 -0700
+Subject: [PATCH] libc: Add vendor in visibility of
+ bionic_libc_platform_headers
+
+CRs-Fixed: 2670476
+Change-Id: I51d68af6b219b1a1bae3803d2b39cd988b3fabfe
+
+diff --git a/libc/Android.bp b/libc/Android.bp
+index 74e29aa4892d9535ba99cb78bf3cc0326174705d..162f61d4c096461101320b8cdffa2bcdbe6fc637 100644
+--- a/libc/Android.bp
++++ b/libc/Android.bp
+@@ -1762,6 +1762,7 @@ cc_library_headers {
+         "//system/memory/libmemunreachable:__subpackages__",
+         "//system/unwinding/libunwindstack:__subpackages__",
+         "//tools/security/sanitizer-status:__subpackages__",
++        "//vendor:__subpackages__",
+     ],
+     vendor_available: true,
+     product_available: true,

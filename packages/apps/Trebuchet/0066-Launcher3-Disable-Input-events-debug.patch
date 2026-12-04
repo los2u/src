@@ -1,0 +1,20 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Ghosuto <clash.raja10@gmail.com>
+Date: Wed, 22 Jul 2026 17:26:24 +0800
+Subject: [PATCH] Launcher3: Disable Input events debug
+
+Signed-off-by: Ghosuto <clash.raja10@gmail.com>
+
+diff --git a/quickstep/src/com/android/quickstep/inputconsumers/OtherActivityInputConsumer.java b/quickstep/src/com/android/quickstep/inputconsumers/OtherActivityInputConsumer.java
+index c4198db15c3283e8b4198e17b7d6a0d1a22ca6b3..04f160b9ef0eb06eebd7e16c7fa45c0b3576687a 100644
+--- a/quickstep/src/com/android/quickstep/inputconsumers/OtherActivityInputConsumer.java
++++ b/quickstep/src/com/android/quickstep/inputconsumers/OtherActivityInputConsumer.java
+@@ -72,7 +72,7 @@ import java.util.function.Consumer;
+ public class OtherActivityInputConsumer extends ContextWrapper implements InputConsumer {
+ 
+     private static final String TAG = "OtherActivityInputConsumer";
+-    private static final boolean DEBUG = true;
++    private static final boolean DEBUG = false;
+ 
+     public static final String DOWN_EVT = "OtherActivityInputConsumer.DOWN";
+     private static final String UP_EVT = "OtherActivityInputConsumer.UP";

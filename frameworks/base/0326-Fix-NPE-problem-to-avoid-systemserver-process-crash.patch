@@ -1,0 +1,25 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: luanzhuang <luanzhuang@xiaomi.corp-partner.google.com>
+Date: Wed, 19 Feb 2025 11:02:40 +0800
+Subject: [PATCH] Fix NPE problem to avoid systemserver process crash.
+
+Test: monkey test
+Flag: EXEMPT bugfix
+Bug: 397517013
+
+Change-Id: I422ed54e62b12278873e38372b067d8eb42b8692
+Signed-off-by: luanzhuang <luanzhuang@xiaomi.corp-partner.google.com>
+
+diff --git a/services/core/java/com/android/server/wm/ContentRecorder.java b/services/core/java/com/android/server/wm/ContentRecorder.java
+index a4e58ef923b845c09b854c602e3ed47f7aaad7f5..e05a87d2ceb5e7cc5a234463958ef4d08e6cab7c 100644
+--- a/services/core/java/com/android/server/wm/ContentRecorder.java
++++ b/services/core/java/com/android/server/wm/ContentRecorder.java
+@@ -492,7 +492,7 @@ final class ContentRecorder implements WindowContainerListener {
+                     return null;
+                 }
+                 final Task taskToRecord = wc.asTask();
+-                if (taskToRecord == null) {
++                if (taskToRecord == null || !taskToRecord.isAttached()) {
+                     handleStartRecordingFailed();
+                     ProtoLog.v(WM_DEBUG_CONTENT_RECORDING,
+                             "Content Recording: Unable to retrieve task to start recording for "

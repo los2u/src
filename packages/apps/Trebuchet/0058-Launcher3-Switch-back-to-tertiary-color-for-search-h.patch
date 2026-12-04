@@ -1,0 +1,50 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: alk3pInjection <webmaster@raspii.tech>
+Date: Mon, 21 Feb 2022 15:07:50 +0800
+Subject: [PATCH] Launcher3: Switch back to tertiary color for search hint
+
+https://imgur.com/a/YHqKgtZ
+
+This (partially) reverts commit 82eddd2.
+
+Change-Id: I4af610f94b4b1d66bb0d283f88212461afbc4322
+
+diff --git a/res/drawable/all_apps_search_hint.xml b/res/drawable/all_apps_search_hint.xml
+new file mode 100644
+index 0000000000000000000000000000000000000000..c0e6811bb9e2ca3bcc5286564ecc0cf66661ba44
+--- /dev/null
++++ b/res/drawable/all_apps_search_hint.xml
+@@ -0,0 +1,20 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     Copyright (C) 2016 The Android Open Source Project
++
++     Licensed under the Apache License, Version 2.0 (the "License");
++     you may not use this file except in compliance with the License.
++     You may obtain a copy of the License at
++
++          http://www.apache.org/licenses/LICENSE-2.0
++
++     Unless required by applicable law or agreed to in writing, software
++     distributed under the License is distributed on an "AS IS" BASIS,
++     WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++     See the License for the specific language governing permissions and
++     limitations under the License.
++-->
++<selector xmlns:android="http://schemas.android.com/apk/res/android">
++    <item android:color="@android:color/transparent" android:state_focused="true" />
++    <item android:color="?android:attr/textColorSecondary" android:alpha="?android:attr/disabledAlpha" />
++</selector>
+diff --git a/res/layout/search_container_all_apps.xml b/res/layout/search_container_all_apps.xml
+index f675f3088717f92b4fe5bb4658e834504840f22e..e6eefd2a7e99beccbaa4b63cf586c5315f2e3e7b 100644
+--- a/res/layout/search_container_all_apps.xml
++++ b/res/layout/search_container_all_apps.xml
+@@ -38,6 +38,6 @@
+     android:saveEnabled="false"
+     android:scrollHorizontally="true"
+     android:singleLine="true"
+-    android:textColor="?android:attr/textColorPrimary"
+-    android:textColorHint="?attr/allAppsSearchTextColor"
++    android:textColor="?android:attr/textColorSecondary"
++    android:textColorHint="@drawable/all_apps_search_hint"
+     android:textSize="16sp" />

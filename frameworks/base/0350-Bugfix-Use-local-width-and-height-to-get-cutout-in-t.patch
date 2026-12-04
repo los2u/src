@@ -1,0 +1,33 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Wen Zhang <zhangwen8@xiaomi.corp-partner.google.com>
+Date: Thu, 20 Mar 2025 08:12:01 -0700
+Subject: [PATCH] [Bugfix]Use local width and height to get cutout in the
+ target direction
+
+In the vertical-to-horizontal screen orientation switch scenario, when SystemUI obtains the cutout through method applyHeight, using logicWidth and logicHeight may result in incorrect calculation of the rect for devices configured with side cutouts, leading to abnormal insets updates due to the Display updating the horizontal screen information in advance.
+By aligning the direction transformation calculation with the current local width and height, the issue of abnormal calculation of side cutouts in rotation scenarios can be fundamentally resolved.
+
+Bug: 404727504
+Test:See the bug's reproduce steps.
+Change-Id: I499c73a09610bdd941afe3367112dfc1943f747c
+
+diff --git a/core/java/com/android/internal/policy/SystemBarUtils.java b/core/java/com/android/internal/policy/SystemBarUtils.java
+index 705fdb58308d8f63f2e7e7e2decdee3870d4bc4c..386d6434e64bd0d06cb80c4b13adeadc56efb710 100644
+--- a/core/java/com/android/internal/policy/SystemBarUtils.java
++++ b/core/java/com/android/internal/policy/SystemBarUtils.java
+@@ -61,12 +61,14 @@ public final class SystemBarUtils {
+         final DisplayCutout cutout = display.getCutout();
+         Insets insets;
+         Insets waterfallInsets;
++        final int localWidth = context.getResources().getDisplayMetrics().widthPixels;
++        final int localHeight = context.getResources().getDisplayMetrics().heightPixels;
+         if (cutout == null) {
+             insets = Insets.NONE;
+             waterfallInsets = Insets.NONE;
+         } else {
+             DisplayCutout rotated =
+-                    cutout.getRotated(info.logicalWidth, info.logicalHeight, rotation, targetRot);
++                    cutout.getRotated(localWidth, localHeight, rotation, targetRot);
+             insets = Insets.of(rotated.getSafeInsets());
+             waterfallInsets = rotated.getWaterfallInsets();
+         }

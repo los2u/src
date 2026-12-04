@@ -1,0 +1,32 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: jianhuac <jianhuac@codeaurora.org>
+Date: Mon, 17 Sep 2018 18:11:02 +0800
+Subject: [PATCH] WallpaperService: Fix half black wallpaper after rotating
+ quickly
+
+When rotate the device quickly in a transparent application activity,
+sometime the wallpaper will be half black.
+
+Root cause:
+Sometime the transaction that change the size of the wallpaper surface
+behind the drawFrame of wallpaper.
+
+Redraw the frame of wallpaper one more time only when wallpaper
+size changed can fix it.
+
+Change-Id: I0884d0a6b51691f41e031092a2ef698c7e3a21a5
+CRs-Fixed: 2287784
+
+diff --git a/core/java/android/service/wallpaper/WallpaperService.java b/core/java/android/service/wallpaper/WallpaperService.java
+index 2061abac248e0b8d46e63ec6db6c9ff22d2a1e66..246bea05d10046125cf6d418a8a8638f19e8309b 100644
+--- a/core/java/android/service/wallpaper/WallpaperService.java
++++ b/core/java/android/service/wallpaper/WallpaperService.java
+@@ -2709,7 +2709,7 @@ public abstract class WallpaperService extends Service {
+                     return;
+                 }
+                 case MSG_UPDATE_SURFACE:
+-                    mEngine.updateSurface(true, false, false);
++                    mEngine.updateSurface(true, false, true);
+                     break;
+                 case MSG_ZOOM:
+                     mEngine.setZoom(Float.intBitsToFloat(message.arg1));

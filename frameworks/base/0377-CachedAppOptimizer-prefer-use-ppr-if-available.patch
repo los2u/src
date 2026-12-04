@@ -1,0 +1,42 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Zhuo Fu <quic_zfu@quicinc.com>
+Date: Thu, 14 Dec 2023 09:58:00 +0800
+Subject: [PATCH] CachedAppOptimizer: prefer use ppr if available
+
+Prefer to use per-process reclaim if available, this fix process_madvise
+syscall is not fully compatible with old kernels.
+We don't need to carry it forward once Kernel 5.4 becomes obsolete
+
+CRs-Fixed: 3680402
+Change-Id: Ia090f9c37170dd520f98377a225964095604c34a
+
+diff --git a/services/core/jni/com_android_server_am_CachedAppOptimizer.cpp b/services/core/jni/com_android_server_am_CachedAppOptimizer.cpp
+index a91fd082e5890f81a910db478a731ef281b65168..e54dd361c61fb94c692a04837f6355be70646c94 100644
+--- a/services/core/jni/com_android_server_am_CachedAppOptimizer.cpp
++++ b/services/core/jni/com_android_server_am_CachedAppOptimizer.cpp
+@@ -424,6 +424,8 @@ static void compactProcessOrFallback(int pid, int compactionFlags) {
+     // Set when the system does not support process_madvise syscall to avoid
+     // gathering VMAs in subsequent calls prior to falling back to procfs
+     static bool shouldForceProcFs = false;
++    static std::once_flag checkProcFsFlag;
++
+     std::string compactionType;
+     VmaToAdviseFunc vmaToAdviseFunc;
+ 
+@@ -440,6 +442,16 @@ static void compactProcessOrFallback(int pid, int compactionFlags) {
+         vmaToAdviseFunc = getFilePageAdvice;
+     }
+ 
++    // check once if per-process reclaim available
++    // we don't need to carry it forward once Kernel 5.4 becomes obsolete
++    std::call_once(checkProcFsFlag, []() {
++        FILE *fp = fopen("/proc/self/reclaim", "w");
++        if (fp != NULL) {
++            fclose(fp);
++            shouldForceProcFs = true;
++        }
++    });
++
+     if (shouldForceProcFs || compactProcess(pid, vmaToAdviseFunc) == -ENOSYS) {
+         shouldForceProcFs = true;
+         compactProcessProcfs(pid, compactionType);

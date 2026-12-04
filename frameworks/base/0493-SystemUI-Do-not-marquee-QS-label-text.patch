@@ -1,0 +1,29 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Pranav Vashi <neobuddy89@gmail.com>
+Date: Thu, 21 Dec 2023 21:58:36 +0530
+Subject: [PATCH] SystemUI: Do not marquee QS label text
+
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+
+diff --git a/packages/SystemUI/res/layout/qs_tile_label_vertical.xml b/packages/SystemUI/res/layout/qs_tile_label_vertical.xml
+index 58b4bbfdd837bda309093868afd331456cba6c9a..6ac2770697c8087a6b4a870872a97ad0b537508f 100644
+--- a/packages/SystemUI/res/layout/qs_tile_label_vertical.xml
++++ b/packages/SystemUI/res/layout/qs_tile_label_vertical.xml
+@@ -33,7 +33,7 @@
+         android:paddingTop="1dp"
+         android:gravity="center_horizontal"
+         android:textDirection="locale"
+-        android:ellipsize="marquee"
++        android:ellipsize="end"
+         android:marqueeRepeatLimit="1"
+         android:singleLine="true"
+         android:focusable="false"
+@@ -46,7 +46,7 @@
+         android:layout_height="wrap_content"
+         android:gravity="center_horizontal"
+         android:textDirection="locale"
+-        android:ellipsize="marquee"
++        android:ellipsize="end"
+         android:marqueeRepeatLimit="1"
+         android:singleLine="true"
+         android:visibility="gone"

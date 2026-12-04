@@ -1,0 +1,38 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Konstantin Makariev <hcv867@motorola.com>
+Date: Thu, 18 Apr 2024 10:02:50 +0800
+Subject: [PATCH] init: Export keyboard alignment property
+
+Allow aligning default Android keyboard by exporting androidboot
+property into ro.com.google.ime.kb_pad_port_b.
+
+R Port: (CR)
+
+Change-Id: I7c81f4c34d56f832c6cbc523458dbf4f4a9fbcb2
+Signed-off-by: Konstantin Makariev <hcv867@motorola.com>
+Reviewed-on: https://gerrit.mot.com/1485265
+Reviewed-by: Igor Kovalenko <igork@motorola.com>
+Reviewed-on: https://gerrit.mot.com/1570968
+SLTApproved: Slta Waiver
+SME-Granted: SME Approvals Granted
+Tested-by: Jira Key
+Reviewed-by: Konstantin Makariev <kmakariev@motorola.com>
+Submit-Approved: Jira Key
+Reviewed-on: https://gerrit.mot.com/1940566
+Reviewed-by: <sandepgs@motorola.com>
+Reviewed-by: Ling Jin <lingjin@motorola.com>
+Submit-Approved: Ling Jin <lingjin@motorola.com>
+Tested-by: Ling Jin <lingjin@motorola.com>
+
+diff --git a/init/property_service.cpp b/init/property_service.cpp
+index 2fbb0d35c96366615db1c5fae3ef9f500e4fea89..8e482b295fbafd4b5497a646f98adfaa68e5b170 100644
+--- a/init/property_service.cpp
++++ b/init/property_service.cpp
+@@ -1366,6 +1366,7 @@ static void ExportKernelBootProps() {
+         { "ro.boot.hardware",   "ro.hardware",   "unknown", },
+         { "ro.boot.revision",   "ro.revision",   "0", },
+         { "ro.boot.carrier",   "ro.carrier",   UNSET, },
++        { "ro.boot.kb_pad_port_b", "ro.com.google.ime.kb_pad_port_b", UNSET, },
+             // clang-format on
+     };
+     for (const auto& prop : prop_map) {

@@ -1,0 +1,31 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: fukiame <fukiame@proton.me>
+Date: Mon, 25 May 2026 10:46:17 +0700
+Subject: [PATCH] target: drop MusicFX
+
+Signed-off-by: fukiame <fukiame@proton.me>
+
+diff --git a/target/product/generic/Android.bp b/target/product/generic/Android.bp
+index 6d1b61d879eb7da66777f3bd6a9121af6e172425..b0fd66cd3706e27d47958e3844641c06a26bd341 100644
+--- a/target/product/generic/Android.bp
++++ b/target/product/generic/Android.bp
+@@ -787,7 +787,6 @@ system_image_defaults {
+                 "MediaProviderLegacy", // base_system
+                 "MmsService", // handheld_system
+                 "MtpService", // handheld_system
+-                "MusicFX", // handheld_system
+                 "NetworkStack", // base_system
+                 "ONS", // telephony_system
+                 "PacProcessor", // handheld_system
+diff --git a/target/product/handheld_system.mk b/target/product/handheld_system.mk
+index 2f8cd4c5dd3db94c73d3f20981753ab63fb54343..301994905dcd6ead44aabf96d0c9c8408b72210c 100644
+--- a/target/product/handheld_system.mk
++++ b/target/product/handheld_system.mk
+@@ -58,7 +58,6 @@ PRODUCT_PACKAGES += \
+     ManagedProvisioning \
+     MmsService \
+     MtpService \
+-    MusicFX \
+     PacProcessor \
+     preinstalled-packages-platform-handheld-system.xml \
+     PrintRecommendationService \

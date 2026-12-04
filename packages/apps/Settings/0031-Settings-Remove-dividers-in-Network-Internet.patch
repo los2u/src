@@ -1,0 +1,19 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Pranav Vashi <neobuddy89@gmail.com>
+Date: Mon, 20 Nov 2023 12:22:23 +0800
+Subject: [PATCH] Settings: Remove dividers in Network & Internet
+
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+
+diff --git a/res/xml/network_provider_internet.xml b/res/xml/network_provider_internet.xml
+index 07f728496731031fdd6c19955661989650bc2d25..290b71cdf519b2c8164801b2c73f005c01957966 100644
+--- a/res/xml/network_provider_internet.xml
++++ b/res/xml/network_provider_internet.xml
+@@ -27,7 +27,6 @@
+         android:summary="@string/summary_placeholder"
+         android:icon="@drawable/ic_settings_wireless"
+         android:order="-30"
+-        settings:allowDividerAbove="true"
+         settings:keywords="@string/keywords_internet"
+         settings:useAdminDisabledSummary="true"
+         settings:userRestriction="no_config_wifi"

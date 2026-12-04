@@ -1,0 +1,27 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: fukiame <fukiame@proton.me>
+Date: Tue, 13 Jan 2026 00:32:13 +0700
+Subject: [PATCH] Revert "3"
+
+This reverts commit a8fa260c02e612d0f63ded61482e6d0c7177c867.
+
+diff --git a/libs/input/VelocityTracker.cpp b/libs/input/VelocityTracker.cpp
+index a269519d21ba862b58cac1590786b6ec22a964ad..5157e31cb8ef1d88770f4a1f5d72bdd67af97d8c 100644
+--- a/libs/input/VelocityTracker.cpp
++++ b/libs/input/VelocityTracker.cpp
+@@ -108,7 +108,6 @@ static float vectorNorm(const float* a, uint32_t m) {
+     return sqrtf(r);
+ }
+ 
+-#ifndef NDEBUG
+ static std::string vectorToString(const float* a, uint32_t m) {
+     std::string str;
+     str += "[";
+@@ -122,6 +121,7 @@ static std::string vectorToString(const float* a, uint32_t m) {
+     return str;
+ }
+ 
++#ifndef NDEBUG
+ static std::string vectorToString(const std::vector<float>& v) {
+     return vectorToString(v.data(), v.size());
+ }

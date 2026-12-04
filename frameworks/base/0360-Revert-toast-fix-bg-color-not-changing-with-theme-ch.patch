@@ -1,0 +1,24 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Oliver Scott <olivercscott@gmail.com>
+Date: Thu, 26 Dec 2024 16:52:04 -0500
+Subject: [PATCH] Revert "toast: fix bg color not changing with theme change"
+
+This reverts commit e435cd7963bb79f9168fb940ce39f658af44aa6b.
+
+Issue: calyxos#2891
+Change-Id: Id6f6398c3094cf9f23629cde5007d81e2700f941
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+
+diff --git a/core/res/res/drawable/toast_frame.xml b/core/res/res/drawable/toast_frame.xml
+index 34987394b2ece0b706f87db6e1d82d0fb909ccb7..a8cdef6d05f13619c762964116d5261735710dc2 100644
+--- a/core/res/res/drawable/toast_frame.xml
++++ b/core/res/res/drawable/toast_frame.xml
+@@ -17,7 +17,7 @@
+ -->
+ <shape xmlns:android="http://schemas.android.com/apk/res/android"
+        android:shape="rectangle">
+-    <solid android:color="?android:attr/colorBackgroundFloating" />
++    <solid android:color="?android:attr/colorSurface" />
+     <corners android:radius="28dp" />
+ </shape>
+ 

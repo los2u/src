@@ -1,0 +1,26 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Pranav Vashi <neobuddy89@gmail.com>
+Date: Sun, 6 Oct 2024 17:25:05 +0530
+Subject: [PATCH] SystemUI: Remove padding for system icons in status bar
+
+* End of status bar already has status_bar_padding_end.
+  We should not add extra padding in system icon container.
+
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+
+diff --git a/packages/SystemUI/res/values/dimens.xml b/packages/SystemUI/res/values/dimens.xml
+index 1d82eb3ff597c66c9b63cb1f18b3a2c731842913..1ee3285d3831f7b63d745920e0bb93ad55738a72 100644
+--- a/packages/SystemUI/res/values/dimens.xml
++++ b/packages/SystemUI/res/values/dimens.xml
+@@ -405,9 +405,9 @@
+ 
+     <!-- paddings for container with status icons and battery -->
+     <!-- padding start is a bit smaller than end to account for status icon margin-->
+-    <dimen name="status_bar_icons_padding_start">3dp</dimen>
++    <dimen name="status_bar_icons_padding_start">0dp</dimen>
+ 
+-    <dimen name="status_bar_icons_padding_end">4dp</dimen>
++    <dimen name="status_bar_icons_padding_end">0dp</dimen>
+     <dimen name="status_bar_icons_padding_bottom">0dp</dimen>
+     <dimen name="status_bar_icons_padding_top">0dp</dimen>
+ 

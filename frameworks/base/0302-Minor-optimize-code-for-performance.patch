@@ -1,0 +1,28 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: lijilou <lijilou@xiaomi.corp-partner.google.com>
+Date: Mon, 24 Mar 2025 14:17:16 +0800
+Subject: [PATCH] Minor optimize code for performance
+
+Quick return when there is no task systembar listener.
+
+Bug: none
+Flag: EXEMPT minor optimization
+Change-Id: Id4a5546bdfadb7038c70cddc9b80d6caa5fe81a0
+
+diff --git a/services/core/java/com/android/server/wm/TaskSystemBarsListenerController.java b/services/core/java/com/android/server/wm/TaskSystemBarsListenerController.java
+index acb6061de93f3dceced73670280a5d94861fc1ed..dc6b70d839e47f8223c170078a59f86bef6a235f 100644
+--- a/services/core/java/com/android/server/wm/TaskSystemBarsListenerController.java
++++ b/services/core/java/com/android/server/wm/TaskSystemBarsListenerController.java
+@@ -48,8 +48,10 @@ final class TaskSystemBarsListenerController {
+             int taskId,
+             boolean visible,
+             boolean wereRevealedFromSwipeOnSystemBar) {
+-        HashSet<TaskSystemBarsListener> localListeners;
+-        localListeners = new HashSet<>(mListeners);
++        if (mListeners.isEmpty()) {
++            return;
++        }
++        final HashSet<TaskSystemBarsListener> localListeners = new HashSet<>(mListeners);
+ 
+         mBackgroundExecutor.execute(() -> {
+             for (TaskSystemBarsListener listener : localListeners) {

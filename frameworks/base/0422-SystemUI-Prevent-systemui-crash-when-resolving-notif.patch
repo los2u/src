@@ -1,0 +1,39 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: minaripenguin <minaripenguin@users.noreply.github.com>
+Date: Sun, 19 Jan 2025 11:56:42 +0800
+Subject: [PATCH] SystemUI: Prevent systemui crash when resolving notif
+ background
+
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+
+diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/notification/row/wrapper/NotificationViewWrapper.java b/packages/SystemUI/src/com/android/systemui/statusbar/notification/row/wrapper/NotificationViewWrapper.java
+index 182fba34cafb4b628b594aafbdd149f4c2400c53..bb2c11c85d482d40b0a604f13cab0a344fca09bd 100644
+--- a/packages/SystemUI/src/com/android/systemui/statusbar/notification/row/wrapper/NotificationViewWrapper.java
++++ b/packages/SystemUI/src/com/android/systemui/statusbar/notification/row/wrapper/NotificationViewWrapper.java
+@@ -20,6 +20,7 @@ import android.annotation.ColorInt;
+ import android.annotation.Nullable;
+ import android.app.Notification;
+ import android.content.Context;
++import android.content.res.ColorStateList;
+ import android.content.res.Configuration;
+ import android.graphics.Color;
+ import android.graphics.ColorMatrix;
+@@ -344,9 +345,15 @@ public abstract class NotificationViewWrapper implements TransformableView {
+         if (customBackgroundColor != 0) {
+             return customBackgroundColor;
+         }
+-        return Utils.getColorAttr(mView.getContext(),
+-                        com.android.internal.R.attr.materialColorSurfaceContainerHigh)
+-                .getDefaultColor();
++        
++        ColorStateList colorStateList = Utils.getColorAttr(mView.getContext(),
++                com.android.internal.R.attr.materialColorSurfaceContainerHigh);
++        
++        if (colorStateList != null) {
++            return colorStateList.getDefaultColor();
++        } else {
++            return 0;
++        }
+     }
+ 
+     public void setLegacy(boolean legacy) {

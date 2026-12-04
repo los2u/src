@@ -1,0 +1,43 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: LuK1337 <priv.luk@gmail.com>
+Date: Fri, 14 Aug 2026 08:57:43 +0200
+Subject: [PATCH] fonts: Use GoogleSansFlex for clock font
+
+Change-Id: I88d5d1a66df75de12a6f715f4017f488fb9d15be
+
+diff --git a/fonts/FontGoogleSansFlexOverlay/res/values/config.xml b/fonts/FontGoogleSansFlexOverlay/res/values/config.xml
+index 77f3ec714783c7286057c40d95a344771cb84f84..888455656615749397c3aa137a99dd379c8d1402 100644
+--- a/fonts/FontGoogleSansFlexOverlay/res/values/config.xml
++++ b/fonts/FontGoogleSansFlexOverlay/res/values/config.xml
+@@ -10,6 +10,8 @@
+     <string name="config_bodyFontFamily" translatable="false">google-sans-flex</string>
+     <!-- Name of a font family to use for medium body text. -->
+     <string name="config_bodyFontFamilyMedium" translatable="false">google-sans-flex-medium</string>
++    <!-- Name of the font family to use in the default lockscreen clock -->
++    <string name="config_clockFontFamily" translatable="false">google-sans-flex-clock</string>
+     <!-- Name of a font family to use for headlines. If empty, falls back to platform default -->
+     <string name="config_headlineFontFamily" translatable="false">google-sans-flex</string>
+     <!-- Name of the font family used for system surfaces where the font should use medium weight -->
+diff --git a/fonts/etc/fonts_customization.xml b/fonts/etc/fonts_customization.xml
+index ca45b3aac880e36972a203d7c40998a71ca34a93..839b937552330afda7b12fcde00783170c3d5b1d 100644
+--- a/fonts/etc/fonts_customization.xml
++++ b/fonts/etc/fonts_customization.xml
+@@ -415,6 +415,18 @@
+         </font>
+     </family>
+ 
++    <family customizationType="new-named-family" name="google-sans-clock">
++        <font>GoogleSansFlex-Regular.ttf
++            <axis tag="ROND" stylevalue="100"/>
++        </font>
++    </family>
++
++    <family customizationType="new-named-family" name="google-sans-flex-clock">
++        <font>GoogleSansFlex-Regular.ttf
++            <axis tag="ROND" stylevalue="100"/>
++        </font>
++    </family>
++
+     <family customizationType="new-named-family" name="google-sans-bold">
+         <font weight="700" style="normal">GoogleSansFlex-Regular.ttf
+             <axis tag="GRAD" stylevalue="0"/>

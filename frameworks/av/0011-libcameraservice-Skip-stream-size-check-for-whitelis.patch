@@ -1,0 +1,19 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Arian <arian.kulmer@web.de>
+Date: Mon, 30 Jan 2023 09:31:15 +0000
+Subject: [PATCH] libcameraservice: Skip stream size check for whitelisted apps
+
+
+diff --git a/services/camera/libcameraservice/utils/SessionConfigurationUtils.cpp b/services/camera/libcameraservice/utils/SessionConfigurationUtils.cpp
+index 9be5e2d7ed9394bca5ae5b42b21fd8071c976cc9..fe19b96f0d1e87781e063068d78b7c9145d6db91 100644
+--- a/services/camera/libcameraservice/utils/SessionConfigurationUtils.cpp
++++ b/services/camera/libcameraservice/utils/SessionConfigurationUtils.cpp
+@@ -513,7 +513,7 @@ binder::Status createSurfaceFromGbp(
+     uint64_t allowedFlags = GraphicBuffer::USAGE_SW_READ_MASK |
+                            GraphicBuffer::USAGE_HW_TEXTURE |
+                            GraphicBuffer::USAGE_HW_COMPOSER;
+-    bool flexibleConsumer = (consumerUsage & disallowedFlags) == 0 &&
++    bool flexibleConsumer = !isPriviledgedClient && (consumerUsage & disallowedFlags) == 0 &&
+             (consumerUsage & allowedFlags) != 0;
+ 
+     surface = new Surface(gbp, useAsync);

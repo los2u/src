@@ -1,0 +1,33 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Pranav Vashi <neobuddy89@gmail.com>
+Date: Fri, 19 Jan 2018 23:48:34 +0530
+Subject: [PATCH] TunerService: Prevent NPE with tunable
+
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+
+diff --git a/packages/SystemUI/src/com/android/systemui/tuner/TunerServiceImpl.java b/packages/SystemUI/src/com/android/systemui/tuner/TunerServiceImpl.java
+index 522d3410197ae4a1cdb14d8421105e112032bbe3..0e429344ae448b964daf605b31dba515cef2b0aa 100644
+--- a/packages/SystemUI/src/com/android/systemui/tuner/TunerServiceImpl.java
++++ b/packages/SystemUI/src/com/android/systemui/tuner/TunerServiceImpl.java
+@@ -355,7 +355,9 @@ public class TunerServiceImpl extends TunerService {
+         }
+         String value = getValue(key);
+         for (Tunable tunable : tunables) {
+-            tunable.onTuningChanged(key, value);
++            if (tunable != null) {
++                tunable.onTuningChanged(key, value);
++            }
+         }
+     }
+ 
+@@ -363,7 +365,9 @@ public class TunerServiceImpl extends TunerService {
+         for (String key : mTunableLookup.keySet()) {
+             String value = getValue(key);
+             for (Tunable tunable : mTunableLookup.get(key)) {
+-                tunable.onTuningChanged(key, value);
++                if (tunable != null) {
++                    tunable.onTuningChanged(key, value);
++                }
+             }
+         }
+     }

@@ -1,0 +1,37 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Danny Lin <danny@kdrag0n.dev>
+Date: Mon, 7 Feb 2022 22:17:22 -0800
+Subject: [PATCH] ColorUtils: Fix out-of-gamut Oklab blending
+
+It's normal for some colors to go out-of-gamut when blending in Oklab,
+and slight hue/lightness shifting is fine for our purposes, but failing
+to mask 8-bit R/G/B channels results in broken colors when a channel is
+negative or >255. For example, this can cause the lock screen <-> AOD
+clock transition to flash purple when the wallpaper is saturated green.
+
+Clamp each color component to 0-255 to fix the issue.
+
+Change-Id: I4d6420ee5be365d7cf89d079b1b4ddf0a7102641
+
+diff --git a/core/java/com/android/internal/graphics/ColorUtils.java b/core/java/com/android/internal/graphics/ColorUtils.java
+index d6025e5e2845a97144eb89924e71e8fed767b492..c7e8f768f8a5dcba2c15e76ddf4625c361ec6056 100644
+--- a/core/java/com/android/internal/graphics/ColorUtils.java
++++ b/core/java/com/android/internal/graphics/ColorUtils.java
+@@ -23,6 +23,8 @@ import android.annotation.NonNull;
+ import android.graphics.Color;
+ import android.ravenwood.annotation.RavenwoodKeepWholeClass;
+ import android.util.Log;
++import android.util.MathUtils;
++
+ import com.android.internal.graphics.cam.Cam;
+ 
+ /**
+@@ -648,7 +650,7 @@ public final class ColorUtils {
+     }
+ 
+     private static int srgbTransferToInt(float c) {
+-        return Math.round(srgbTransfer(c) * 255.0f);
++        return MathUtils.constrain(Math.round(srgbTransfer(c) * 255.0f), 0, 255);
+     }
+ 
+     private static float rgbToOklabLp(float r, float g, float b) {

@@ -1,0 +1,20 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: kubersharma001 <kubersharma001@gmail.com>
+Date: Mon, 12 Oct 2020 13:48:27 +0200
+Subject: [PATCH] ui: Remove HOST_* vars except HOST_OS from BannerVars
+
+Change-Id: I6a39c9b00aa5adb55a356e29136aea93e273b44d
+
+diff --git a/ui/build/dumpvars.go b/ui/build/dumpvars.go
+index 3c90e26fc17ed090301657e6865081e5dba6d6fd..81fae5f2c5e880f03a0db6110357aec81ef89650 100644
+--- a/ui/build/dumpvars.go
++++ b/ui/build/dumpvars.go
+@@ -160,8 +160,6 @@ var BannerVars = []string{
+ 	"TARGET_2ND_ARCH_VARIANT",
+ 	"TARGET_2ND_CPU_VARIANT",
+ 	"HOST_OS",
+-	"HOST_OS_EXTRA",
+-	"HOST_CROSS_OS",
+ 	"BUILD_ID",
+ 	"OUT_DIR",
+ 	"SOONG_SDK_SNAPSHOT_TARGET_BUILD_RELEASE",

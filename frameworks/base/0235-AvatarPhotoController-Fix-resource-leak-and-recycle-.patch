@@ -1,0 +1,31 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: minaripenguin <minaripenguin@users.noreply.github.com>
+Date: Fri, 13 Sep 2024 14:37:28 +0800
+Subject: [PATCH] AvatarPhotoController: Fix resource leak and recycle bitmap
+
+Co-authored-by: Pranav Vashi <neobuddy89@gmail.com>
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+
+diff --git a/packages/SettingsLib/AvatarPicker/src/AvatarPhotoController.java b/packages/SettingsLib/AvatarPicker/src/AvatarPhotoController.java
+index c20392a300e77e2cf24f6ee83ae4106fe8c761b7..8be00c45ef5ff14147ddded9fed1e464b59d1d8d 100644
+--- a/packages/SettingsLib/AvatarPicker/src/AvatarPhotoController.java
++++ b/packages/SettingsLib/AvatarPicker/src/AvatarPhotoController.java
+@@ -312,13 +312,15 @@ class AvatarPhotoController {
+     }
+ 
+     private void saveBitmapToFile(Bitmap bitmap, File file) {
+-        try {
+-            OutputStream os = new FileOutputStream(file);
++        try (OutputStream os = new FileOutputStream(file)) {
+             bitmap.compress(Bitmap.CompressFormat.PNG, 100, os);
+             os.flush();
+-            os.close();
+         } catch (IOException e) {
+             Log.e(TAG, "Cannot create temp file", e);
++        } finally {
++            if (bitmap != null && !bitmap.isRecycled()) {
++                bitmap.recycle();
++            }
+         }
+     }
+ 

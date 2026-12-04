@@ -1,0 +1,44 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: beiyifb <beiyi@meta.com>
+Date: Tue, 19 Dec 2023 16:35:02 -0800
+Subject: [PATCH] Flush output buffers when command is complete
+
+The PrintWriters in ShellCommand are not autoflush, so they need to be manually
+flushed. Rather than put the onus on subclasses, this automatically flushes them
+when the command exits cleanly
+
+Test: Run a command that has an exception. See the exception get printed to the
+console after this change.
+
+Google: 2882963
+Change-Id: I6f27a4d1183008191ee97071c2e238af7a2edd5f
+
+diff --git a/core/java/com/android/internal/os/BaseCommand.java b/core/java/com/android/internal/os/BaseCommand.java
+index c85b5d7aa7a6ce0899716778474d31f87766cc8d..af763e4c5fa9c6cccff67e9b546fbe025127f4cd 100644
+--- a/core/java/com/android/internal/os/BaseCommand.java
++++ b/core/java/com/android/internal/os/BaseCommand.java
+@@ -58,15 +58,23 @@ public abstract class BaseCommand {
+         mRawArgs = args;
+         mArgs.init(null, null, null, null, args, 0);
+ 
++        int status = 1;
+         try {
+             onRun();
++            status = 0;
+         } catch (IllegalArgumentException e) {
+             onShowUsage(System.err);
+             System.err.println();
+             System.err.println("Error: " + e.getMessage());
++            status = 0;
+         } catch (Exception e) {
+             e.printStackTrace(System.err);
+-            System.exit(1);
++        } finally {
++            System.out.flush();
++            System.err.flush();
++        }
++        if (status != 0) {
++            System.exit(status);
+         }
+     }
+ 

@@ -1,0 +1,29 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: rmp22 <195054967+rmp22@users.noreply.github.com>
+Date: Fri, 9 May 2025 01:57:12 +0800
+Subject: [PATCH] ArtManagerService: Disable debug
+
+Change-Id: I58b52daa6cb54e7a4fc2e031b47c0dd7de1cb5cc
+
+diff --git a/services/core/java/com/android/server/pm/dex/ArtManagerService.java b/services/core/java/com/android/server/pm/dex/ArtManagerService.java
+index 976999cf6ae06d53bd9de2e6415f61055fd0f707..096c6027bcd0c7a2cf546fdb134bb6838bbec407 100644
+--- a/services/core/java/com/android/server/pm/dex/ArtManagerService.java
++++ b/services/core/java/com/android/server/pm/dex/ArtManagerService.java
+@@ -81,7 +81,7 @@ import java.util.Objects;
+  */
+ public class ArtManagerService extends android.content.pm.dex.IArtManager.Stub {
+     private static final String TAG = "ArtManagerService";
+-    private static final boolean DEBUG = Log.isLoggable(TAG, Log.DEBUG);
++    private static final boolean DEBUG = false;
+ 
+     // Package name used to create the profile directory layout when
+     // taking a snapshot of the boot image profile.
+@@ -288,7 +288,7 @@ public class ArtManagerService extends android.content.pm.dex.IArtManager.Stub {
+                 boolean profileBootClassPath = SystemProperties.getBoolean(
+                         "persist.device_config.runtime_native_boot.profilebootclasspath",
+                         SystemProperties.getBoolean("dalvik.vm.profilebootclasspath", false));
+-                return (Build.IS_USERDEBUG || Build.IS_ENG) && profileBootClassPath;
++                return (Build.IS_ENG) && profileBootClassPath;
+             default:
+                 throw new IllegalArgumentException("Invalid profile type:" + profileType);
+         }

@@ -1,0 +1,24 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Malathi Gottam <mgottam@codeaurora.org>
+Date: Wed, 5 May 2021 15:16:07 +0530
+Subject: [PATCH] media: Add timelapse 8k UHD Camcorder profile to quality map
+
+Include timelapse 8k uhd in Camcorder quality name map.This avoids
+incorrect updatation of codec configurations for targets that support
+this quality.
+
+CRs-Fixed: 2939272
+Change-Id: Iae14ba34ad90dc71c081704231be21d639eb7bbf
+
+diff --git a/media/libmedia/MediaProfiles.cpp b/media/libmedia/MediaProfiles.cpp
+index 5aa9adce2338764329aa27d5f8a699aa2965ce26..eb39ac3a13d42be29257647db49d0d7f0d41fc1a 100644
+--- a/media/libmedia/MediaProfiles.cpp
++++ b/media/libmedia/MediaProfiles.cpp
+@@ -159,6 +159,7 @@ const MediaProfiles::NameToTagMap MediaProfiles::sCamcorderQualityNameMap[] = {
+     {"timelapse4kdci", CAMCORDER_QUALITY_TIME_LAPSE_4KDCI},
+     {"timelapseqhd", CAMCORDER_QUALITY_TIME_LAPSE_QHD},
+     {"timelapse2k", CAMCORDER_QUALITY_TIME_LAPSE_2K},
++    {"timelapse8kuhd", CAMCORDER_QUALITY_TIME_LAPSE_8KUHD},
+ 
+     {"highspeedlow",  CAMCORDER_QUALITY_HIGH_SPEED_LOW},
+     {"highspeedhigh", CAMCORDER_QUALITY_HIGH_SPEED_HIGH},

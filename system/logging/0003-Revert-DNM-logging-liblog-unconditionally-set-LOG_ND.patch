@@ -1,0 +1,30 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: fukiame <fukiame@proton.me>
+Date: Sun, 11 Jan 2026 13:58:25 +0700
+Subject: [PATCH] Revert "[DNM] logging: liblog: unconditionally set
+ LOG_NDEBUG"
+
+This reverts commit 413574f82ce9d15509c7b60bd636856fc5842025.
+
+diff --git a/liblog/include/log/log_main.h b/liblog/include/log/log_main.h
+index 2cca2fd49b6a99554d139158f42545ec8aaa4ff3..5bbca2a1d2e327dc09633f146d3b68f84a18eedb 100644
+--- a/liblog/include/log/log_main.h
++++ b/liblog/include/log/log_main.h
+@@ -32,7 +32,6 @@ __BEGIN_DECLS
+  * file) to change that behavior.
+  */
+ 
+-#if 0
+ #ifndef LOG_NDEBUG
+ #ifdef NDEBUG
+ #define LOG_NDEBUG 1
+@@ -40,9 +39,6 @@ __BEGIN_DECLS
+ #define LOG_NDEBUG 0
+ #endif
+ #endif
+-#else
+-#define LOG_NDEBUG 1
+-#endif
+ 
+ /* --------------------------------------------------------------------- */
+ 

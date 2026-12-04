@@ -1,0 +1,21 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: fukiame <fukiame@proton.me>
+Date: Sun, 11 Jan 2026 17:31:54 +0700
+Subject: [PATCH] fixup! logging: liblog: preserve fatals
+
+Change-Id: I86fbeaf9bdef6e9df0e2519671094652e9cb4085
+Signed-off-by: fukiame <fukiame@proton.me>
+
+diff --git a/liblog/include/log/log_main.h b/liblog/include/log/log_main.h
+index 738096001be151f4e15773634249af51b618b632..78ba734644da4c434a7a63de1082a018fe2e58aa 100644
+--- a/liblog/include/log/log_main.h
++++ b/liblog/include/log/log_main.h
+@@ -41,7 +41,7 @@ __BEGIN_DECLS
+ #endif
+ #endif
+ #else
+-#ifdef LOG_NDEBUG
++#if !LOG_NDEBUG
+ #undef LOG_NDEBUG
+ #define LOG_FORCEFAT 1
+ #endif

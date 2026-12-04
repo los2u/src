@@ -1,0 +1,37 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Daniel Micay <danielmicay@gmail.com>
+Date: Fri, 9 Sep 2022 05:14:49 -0400
+Subject: [PATCH] core: Use arm64 for default target instead of arm
+
+
+diff --git a/envsetup.sh b/envsetup.sh
+index eaba5678fe187fa465443d866e6a17b64ad2d049..13041ef61191d0db8b4ad1021c9a3d366309e922 100644
+--- a/envsetup.sh
++++ b/envsetup.sh
+@@ -452,7 +452,7 @@ function lunch()
+         answer=$1
+     else
+         print_lunch_menu
+-        echo "Which would you like? [aosp_cf_x86_64_phone-trunk_staging-eng]"
++        echo "Which would you like? [aosp_arm64-trunk_staging-eng]"
+         echo -n "Pick from common choices above (e.g. 13) or specify your own (e.g. aosp_barbet-trunk_staging-eng): "
+         read answer
+         used_lunch_menu=1
+@@ -462,7 +462,7 @@ function lunch()
+ 
+     if [ -z "$answer" ]
+     then
+-        selection=aosp_cf_x86_64_phone-trunk_staging-eng
++        selection=aosp_arm64-trunk_staging-eng
+     elif (echo -n $answer | grep -q -e "^[0-9][0-9]*$")
+     then
+         local choices=($(TARGET_BUILD_APPS= TARGET_PRODUCT= TARGET_RELEASE= TARGET_BUILD_VARIANT= _get_build_var_cached COMMON_LUNCH_CHOICES 2>/dev/null))
+@@ -738,7 +738,7 @@ function tapas()
+         return
+     fi
+ 
+-    local product=aosp_arm
++    local product=aosp_arm64
+     case $arch in
+       x86)    product=aosp_x86;;
+       arm64)  product=aosp_arm64;;

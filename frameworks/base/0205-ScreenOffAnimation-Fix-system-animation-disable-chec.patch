@@ -1,0 +1,57 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Dhina17 <dhinalogu@gmail.com>
+Date: Sat, 17 Feb 2024 17:09:54 +0000
+Subject: [PATCH] ScreenOffAnimation: Fix system animation disable check
+
+Settings sets the animator_duration_scale value to a float value of 0.0.
+Getting its value as a string returns '0.0' not '0'.
+So the check is broken here.
+
+Because of this, UnlockedScreenOffAnimationController tries to
+start the AOD screen animation even if the system animation disabled.
+It makes the AOD screen goes black or just status bar visible due to the
+animation flow messed up.
+It's even worse and clearly noticeable when screen lock is set to none.
+
+Test:
+1. Set screen lock to 'None'
+2. Turn off system animations in developer settings.
+3. Enable AOD.
+4. Turn off screen via power button.
+5. AOD screen is visible correctly
+
+Change-Id: Icc3753c8cb462c1233b418095e4129eb992c1f9c
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+
+diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/phone/UnlockedScreenOffAnimationController.kt b/packages/SystemUI/src/com/android/systemui/statusbar/phone/UnlockedScreenOffAnimationController.kt
+index c53558ea7fd2dec2eb4a09f34b98b8e7ee39b779..9b685ceda98be9fd3b36449dfc6561895e3d49bf 100644
+--- a/packages/SystemUI/src/com/android/systemui/statusbar/phone/UnlockedScreenOffAnimationController.kt
++++ b/packages/SystemUI/src/com/android/systemui/statusbar/phone/UnlockedScreenOffAnimationController.kt
+@@ -360,10 +360,11 @@ constructor(
+ 
+         // If animations are disabled system-wide, don't play this one either.
+         if (
+-            Settings.Global.getString(
++            Settings.Global.getFloat(
+                 context.contentResolver,
+-                Settings.Global.ANIMATOR_DURATION_SCALE
+-            ) == "0"
++                Settings.Global.ANIMATOR_DURATION_SCALE,
++                1f
++            ) == 0f
+         ) {
+             return false
+         }
+diff --git a/packages/SystemUI/src/com/android/systemui/unfold/FoldAodAnimationController.kt b/packages/SystemUI/src/com/android/systemui/unfold/FoldAodAnimationController.kt
+index a382cf92115272966b5918ad0271f3623db63d55..c8d8347323423981cdf742904b4017e93e638a4b 100644
+--- a/packages/SystemUI/src/com/android/systemui/unfold/FoldAodAnimationController.kt
++++ b/packages/SystemUI/src/com/android/systemui/unfold/FoldAodAnimationController.kt
+@@ -101,7 +101,7 @@ constructor(
+     private fun shouldStartAnimation(): Boolean =
+         alwaysOnEnabled &&
+             wakefulnessLifecycle.lastSleepReason == PowerManager.GO_TO_SLEEP_REASON_DEVICE_FOLD &&
+-            globalSettings.getString(Settings.Global.ANIMATOR_DURATION_SCALE) != "0"
++            globalSettings.getFloat(Settings.Global.ANIMATOR_DURATION_SCALE, 1f) != 0f
+ 
+     override fun startAnimation(): Boolean =
+         if (shouldStartAnimation()) {

@@ -1,0 +1,36 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: 1582130940 <19632674+1582130940@users.noreply.github.com>
+Date: Wed, 21 Jun 2023 12:04:29 +0800
+Subject: [PATCH] SystemUI: Enable flags
+
+* Enable color fidelity
+aswin7469 <aswinas@pixysos.com>
+
+Co-authored-by: aswin7469 <aswinas@pixysos.com>
+
+diff --git a/packages/SystemUI/res/drawable/statusbar_chip_bg.xml b/packages/SystemUI/res/drawable/statusbar_chip_bg.xml
+index d7de16d7c5bb7416fd06eb06c1826cc6cb7e5ca8..2917eae7f3ea86c7b67fb1db12ea878386fbe3c0 100644
+--- a/packages/SystemUI/res/drawable/statusbar_chip_bg.xml
++++ b/packages/SystemUI/res/drawable/statusbar_chip_bg.xml
+@@ -18,6 +18,6 @@
+ <shape
+     xmlns:android="http://schemas.android.com/apk/res/android"
+     xmlns:androidprv="http://schemas.android.com/apk/prv/res/android">
+-    <solid android:color="?androidprv:attr/colorAccentPrimary" />
++    <solid android:color="?androidprv:attr/colorAccent" />
+     <corners android:radius="@dimen/ongoing_appops_chip_bg_corner_radius" />
+ </shape>
+\ No newline at end of file
+diff --git a/packages/SystemUI/src/com/android/systemui/flags/Flags.kt b/packages/SystemUI/src/com/android/systemui/flags/Flags.kt
+index fe9c9cb4f7c82bd5644957698b796f81b1be960c..d86fc71e484248b6c84e97e2a9b1fd0d68a634dc 100644
+--- a/packages/SystemUI/src/com/android/systemui/flags/Flags.kt
++++ b/packages/SystemUI/src/com/android/systemui/flags/Flags.kt
+@@ -211,7 +211,7 @@ object Flags {
+     @JvmField val MONOCHROMATIC_THEME = releasedFlag("monochromatic")
+ 
+     // TODO(b/293380347): Tracking Bug
+-    @JvmField val COLOR_FIDELITY = unreleasedFlag("color_fidelity")
++    @JvmField val COLOR_FIDELITY = releasedFlag("color_fidelity")
+ 
+     // TODO(b/254512654): Tracking Bug
+     @JvmField val DREAM_MEDIA_COMPLICATION = unreleasedFlag("dream_media_complication")

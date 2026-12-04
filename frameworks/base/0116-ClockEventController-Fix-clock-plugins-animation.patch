@@ -1,0 +1,56 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: rmp22 <195054967+rmp22@users.noreply.github.com>
+Date: Sat, 7 Jun 2025 23:03:42 +0800
+Subject: [PATCH] ClockEventController: Fix clock plugins animation
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+The condition was incorrect—the transition should be based on whether the device is dozing, rather than animating the clock plugins only when coming from AOD.
+
+Change-Id: I65e53ce067e49935ebaed0abaae66b758ad8f273
+
+diff --git a/packages/SystemUI/src/com/android/keyguard/ClockEventController.kt b/packages/SystemUI/src/com/android/keyguard/ClockEventController.kt
+index 5af80cbd4b29c7e2674ca0397f035633f042e650..d45bac5045a3383e7c2028f2f3deaad9132da382 100644
+--- a/packages/SystemUI/src/com/android/keyguard/ClockEventController.kt
++++ b/packages/SystemUI/src/com/android/keyguard/ClockEventController.kt
+@@ -469,7 +469,7 @@ constructor(
+         zenModeController.addCallback(zenModeCallback)
+         if (SceneContainerFlag.isEnabled) {
+             handleDoze(
+-                when (AOD) {
++                when (DOZING) {
+                     keyguardTransitionInteractor.getCurrentState() -> 1f
+                     keyguardTransitionInteractor.getStartedState() -> 1f
+                     else -> 0f
+@@ -604,10 +604,10 @@ constructor(
+     internal fun listenForDozeAmountTransition(scope: CoroutineScope): Job {
+         return scope.launch {
+             merge(
+-                    keyguardTransitionInteractor.transition(Edge.create(AOD, LOCKSCREEN)).map {
++                    keyguardTransitionInteractor.transition(Edge.create(DOZING, LOCKSCREEN)).map {
+                         it.copy(value = 1f - it.value)
+                     },
+-                    keyguardTransitionInteractor.transition(Edge.create(LOCKSCREEN, AOD)),
++                    keyguardTransitionInteractor.transition(Edge.create(LOCKSCREEN, DOZING)),
+                 )
+                 .filter { it.transitionState != TransitionState.FINISHED }
+                 .collect { handleDoze(it.value) }
+@@ -621,7 +621,7 @@ constructor(
+     internal fun listenForAnyStateToAodTransition(scope: CoroutineScope): Job {
+         return scope.launch {
+             keyguardTransitionInteractor
+-                .transition(Edge.create(to = AOD))
++                .transition(Edge.create(to = DOZING))
+                 .filter { it.transitionState == TransitionState.STARTED }
+                 .filter { it.from != LOCKSCREEN }
+                 .collect { handleDoze(1f) }
+@@ -634,7 +634,7 @@ constructor(
+             keyguardTransitionInteractor
+                 .transition(Edge.create(to = LOCKSCREEN))
+                 .filter { it.transitionState == TransitionState.STARTED }
+-                .filter { it.from != AOD }
++                .filter { it.from != DOZING }
+                 .collect { handleDoze(0f) }
+         }
+     }

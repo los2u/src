@@ -1,0 +1,36 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ReallySnow <reallysnow233@gmail.com>
+Date: Wed, 29 Jun 2022 02:30:36 +0800
+Subject: [PATCH] wm: Follow rounded corners by split divider corner size
+
+* Also set dimen split_divider_corner_size to 22dp
+
+Change-Id: I94e9b4690601618c34f6b06379ff0e10887aa42e
+
+diff --git a/libs/WindowManager/Shell/res/values/dimen.xml b/libs/WindowManager/Shell/res/values/dimen.xml
+index 9e2d23b4155664c125a833a7bafb99a9d287c0ca..484100d53c242ebf9fb8d8399e96840de94c8ffd 100644
+--- a/libs/WindowManager/Shell/res/values/dimen.xml
++++ b/libs/WindowManager/Shell/res/values/dimen.xml
+@@ -103,7 +103,7 @@
+     <dimen name="split_divider_handle_height">4dp</dimen>
+ 
+     <dimen name="split_divider_bar_width">10dp</dimen>
+-    <dimen name="split_divider_corner_size">42dp</dimen>
++    <dimen name="split_divider_corner_size">22dp</dimen>
+ 
+     <!-- The distance from the edge of the screen to invoke splitscreen when the user is dragging
+          an intent that can be launched into split. -->
+diff --git a/libs/WindowManager/Shell/src/com/android/wm/shell/common/split/DividerRoundedCorner.java b/libs/WindowManager/Shell/src/com/android/wm/shell/common/split/DividerRoundedCorner.java
+index d5aaf752c3e064cdf2abd5f1b2f250d809637809..0eeabee695531c3cc1c520ed7d1b87d61146fe06 100644
+--- a/libs/WindowManager/Shell/src/com/android/wm/shell/common/split/DividerRoundedCorner.java
++++ b/libs/WindowManager/Shell/src/com/android/wm/shell/common/split/DividerRoundedCorner.java
+@@ -123,7 +123,8 @@ public class DividerRoundedCorner extends View {
+             mCornerPosition = cornerPosition;
+ 
+             final RoundedCorner roundedCorner = getDisplay().getRoundedCorner(cornerPosition);
+-            mRadius = roundedCorner == null ? 0 : roundedCorner.getRadius();
++            mRadius = roundedCorner == null ? 0 :
++                    getResources().getDimensionPixelSize(R.dimen.split_divider_corner_size);
+ 
+             // Starts with a filled square, and then subtracting out a circle from the appropriate
+             // corner.

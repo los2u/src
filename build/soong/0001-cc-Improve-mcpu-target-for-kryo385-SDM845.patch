@@ -1,0 +1,56 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Chenyang Zhong <zhongcy95@gmail.com>
+Date: Tue, 17 Aug 2021 00:32:12 -0400
+Subject: [PATCH] cc: Improve -mcpu target for kryo385 (SDM845)
+
+Google added the kryo385 variant for SDM845 on Pixel 3/XL because
+kryo385 does not have the dot product extension required in
+cortex-a75/a55 variants [1]. Google resorted to cortex-a53 as
+a conservative option for kryo385, but cortex-a53 is ARMV8A instead
+of ARMV8_2A, and it lacks a couple of features like fp16 and rcpc
+compared to cortex-a55/a75, according to LLVM's
+AArch64TargetParser.def [2].
+
+Since the only concern of using cortex-a55 for kryo385 is the dot
+product extension, disable dotprod by passing +nodotprod to -mcpu.
+This type of flag has been supported by LLVM since 2015 [3].
+
+Test: build with kryo385 as the cpu variant and boot
+
+[1] https://android-review.googlesource.com/c/platform/build/soong/+/831260
+[2] https://github.com/llvm/llvm-project/blob/main/llvm/include/llvm/Support/AArch64TargetParser.def
+[3] https://github.com/llvm/llvm-project/commit/7b0a7d8d1e35720e55805587cadf7973bba36032
+
+Signed-off-by: Chenyang Zhong <zhongcy95@gmail.com>
+Change-Id: Ide8e5be07d54f65aa2ce677bd5b6b8d04509ee39
+
+diff --git a/cc/config/arm64_device.go b/cc/config/arm64_device.go
+index 0dcf2cfd409913ce34d4c1194f863bd7278057a4..a6b40f66120b2d0d69218f19283d008a048192bb 100644
+--- a/cc/config/arm64_device.go
++++ b/cc/config/arm64_device.go
+@@ -85,8 +85,8 @@ var (
+ 			"-mcpu=kryo",
+ 		},
+ 		"kryo385": []string{
+-			// Use cortex-a53 because kryo385 is not supported in clang.
+-			"-mcpu=cortex-a53",
++			// Use cortex-a55 without dotprod because kryo385 is not supported in clang.
++			"-mcpu=cortex-a55+nodotprod",
+ 		},
+ 		"exynos-m1": []string{
+ 			"-mcpu=exynos-m1",
+diff --git a/cc/config/arm_device.go b/cc/config/arm_device.go
+index 3cb19096615b0b2249a1ffceb8ca45095c307d6d..278b320d2110a0c14b947a29568064a76b9fcc7a 100644
+--- a/cc/config/arm_device.go
++++ b/cc/config/arm_device.go
+@@ -167,8 +167,8 @@ var (
+ 			"-D__ARM_FEATURE_LPAE=1",
+ 		},
+ 		"kryo385": []string{
+-			// Use cortex-a53 because kryo385 is not supported in clang.
+-			"-mcpu=cortex-a53",
++			// Use cortex-a55 without dotprod because kryo385 is not supported in clang.
++			"-mcpu=cortex-a55+nodotprod",
+ 			// Fake an ARM compiler flag as these processors support LPAE which clang
+ 			// don't advertise.
+ 			// TODO This is a hack and we need to add it for each processor that supports LPAE until some

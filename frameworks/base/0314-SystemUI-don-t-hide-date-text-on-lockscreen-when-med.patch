@@ -1,0 +1,46 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Dmitry Muhomor <muhomor.dmitry@gmail.com>
+Date: Thu, 20 Mar 2025 16:18:58 +0200
+Subject: [PATCH] SystemUI: don't hide date text on lockscreen when media is
+ playing
+
+This change also moves media info below alarm and DND info to improve transition animation between
+always-on-display and lockscreen.
+
+diff --git a/packages/SystemUI/src/com/android/systemui/keyguard/KeyguardSliceProvider.java b/packages/SystemUI/src/com/android/systemui/keyguard/KeyguardSliceProvider.java
+index 3b85b571023fb9f7efca629e9510e49ece30e361..33e454d5c4216149577699baea2249876925f562 100644
+--- a/packages/SystemUI/src/com/android/systemui/keyguard/KeyguardSliceProvider.java
++++ b/packages/SystemUI/src/com/android/systemui/keyguard/KeyguardSliceProvider.java
+@@ -219,14 +219,13 @@ public class KeyguardSliceProvider extends SliceProvider implements
+             synchronized (this) {
+                 ListBuilder builder = new ListBuilder(getContext(), mSliceUri,
+                         ListBuilder.INFINITY);
+-                if (needsMediaLocked()) {
+-                    addMediaLocked(builder);
+-                } else {
+-                    builder.addRow(new RowBuilder(mDateUri).setTitle(mLastText));
+-                }
++                builder.addRow(new RowBuilder(mDateUri).setTitle(mLastText));
+                 addNextAlarmLocked(builder);
+                 addZenModeLocked(builder);
+                 addPrimaryActionLocked(builder);
++                if (needsMediaLocked()) {
++                    addMediaLocked(builder);
++                }
+                 slice = builder.build();
+             }
+         } catch (IllegalStateException e) {
+@@ -251,8 +250,11 @@ public class KeyguardSliceProvider extends SliceProvider implements
+         if (TextUtils.isEmpty(mMediaTitle)) {
+             return;
+         }
+-        listBuilder.setHeader(new ListBuilder.HeaderBuilder(mHeaderUri).setTitle(mMediaTitle));
+-
++        {
++            var titleBuilder = new RowBuilder(mHeaderUri);
++            titleBuilder.setTitle(mMediaTitle);
++            listBuilder.addRow(titleBuilder);
++        }
+         if (!TextUtils.isEmpty(mMediaArtist)) {
+             RowBuilder albumBuilder = new RowBuilder(mMediaUri);
+             albumBuilder.setTitle(mMediaArtist);

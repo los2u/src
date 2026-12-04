@@ -1,0 +1,24 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Xiaohui Niu <quic_xiaohuin@quicinc.com>
+Date: Mon, 10 Oct 2022 15:47:46 +0800
+Subject: [PATCH] screencap: Add async option to media scanner broadcast
+
+Add async option to broadcast, so ActivityManagerShellCommand
+won't occupy binder threads to wait for receiver finish.
+
+Bug: 181506405
+Test: adb shell screencap
+Change-Id: I2e7783f063689985bfb4aa366d862c07140f1a6f
+
+diff --git a/cmds/screencap/screencap.cpp b/cmds/screencap/screencap.cpp
+index 12de82a462632dd59da4c49522681474b0c7fc3d..544def70fbe65d32718a87f59114f7f63cb2288b 100644
+--- a/cmds/screencap/screencap.cpp
++++ b/cmds/screencap/screencap.cpp
+@@ -116,6 +116,7 @@ static status_t notifyMediaScanner(const char* fileName) {
+         (char*) "android.intent.action.MEDIA_SCANNER_SCAN_FILE",
+         (char*) "-d",
+         &filePath[0],
++        (char*) "--async",
+         nullptr
+     };
+ 

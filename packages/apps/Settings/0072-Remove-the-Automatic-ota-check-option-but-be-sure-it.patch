@@ -1,0 +1,22 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ezio84 <brabus84@gmail.com>
+Date: Sat, 22 Sep 2018 01:31:50 -0500
+Subject: [PATCH] Remove the Automatic ota check option but be sure it's
+ disabled
+
+Change-Id: I95e2d115a40904531019653129b284a1304a8043
+
+diff --git a/src/com/android/settings/development/DisableAutomaticUpdatesPreferenceController.java b/src/com/android/settings/development/DisableAutomaticUpdatesPreferenceController.java
+index 4f7fb4d48fda7e127269bebcf4107e9ff5edf356..006a1e6338ef7b7dc8e67f19b63f53cba4564847 100644
+--- a/src/com/android/settings/development/DisableAutomaticUpdatesPreferenceController.java
++++ b/src/com/android/settings/development/DisableAutomaticUpdatesPreferenceController.java
+@@ -73,4 +73,9 @@ public class DisableAutomaticUpdatesPreferenceController extends
+                 Settings.Global.OTA_DISABLE_AUTOMATIC_UPDATE, DISABLE_UPDATES_SETTING);
+         ((TwoStatePreference) mPreference).setChecked(false);
+     }
++
++    @Override
++    public boolean isAvailable() {
++        return false;
++    }
+ }

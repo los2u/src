@@ -1,0 +1,68 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Wonil Kim <wonil@google.com>
+Date: Sun, 19 Jan 2025 19:33:46 -0800
+Subject: [PATCH] Persist music stream volume per user for Automotive
+
+Bug: 364724201
+Flag: EXEMPT bug fix
+Test: Manual test
+Merged-In: I379e38fbaa7193e014b4857b38caac37e1af565d
+Change-Id: I379e38fbaa7193e014b4857b38caac37e1af565d
+
+diff --git a/services/core/java/com/android/server/audio/AudioService.java b/services/core/java/com/android/server/audio/AudioService.java
+index d7480eecb39bb9b589e2a368c0995cb8bdebd13f..b8abaf293baf05ca8b7931f821b7fbe9ba0fa740 100644
+--- a/services/core/java/com/android/server/audio/AudioService.java
++++ b/services/core/java/com/android/server/audio/AudioService.java
+@@ -8581,6 +8581,12 @@ public class AudioService extends IAudioService.Stub
+         return true;
+     }
+ 
++    private boolean shouldPreserveVolume(boolean userSwitch, VolumeGroupState vgs) {
++        // as for STREAM_MUSIC, preserve volume from one user to the next except
++        // Android Automotive platform
++        return (userSwitch && vgs.isMusic()) && !isPlatformAutomotive();
++    }
++
+     private void readVolumeGroupsSettings(boolean userSwitch) {
+         synchronized (mSettingsLock) {
+             synchronized (VolumeStreamState.class) {
+@@ -8589,8 +8595,7 @@ public class AudioService extends IAudioService.Stub
+                 }
+                 for (int i = 0; i < sVolumeGroupStates.size(); i++) {
+                     VolumeGroupState vgs = sVolumeGroupStates.valueAt(i);
+-                    // as for STREAM_MUSIC, preserve volume from one user to the next.
+-                    if (!(userSwitch && vgs.isMusic())) {
++                    if (!shouldPreserveVolume(userSwitch, vgs)) {
+                         vgs.clearIndexCache();
+                         vgs.readSettings();
+                     }
+@@ -9029,6 +9034,11 @@ public class AudioService extends IAudioService.Stub
+             mIndexMap.clear();
+         }
+ 
++        private @UserIdInt int getVolumePersistenceUserId() {
++            return isMusic() && !isPlatformAutomotive()
++                    ? UserHandle.USER_SYSTEM : UserHandle.USER_CURRENT;
++        }
++
+         private void persistVolumeGroup(int device) {
+             // No need to persist the index if the volume group is backed up
+             // by a public stream type as this is redundant
+@@ -9046,7 +9056,7 @@ public class AudioService extends IAudioService.Stub
+             boolean success = mSettings.putSystemIntForUser(mContentResolver,
+                     getSettingNameForDevice(device),
+                     getIndex(device),
+-                    isMusic() ? UserHandle.USER_SYSTEM : UserHandle.USER_CURRENT);
++                    getVolumePersistenceUserId());
+             if (!success) {
+                 Log.e(TAG, "persistVolumeGroup failed for group " +  mAudioVolumeGroup.name());
+             }
+@@ -9069,7 +9079,7 @@ public class AudioService extends IAudioService.Stub
+                     String name = getSettingNameForDevice(device);
+                     index = mSettings.getSystemIntForUser(
+                             mContentResolver, name, defaultIndex,
+-                            isMusic() ? UserHandle.USER_SYSTEM : UserHandle.USER_CURRENT);
++                            getVolumePersistenceUserId());
+                     if (index == -1) {
+                         continue;
+                     }

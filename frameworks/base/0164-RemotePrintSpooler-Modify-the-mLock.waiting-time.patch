@@ -1,0 +1,29 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ot904632 <ot_xin.ye@mediatek.com>
+Date: Mon, 15 Jan 2024 15:11:08 +0800
+Subject: [PATCH] RemotePrintSpooler: Modify the mLock.waiting() time
+
+Click the switch repeatedly,ANR will appear on the user/userdebug load,and SWT will appear on the eng load.
+
+Modify the BIND_SPOOLER_SERVICE_TIMEOUT time value to meet the requirements of Android design.
+
+Bug: 320076351
+Test: manually
+1.open Settings->Connected devices->Connection preferences-->Printing-->Default Print Service
+2.Use script to click buttons frequently
+
+Change-Id: I498bb568fb7b20d72eac51e8e1445910e61d43a1
+
+diff --git a/services/print/java/com/android/server/print/RemotePrintSpooler.java b/services/print/java/com/android/server/print/RemotePrintSpooler.java
+index 774a3bc23e2b540606d9ce66c2cf1847dc90444a..e60093fa48a6b5153909946738ee0a83b1c3e9ba 100644
+--- a/services/print/java/com/android/server/print/RemotePrintSpooler.java
++++ b/services/print/java/com/android/server/print/RemotePrintSpooler.java
+@@ -72,7 +72,7 @@ final class RemotePrintSpooler {
+     private static final boolean DEBUG = false;
+ 
+     private static final long BIND_SPOOLER_SERVICE_TIMEOUT =
+-            (Build.IS_ENG) ? 120000 : 10000;
++            (Build.IS_ENG) ? 30000 : 3000;
+ 
+     private final Object mLock = new Object();
+ 

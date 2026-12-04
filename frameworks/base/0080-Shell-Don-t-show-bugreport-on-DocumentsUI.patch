@@ -1,0 +1,42 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: jhenrique09 <jhenrique09.mcz@hotmail.com>
+Date: Mon, 13 Aug 2018 12:19:51 -0400
+Subject: [PATCH] Shell: Don't show bugreport on DocumentsUI
+
+Change-Id: I3dde24312f416b1ae2d365fea683aacd8970d923
+
+diff --git a/packages/Shell/AndroidManifest.xml b/packages/Shell/AndroidManifest.xml
+index 520868c54ef2391014a375ca99098ff03c236c5f..c5b090d836a496fc192bceb67c80b7541161f1f6 100644
+--- a/packages/Shell/AndroidManifest.xml
++++ b/packages/Shell/AndroidManifest.xml
+@@ -1019,18 +1019,6 @@
+                 android:resource="@xml/file_provider_paths" />
+         </provider>
+ 
+-        <provider
+-            android:name=".BugreportStorageProvider"
+-            android:authorities="com.android.shell.documents"
+-            android:grantUriPermissions="true"
+-            android:exported="true"
+-            android:permission="android.permission.MANAGE_DOCUMENTS"
+-            android:enabled="false">
+-            <intent-filter>
+-                <action android:name="android.content.action.DOCUMENTS_PROVIDER" />
+-            </intent-filter>
+-        </provider>
+-
+         <provider
+             android:name=".HeapDumpProvider"
+             android:authorities="com.android.shell.heapdump"
+diff --git a/services/core/java/com/android/server/am/ContentProviderHelper.java b/services/core/java/com/android/server/am/ContentProviderHelper.java
+index 6e09a84e0f8ce3238f24126ca140c9444a0b251d..e74672d7106f10224d4ef2dd8d5d4ceb52115955 100644
+--- a/services/core/java/com/android/server/am/ContentProviderHelper.java
++++ b/services/core/java/com/android/server/am/ContentProviderHelper.java
+@@ -1377,7 +1377,6 @@ public class ContentProviderHelper {
+         mService.mConstants.start(mService.mContext.getContentResolver());
+         mService.mCoreSettingsObserver = new CoreSettingsObserver(mService);
+         mService.mActivityTaskManager.installSystemProviders();
+-        new DevelopmentSettingsObserver(); // init to observe developer settings enable/disable
+         SettingsToPropertiesMapper.start(mService.mContext.getContentResolver());
+         mService.mOomAdjuster.initSettings();
+ 

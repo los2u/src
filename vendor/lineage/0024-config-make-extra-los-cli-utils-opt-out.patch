@@ -1,0 +1,43 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: fukiame <fukiame@proton.me>
+Date: Sun, 29 Mar 2026 09:30:28 +0700
+Subject: [PATCH] config: make extra los cli utils opt out
+
+Signed-off-by: fukiame <fukiame@proton.me>
+
+diff --git a/config/common.mk b/config/common.mk
+index 786fca94295d57868adcea3f700bfd528b3ad9e1..615aaa1f50992819729f4a14a53860860920c6a1 100644
+--- a/config/common.mk
++++ b/config/common.mk
+@@ -172,6 +172,7 @@ PRODUCT_PACKAGES += \
+     SimpleDeviceConfig \
+     SimpleSettingsConfig
+ 
++ifneq ($(TARGET_EXCLUDE_LOS_EXTRA_CLI_UTILS),true)
+ # Extra tools in Lineage
+ PRODUCT_PACKAGES += \
+     bash \
+@@ -189,6 +190,7 @@ PRODUCT_ARTIFACT_PATH_REQUIREMENT_ALLOWED_LIST += \
+     system/bin/curl \
+     system/bin/getcap \
+     system/bin/setcap
++endif
+ 
+ # Filesystems tools
+ PRODUCT_PACKAGES += \
+@@ -207,6 +209,7 @@ PRODUCT_ARTIFACT_PATH_REQUIREMENT_ALLOWED_LIST += \
+ PRODUCT_COPY_FILES += \
+     vendor/lineage/prebuilt/common/bin/wipe-frp.sh:$(TARGET_COPY_OUT_RECOVERY)/root/system/bin/wipe-frp
+ 
++ifneq ($(TARGET_EXCLUDE_LOS_EXTRA_CLI_UTILS),true)
+ # Openssh
+ PRODUCT_PACKAGES += \
+     scp \
+@@ -223,6 +226,7 @@ PRODUCT_COPY_FILES += \
+ # rsync
+ PRODUCT_PACKAGES += \
+     rsync
++endif
+ 
+ # Storage manager
+ PRODUCT_SYSTEM_DEFAULT_PROPERTIES += \

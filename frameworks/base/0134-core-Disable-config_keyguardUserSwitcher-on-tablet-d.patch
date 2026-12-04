@@ -1,0 +1,20 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Dmitry Muhomor <muhomor.dmitry@gmail.com>
+Date: Fri, 9 May 2025 20:23:07 +0800
+Subject: [PATCH] core: Disable config_keyguardUserSwitcher on tablet devices
+
+Lockscreen user switcher and its button are rendered below lockscreen notifications as of 15 QPR2.
+
+diff --git a/core/res/res/values-sw600dp/config.xml b/core/res/res/values-sw600dp/config.xml
+index 40ac338ad72ebac5bf6cbfe8ff32fd2f34b03f21..7de07178d6a7866a97b5d8e522d2739fab6a7166 100644
+--- a/core/res/res/values-sw600dp/config.xml
++++ b/core/res/res/values-sw600dp/config.xml
+@@ -45,7 +45,7 @@
+     <bool name="config_navBarCanMove">false</bool>
+ 
+     <!-- Set to true to enable the user switcher on the keyguard. -->
+-    <bool name="config_keyguardUserSwitcher">true</bool>
++    <bool name="config_keyguardUserSwitcher">false</bool>
+ 
+     <!-- If true, show multiuser switcher by default unless the user specifically disables it. -->
+     <bool name="config_showUserSwitcherByDefault">true</bool>

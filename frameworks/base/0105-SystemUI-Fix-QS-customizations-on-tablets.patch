@@ -1,0 +1,92 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: minaripenguin <minaripenguin@users.noreply.github.com>
+Date: Fri, 22 Nov 2024 10:22:55 +0800
+Subject: [PATCH] SystemUI: Fix QS customizations on tablets
+
+
+diff --git a/packages/SystemUI/res/values-sw600dp-port/config.xml b/packages/SystemUI/res/values-sw600dp-port/config.xml
+index 53d921b5e5347e48567e9a244155bd647bebc355..3ae1dfe322b6e70db910f17ffca35cc853a58751 100644
+--- a/packages/SystemUI/res/values-sw600dp-port/config.xml
++++ b/packages/SystemUI/res/values-sw600dp-port/config.xml
+@@ -15,28 +15,6 @@
+   ~ limitations under the License
+   -->
+ <resources>
+-    <!-- The maximum number of tiles in the QuickQSPanel -->
+-    <integer name="quick_qs_panel_max_tiles">6</integer>
+-
+-    <!-- The maximum number of rows in the QuickSettings -->
+-    <integer name="quick_settings_max_rows">3</integer>
+-
+-    <!-- The number of rows in the paginated grid QuickSettings -->
+-    <integer name="quick_settings_paginated_grid_num_rows">3</integer>
+-
+-    <!-- The number of rows in the paginated grid QuickQuickSettings -->
+-    <integer name="quick_qs_paginated_grid_num_rows">2</integer>
+-
+-    <!-- The number of columns in the QuickSettings -->
+-    <integer name="quick_settings_num_columns">3</integer>
+-
+-    <!-- The number of columns in the infinite grid QuickSettings -->
+-    <integer name="quick_settings_infinite_grid_num_columns">6</integer>
+-
+-    <!-- The maximum width of large tiles in the infinite grid QuickSettings -->
+-    <integer name="quick_settings_infinite_grid_tile_max_width">3</integer>
+-
+     <integer name="power_menu_lite_max_columns">2</integer>
+     <integer name="power_menu_lite_max_rows">3</integer>
+-
+ </resources>
+diff --git a/packages/SystemUI/res/values-sw600dp/config.xml b/packages/SystemUI/res/values-sw600dp/config.xml
+index b4383156dc714438e8ef11aafdbd2a179236e227..956a28a30e43b830273b285c310ef1c14a9fb3ff 100644
+--- a/packages/SystemUI/res/values-sw600dp/config.xml
++++ b/packages/SystemUI/res/values-sw600dp/config.xml
+@@ -20,9 +20,6 @@
+ <!-- These resources are around just to allow their values to be customized
+      for different hardware and product builds. -->
+ <resources>
+-    <!-- The maximum number of rows in the QuickSettings -->
+-    <integer name="quick_settings_max_rows">4</integer>
+-
+     <!-- Use collapsed layout for media player in landscape QQS -->
+     <bool name="config_quickSettingsMediaLandscapeCollapsed">false</bool>
+ 
+diff --git a/packages/SystemUI/res/values-sw720dp-port/config.xml b/packages/SystemUI/res/values-sw720dp-port/config.xml
+deleted file mode 100644
+index 12250861560b4ce74936625ec4d903361c296241..0000000000000000000000000000000000000000
+--- a/packages/SystemUI/res/values-sw720dp-port/config.xml
++++ /dev/null
+@@ -1,33 +0,0 @@
+-<?xml version="1.0" encoding="utf-8"?>
+-<!--
+-/*
+-** Copyright 2021, The Android Open Source Project
+-**
+-** Licensed under the Apache License, Version 2.0 (the "License");
+-** you may not use this file except in compliance with the License.
+-** You may obtain a copy of the License at
+-**
+-**     http://www.apache.org/licenses/LICENSE-2.0
+-**
+-** Unless required by applicable law or agreed to in writing, software
+-** distributed under the License is distributed on an "AS IS" BASIS,
+-** WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-** See the License for the specific language governing permissions and
+-** limitations under the License.
+-*/
+--->
+-
+-<!-- These resources are around just to allow their values to be customized
+-     for different hardware and product builds. -->
+-<resources>
+-    <!-- The maximum number of tiles in the QuickQSPanel -->
+-    <integer name="quick_qs_panel_max_tiles">6</integer>
+-
+-    <!-- The number of columns in the QuickSettings -->
+-    <integer name="quick_settings_num_columns">3</integer>
+-
+-    <!-- The maximum number of rows in the QuickSettings -->
+-    <integer name="quick_settings_max_rows">3</integer>
+-
+-</resources>
+-

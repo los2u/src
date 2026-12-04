@@ -1,0 +1,24 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: spezi77 <spezi7713@gmx.net>
+Date: Sun, 28 Aug 2022 00:58:37 +0800
+Subject: [PATCH] TelephonyProvider: Grant missing TelephonyProvider perm
+
+E DatabaseUtils: Writing exception to parcel
+E DatabaseUtils: java.lang.SecurityException: No permission to access APN settings
+E DatabaseUtils: at com.android.providers.telephony.TelephonyProvider.checkPermission(TelephonyProvider.java:4799)
+
+Signed-off-by: spezi77 <spezi7713@gmx.net>
+Change-Id: I648bcf6d3bff5672bd69e8b10782a0a1431b5f82
+
+diff --git a/data/etc/privapp-permissions-platform.xml b/data/etc/privapp-permissions-platform.xml
+index a26f5e383586fa8e300515bcc9a3a0d77dd9b253..4a3fc9c0ef7cb95cfbc812861c405d87747a9b9b 100644
+--- a/data/etc/privapp-permissions-platform.xml
++++ b/data/etc/privapp-permissions-platform.xml
+@@ -225,6 +225,7 @@ applications that come with the platform
+         <permission name="android.permission.INTERACT_ACROSS_USERS"/>
+         <permission name="android.permission.MODIFY_PHONE_STATE"/>
+         <permission name="android.permission.USE_RESERVED_DISK"/>
++        <permission name="android.permission.WRITE_APN_SETTINGS"/>
+         <!-- Permissions required for reading and logging compat changes -->
+         <permission name="android.permission.LOG_COMPAT_CHANGE" />
+         <permission name="android.permission.READ_COMPAT_CHANGE_CONFIG" />

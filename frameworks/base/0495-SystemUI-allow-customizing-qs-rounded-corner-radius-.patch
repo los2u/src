@@ -1,0 +1,154 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: fukiame <fukiame@proton.me>
+Date: Mon, 23 Nov 2026 10:41:13 +0700
+Subject: [PATCH] SystemUI: allow customizing qs rounded corner radius [1/2]
+
+Change-Id: Ia5f5de1af22cebcb9f271b7dfe669b7dd410a862
+Signed-off-by: fukiame <fukiame@proton.me>
+
+diff --git a/core/java/android/provider/Settings.java b/core/java/android/provider/Settings.java
+index c7e49d9c4aef0678c2220b5002bec9ee0748d68f..5987ad181b673f426426298a5971172577009fb6 100644
+--- a/core/java/android/provider/Settings.java
++++ b/core/java/android/provider/Settings.java
+@@ -6822,6 +6822,11 @@ public final class Settings {
+          */
+         public static final String QS_TILE_VERTICAL_LAYOUT = "qs_tile_vertical_layout";
+ 
++        /**
++         * @hide
++         */
++        public static final String QS_TILE_CORNER_RADIUS = "qs_tile_corner_radius";
++
+         /**
+          * @hide
+          */
+diff --git a/packages/SystemUI/src/com/android/systemui/qs/QSPanel.java b/packages/SystemUI/src/com/android/systemui/qs/QSPanel.java
+index be42ace1d6a8af919e0fae7256ffe16597631380..2cc9e949c0377efe06123a55ef609d69242807ca 100644
+--- a/packages/SystemUI/src/com/android/systemui/qs/QSPanel.java
++++ b/packages/SystemUI/src/com/android/systemui/qs/QSPanel.java
+@@ -66,6 +66,8 @@ public class QSPanel extends LinearLayout implements TunerService.Tunable {
+             "lineagesecure:" + LineageSettings.Secure.QS_BRIGHTNESS_SLIDER_POSITION;
+     public static final String QS_TILE_VERTICAL_LAYOUT =
+             "system:" + Settings.System.QS_TILE_VERTICAL_LAYOUT;
++    public static final String QS_TILE_CORNER_RADIUS =
++            "system:" + Settings.System.QS_TILE_CORNER_RADIUS;
+     public static final String QS_TILE_LABEL_HIDE =
+             "system:" + Settings.System.QS_TILE_LABEL_HIDE;
+     public static final String QS_TILE_LABEL_SIZE =
+diff --git a/packages/SystemUI/src/com/android/systemui/qs/QSPanelControllerBase.java b/packages/SystemUI/src/com/android/systemui/qs/QSPanelControllerBase.java
+index 6d8f90645b6f363cc5fd66ba227127dbc4476aaa..a31d80db6c3e3c182cbb0bf0d892647393cd5b08 100644
+--- a/packages/SystemUI/src/com/android/systemui/qs/QSPanelControllerBase.java
++++ b/packages/SystemUI/src/com/android/systemui/qs/QSPanelControllerBase.java
+@@ -265,6 +265,7 @@ public abstract class QSPanelControllerBase<T extends QSPanel> extends ViewContr
+         switchTileLayout(true);
+ 
+         mTunerService.addTunable(this, QSPanel.QS_TILE_VERTICAL_LAYOUT);
++        mTunerService.addTunable(this, QSPanel.QS_TILE_CORNER_RADIUS);
+         mTunerService.addTunable(this, QSPanel.QS_TILE_LABEL_HIDE);
+         mTunerService.addTunable(this, QSPanel.QS_TILE_LABEL_SIZE);
+         mTunerService.addTunable(this, QSPanel.QS_LAYOUT_COLUMNS);
+@@ -646,6 +647,7 @@ public abstract class QSPanelControllerBase<T extends QSPanel> extends ViewContr
+     public void onTuningChanged(String key, String newValue) {
+         switch (key) {
+             case QSPanel.QS_TILE_VERTICAL_LAYOUT:
++            case QSPanel.QS_TILE_CORNER_RADIUS:
+             case QSPanel.QS_TILE_LABEL_HIDE:
+             case QSPanel.QS_TILE_LABEL_SIZE:
+             case QSPanel.QS_LAYOUT_COLUMNS:
+diff --git a/packages/SystemUI/src/com/android/systemui/qs/TileUtils.java b/packages/SystemUI/src/com/android/systemui/qs/TileUtils.java
+index 7099faa2ca3e41dd7e709147906cdd18ba6c8269..f8c002963681ddb9167002eb90045cfcd454bf77 100644
+--- a/packages/SystemUI/src/com/android/systemui/qs/TileUtils.java
++++ b/packages/SystemUI/src/com/android/systemui/qs/TileUtils.java
+@@ -112,4 +112,12 @@ public class TileUtils {
+                 Settings.System.QS_TILE_VERTICAL_LAYOUT,
+                 0, UserHandle.USER_CURRENT) != 0;
+     }
++
++    public static int getQSTileCornerRadius(Context context) {
++        final Resources res = context.getResources();
++        int val = Settings.System.getIntForUser(context.getContentResolver(),
++                Settings.System.QS_TILE_CORNER_RADIUS,
++                32, UserHandle.USER_CURRENT);
++        return (int) (val * res.getDisplayMetrics().density + 0.5f);
++    }
+ }
+diff --git a/packages/SystemUI/src/com/android/systemui/qs/tileimpl/QSTileViewImpl.kt b/packages/SystemUI/src/com/android/systemui/qs/tileimpl/QSTileViewImpl.kt
+index 2e6f282f070db0ab1e63f5c2a6d03f5696a753ff..2212cd26288a5f18d3990809088834902a291930 100644
+--- a/packages/SystemUI/src/com/android/systemui/qs/tileimpl/QSTileViewImpl.kt
++++ b/packages/SystemUI/src/com/android/systemui/qs/tileimpl/QSTileViewImpl.kt
+@@ -29,6 +29,7 @@ import android.graphics.PorterDuff
+ import android.graphics.Rect
+ import android.graphics.Typeface
+ import android.graphics.drawable.Drawable
++import android.graphics.drawable.DrawableWrapper
+ import android.graphics.drawable.GradientDrawable
+ import android.graphics.drawable.LayerDrawable
+ import android.graphics.drawable.RippleDrawable
+@@ -72,6 +73,7 @@ import com.android.systemui.qs.logging.QSLogger
+ import com.android.systemui.qs.tileimpl.QSIconViewImpl.QS_ANIM_LENGTH
+ import com.android.systemui.res.R
+ import java.util.Objects
++import kotlin.math.max
+ 
+ private const val TAG = "QSTileViewImpl"
+ 
+@@ -198,6 +200,7 @@ constructor(
+     private var labelHide = false
+     private var forceHideCheveron = false
+     private var labelSize = 14f
++    private var cornerRadius = 32f
+ 
+     /** Visuo-haptic long-press effects */
+     private var longPressEffectAnimator: ValueAnimator? = null
+@@ -227,6 +230,7 @@ constructor(
+         vertical = labelHide || TileUtils.getQSTileVerticalLayout(context)
+         forceHideCheveron = vertical || labelHide
+         labelSize = TileUtils.getQSTileLabelSize(context)
++        cornerRadius = TileUtils.getQSTileCornerRadius(context).toFloat()
+         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_YES
+         clipChildren = false
+         clipToPadding = false
+@@ -354,13 +358,16 @@ constructor(
+                 mContext.getDrawable(R.drawable.qs_tile_background) as RippleDrawable
+             }
+         qsTileFocusBackground = mContext.getDrawable(R.drawable.qs_tile_focused_background)!!
++        ((qsTileFocusBackground as DrawableWrapper).getDrawable() as GradientDrawable).cornerRadius = max(cornerRadius - 2f, 0f)
+         backgroundDrawable =
+             qsTileBackground.findDrawableByLayerId(R.id.background) as LayerDrawable
+         backgroundBaseDrawable =
+             backgroundDrawable.findDrawableByLayerId(R.id.qs_tile_background_base)
+         backgroundOverlayDrawable =
+             backgroundDrawable.findDrawableByLayerId(R.id.qs_tile_background_overlay)
++        (qsTileBackground.findDrawableByLayerId(android.R.id.mask) as GradientDrawable).cornerRadius = cornerRadius
+         backgroundOverlayDrawable.mutate().setTintMode(PorterDuff.Mode.SRC)
++        changeCornerRadius(cornerRadius)
+         return qsTileBackground
+     }
+ 
+@@ -1048,7 +1055,7 @@ constructor(
+             right = initialLongPressProperties?.width?.toInt() ?: measuredWidth,
+             bottom = initialLongPressProperties?.height?.toInt() ?: measuredHeight,
+         )
+-        changeCornerRadius(resources.getDimensionPixelSize(R.dimen.qs_corner_radius).toFloat())
++        changeCornerRadius(cornerRadius)
+         setAllColors(
+             getBackgroundColorForState(lastState, lastDisabledByPolicy),
+             getLabelColorForState(lastState, lastDisabledByPolicy),
+@@ -1066,7 +1073,7 @@ constructor(
+             QSLongPressProperties(
+                 height = startingHeight.toFloat(),
+                 width = startingWidth.toFloat(),
+-                resources.getDimensionPixelSize(R.dimen.qs_corner_radius).toFloat(),
++                cornerRadius,
+                 getBackgroundColorForState(lastState),
+                 getLabelColorForState(lastState),
+                 getSecondaryLabelColorForState(lastState),
+@@ -1079,7 +1086,7 @@ constructor(
+             QSLongPressProperties(
+                 height = LONG_PRESS_EFFECT_HEIGHT_SCALE * startingHeight,
+                 width = LONG_PRESS_EFFECT_WIDTH_SCALE * startingWidth,
+-                resources.getDimensionPixelSize(R.dimen.qs_corner_radius).toFloat() - 20,
++                max(cornerRadius - 20, 0f),
+                 getBackgroundColorForState(Tile.STATE_ACTIVE),
+                 getLabelColorForState(Tile.STATE_ACTIVE),
+                 getSecondaryLabelColorForState(Tile.STATE_ACTIVE),

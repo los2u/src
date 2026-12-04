@@ -1,0 +1,64 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: maxwen <max.weninger@gmail.com>
+Date: Mon, 20 Aug 2018 11:38:23 +0200
+Subject: [PATCH] Settings: Disable all bugreport settings
+
+we dont need those
+
+Change-Id: I7dd62da21e7a48b6a8182df60ac1a06461a1fa8e
+
+diff --git a/res/xml/development_settings.xml b/res/xml/development_settings.xml
+index be2cb7b0e15fce12dd78724d60c85dd6175cdcbc..e57d584f6543fcd78e4b58fddf6e45be08ab1818 100644
+--- a/res/xml/development_settings.xml
++++ b/res/xml/development_settings.xml
+@@ -29,17 +29,6 @@
+             android:summary="@string/summary_placeholder"
+             android:fragment="com.android.settings.applications.ProcessStatsSummary" />
+ 
+-        <com.android.settings.BugreportPreference
+-            android:key="bugreport"
+-            android:title="@*android:string/bugreport_title"
+-            android:dialogTitle="@*android:string/bugreport_title" />
+-
+-        <Preference
+-            android:key="bug_report_handler"
+-            android:title="@string/bug_report_handler_title"
+-            android:summary="@string/summary_placeholder"
+-            android:fragment="com.android.settings.bugreporthandler.BugReportHandlerPicker" />
+-
+         <Preference
+             android:key="system_server_heap_dump"
+             android:title="@string/capture_system_heap_dump_title" />
+@@ -211,11 +200,6 @@
+             android:summary="@string/enable_linux_terminal_summary"
+             android:fragment="com.android.settings.development.linuxterminal.LinuxTerminalDashboardFragment" />
+ 
+-        <SwitchPreferenceCompat
+-            android:key="bugreport_in_power"
+-            android:title="@string/bugreport_in_power"
+-            android:summary="@string/bugreport_in_power_summary" />
+-
+         <SwitchPreferenceCompat
+             android:key="enable_verbose_vendor_logging"
+             android:title="@string/enable_verbose_vendor_logging"
+diff --git a/src/com/android/settings/development/DevelopmentSettingsDashboardFragment.java b/src/com/android/settings/development/DevelopmentSettingsDashboardFragment.java
+index ad6b9fd74de1524342e826632ffafaf4e7c3ecf1..06fe8d4f5e071910ded617ae69f54f367afe73d1 100644
+--- a/src/com/android/settings/development/DevelopmentSettingsDashboardFragment.java
++++ b/src/com/android/settings/development/DevelopmentSettingsDashboardFragment.java
+@@ -699,8 +699,6 @@ public class DevelopmentSettingsDashboardFragment extends RestrictedDashboardFra
+             @Nullable BluetoothA2dpConfigStore bluetoothA2dpConfigStore) {
+         final List<AbstractPreferenceController> controllers = new ArrayList<>();
+         controllers.add(new MemoryUsagePreferenceController(context));
+-        controllers.add(new BugReportPreferenceController(context));
+-        controllers.add(new BugReportHandlerPreferenceController(context));
+         controllers.add(new SystemServerHeapDumpPreferenceController(context));
+         controllers.add(new DevelopmentMemtagPagePreferenceController(context));
+         controllers.add(new LocalBackupPasswordPreferenceController(context));
+@@ -726,7 +724,6 @@ public class DevelopmentSettingsDashboardFragment extends RestrictedDashboardFra
+         controllers.add(new AdbAuthorizationTimeoutPreferenceController(context));
+         controllers.add(new LocalTerminalPreferenceController(context));
+         controllers.add(new LinuxTerminalPreferenceController(context));
+-        controllers.add(new BugReportInPowerPreferenceController(context));
+         controllers.add(new AutomaticSystemServerHeapDumpPreferenceController(context));
+         controllers.add(new MockLocationAppPreferenceController(context, fragment));
+         controllers.add(new MockModemPreferenceController(context));

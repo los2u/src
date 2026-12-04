@@ -1,0 +1,22 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: minaripenguin <minaripenguin@users.noreply.github.com>
+Date: Thu, 8 May 2025 14:43:38 +0800
+Subject: [PATCH] ScreenOnTimeController: Hide screen time since last full
+ charge if not valid
+
+Change-Id: I1c826182b75670241ddfbcf810def21ade476eb8
+Signed-off-by: minaripenguin <minaripenguin@users.noreply.github.com>
+
+diff --git a/src/com/android/settings/fuelgauge/batteryusage/ScreenOnTimeController.java b/src/com/android/settings/fuelgauge/batteryusage/ScreenOnTimeController.java
+index 379cef3a22a8e9d4989f59bdd28992e3d96354ef..01d644c04024ee270d8a766ec170c72b5ee8da5c 100644
+--- a/src/com/android/settings/fuelgauge/batteryusage/ScreenOnTimeController.java
++++ b/src/com/android/settings/fuelgauge/batteryusage/ScreenOnTimeController.java
+@@ -69,7 +69,7 @@ public class ScreenOnTimeController extends BasePreferenceController {
+ 
+     void handleScreenOnTimeUpdated(
+             Long screenOnTime, String slotTimestamp, String accessibilitySlotTimestamp) {
+-        if (screenOnTime == null) {
++        if (screenOnTime == null || screenOnTime <= 0) {
+             mRootPreference.setVisible(false);
+             mScreenOnTimeTextPreference.setVisible(false);
+             return;

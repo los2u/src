@@ -1,0 +1,35 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: minaripenguin <minaripenguin@users.noreply.github.com>
+Date: Tue, 23 Jul 2024 07:15:40 +0800
+Subject: [PATCH] Telephony: Gracefully handle data enablement checks
+
+07-23 07:16:21.271 E/TelephonyManager(5971): Error calling #isDataEnabled, returning default (false).
+07-23 07:16:21.271 E/TelephonyManager(5971): java.lang.IllegalStateException: telephony service is null.
+07-23 07:16:21.271 E/TelephonyManager(5971): 	at android.telephony.TelephonyManager.isDataEnabledForReason(TelephonyManager.java:14334)
+07-23 07:16:21.271 E/TelephonyManager(5971): 	at android.telephony.TelephonyManager.isDataEnabledForReason(TelephonyManager.java:14325)
+07-23 07:16:21.271 E/TelephonyManager(5971): 	at android.telephony.TelephonyManager.isDataEnabled(TelephonyManager.java:11660)
+07-23 07:16:21.271 E/TelephonyManager(5971): 	at fmvz.a(PG:23)
+07-23 07:16:21.271 E/TelephonyManager(5971): 	at fnlc.call(PG:2)
+07-23 07:16:21.271 E/TelephonyManager(5971): 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+07-23 07:16:21.271 E/TelephonyManager(5971): 	at fibt.run(PG:1)
+07-23 07:16:21.271 E/TelephonyManager(5971): 	at iino.run(PG:23)
+07-23 07:16:21.271 E/TelephonyManager(5971): 	at fiaw.run(PG:2)
+07-23 07:16:21.271 E/TelephonyManager(5971): 	at java.lang.Thread.run(Thread.java:1012)
+07-23 07:16:21.271 E/TelephonyManager(5971): 	at fiby.run(PG:6)
+
+Signed-off-by: minaripenguin <minaripenguin@users.noreply.github.com>
+
+diff --git a/telephony/java/android/telephony/TelephonyManager.java b/telephony/java/android/telephony/TelephonyManager.java
+index 82a43434a807a520c3d0fb3a149c9f6ee15a8bf0..b716fc839cb035379c8bc546a5609bcc6745118a 100644
+--- a/telephony/java/android/telephony/TelephonyManager.java
++++ b/telephony/java/android/telephony/TelephonyManager.java
+@@ -14754,7 +14754,8 @@ public class TelephonyManager {
+             if (service != null) {
+                 return service.isDataEnabledForReason(subId, reason);
+             } else {
+-                throw new IllegalStateException("telephony service is null.");
++                Log.d(TAG, "Telephony service is null.");
++                return false;
+             }
+         } catch (RemoteException ex) {
+             Log.e(TAG, "Telephony#isDataEnabledForReason RemoteException", ex);

@@ -1,0 +1,26 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: fukiame <fukiame@proton.me>
+Date: Sat, 10 Jan 2026 22:42:19 +0700
+Subject: [PATCH] BpBinder: screw unlinking death recipients logging completely
+
+no use to check something thats never logged
+
+Change-Id: I0390fe88e2ca9e770e3387a45d168b168c19c9ea
+Signed-off-by: fukiame <fukiame@proton.me>
+
+diff --git a/libs/binder/BpBinder.cpp b/libs/binder/BpBinder.cpp
+index 22eabcb5c5b381066162f7023aabc3a96e4a60a7..2406d72f522173cfb660d779ee1b11104712aefe 100644
+--- a/libs/binder/BpBinder.cpp
++++ b/libs/binder/BpBinder.cpp
+@@ -806,11 +806,6 @@ void BpBinder::onLastStrongRef(const void* /*id*/) {
+     mLock.lock();
+     Vector<Obituary>* obits = mObituaries;
+     if(obits != nullptr) {
+-        if (!obits->isEmpty()) {
+-            ALOGV("onLastStrongRef automatically unlinking death recipients: %s",
+-                  String8(mDescriptorCache).c_str());
+-        }
+-
+         if (ipc) ipc->clearDeathNotification(binderHandle(), this);
+         mObituaries = nullptr;
+     }

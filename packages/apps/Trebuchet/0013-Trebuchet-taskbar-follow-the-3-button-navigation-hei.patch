@@ -1,0 +1,218 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: cLick1338 <cLick1338@users.noreply.github.com>
+Date: Sun, 11 Oct 2026 01:20:08 +0300
+Subject: [PATCH] Trebuchet: taskbar: follow the 3-button navigation height and
+ icon color
+
+Phone 3-button taskbar sizes scale with BUTTON_NAVIGATION_HEIGHT and the
+back/home/recents icons use BUTTON_NAVIGATION_ICON_COLOR.
+
+Change-Id: I988b07c8d78f26deeeb6d355f1ebcd3ba64e932f
+
+diff --git a/quickstep/src/com/android/launcher3/taskbar/NavbarButtonsViewController.java b/quickstep/src/com/android/launcher3/taskbar/NavbarButtonsViewController.java
+index acb6eb21b24a383b87bae298e69cd3f47734e727..d4247d67b0fef6dbea00dba9c1e9f490f50a330d 100644
+--- a/quickstep/src/com/android/launcher3/taskbar/NavbarButtonsViewController.java
++++ b/quickstep/src/com/android/launcher3/taskbar/NavbarButtonsViewController.java
+@@ -281,8 +281,8 @@ public class NavbarButtonsViewController implements TaskbarControllers.LoggableT
+         Point p = DimensionUtils.getTaskbarPhoneDimensions(deviceProfile, resources,
+                 mContext.isPhoneMode(), mContext.isGestureNav());
+         ViewGroup.LayoutParams navButtonsViewLayoutParams = mNavButtonsView.getLayoutParams();
+-        navButtonsViewLayoutParams.width = p.x;
+-        navButtonsViewLayoutParams.height = p.y;
++        navButtonsViewLayoutParams.width = mContext.scalePhoneButtonNavSize(p.x);
++        navButtonsViewLayoutParams.height = mContext.scalePhoneButtonNavSize(p.y);
+         mNavButtonsView.setLayoutParams(navButtonsViewLayoutParams);
+ 
+         mIsImeRenderingNavButtons =
+@@ -811,8 +811,12 @@ public class NavbarButtonsViewController implements TaskbarControllers.LoggableT
+      * Iteratively sets button colors for each button in {@link #mAllButtons}.
+      */
+     private void applyButtonColors(int iconColor) {
++        int customColor = mContext.getButtonNavigationIconColor();
+         for (ImageView button : mAllButtons) {
+-            button.setImageTintList(ColorStateList.valueOf(iconColor));
++            boolean isNavigationButton = button == mBackButton || button == mHomeButton
++                    || button == mRecentsButton;
++            int color = customColor != 0 && isNavigationButton ? customColor : iconColor;
++            button.setImageTintList(ColorStateList.valueOf(color));
+             Drawable background = button.getBackground();
+             if (background instanceof KeyButtonRipple) {
+                 ((KeyButtonRipple) background).setDarkIntensity(
+diff --git a/quickstep/src/com/android/launcher3/taskbar/TaskbarActivityContext.java b/quickstep/src/com/android/launcher3/taskbar/TaskbarActivityContext.java
+index 82275948aeefa54e786f22efcb74d9e8207bbd85..83ab98cb46f0d3f44d00214122f9ed223d780420 100644
+--- a/quickstep/src/com/android/launcher3/taskbar/TaskbarActivityContext.java
++++ b/quickstep/src/com/android/launcher3/taskbar/TaskbarActivityContext.java
+@@ -64,6 +64,7 @@ import android.hardware.display.DisplayManager;
+ import android.os.Bundle;
+ import android.os.IRemoteCallback;
+ import android.os.Process;
++import android.os.UserHandle;
+ import android.os.Trace;
+ import android.provider.Settings;
+ import android.util.Log;
+@@ -84,6 +85,7 @@ import androidx.annotation.VisibleForTesting;
+ import androidx.core.graphics.Insets;
+ import androidx.core.view.WindowInsetsCompat;
+ 
++import com.android.internal.util.NavigationBarUtils;
+ import com.android.launcher3.AbstractFloatingView;
+ import com.android.launcher3.BubbleTextView;
+ import com.android.launcher3.DeviceProfile;
+@@ -206,6 +208,8 @@ public class TaskbarActivityContext extends BaseTaskbarContext {
+     private boolean mIsTaskbarSizeFrozenForAnimatingBubble;
+ 
+     private NavigationMode mNavMode;
++    private int mButtonNavigationHeightScale;
++    private int mButtonNavigationIconColor;
+     private boolean mImeDrawsImeNavBar;
+     private final ViewCache mViewCache = new ViewCache();
+ 
+@@ -423,6 +427,10 @@ public class TaskbarActivityContext extends BaseTaskbarContext {
+                     .build();
+         }
+         mNavMode = DisplayController.getNavigationMode(this);
++        mButtonNavigationHeightScale = NavigationBarUtils.getHeightScale(
++                getContentResolver(), UserHandle.myUserId());
++        mButtonNavigationIconColor = NavigationBarUtils.getIconColor(
++                getContentResolver(), UserHandle.myUserId());
+     }
+ 
+     /** Called when the visibility of the bubble bar changed. */
+@@ -1162,6 +1170,20 @@ public class TaskbarActivityContext extends BaseTaskbarContext {
+         notifyUpdateLayoutParams();
+     }
+ 
++    public int scalePhoneButtonNavSize(int size) {
++        return isPhoneButtonNavMode() && size > 0
++                ? NavigationBarUtils.scaleSize(size, mButtonNavigationHeightScale) : size;
++    }
++
++    public int getPhoneNavbarSize() {
++        return scalePhoneButtonNavSize(
++                getResources().getDimensionPixelSize(R.dimen.taskbar_phone_size));
++    }
++
++    public int getButtonNavigationIconColor() {
++        return isPhoneButtonNavMode() ? mButtonNavigationIconColor : 0;
++    }
++
+     /**
+      * Returns the default size (in most cases height, but in 3-button phone mode, width) of the
+      * window, including the static corner radii above taskbar.
+@@ -1175,7 +1197,7 @@ public class TaskbarActivityContext extends BaseTaskbarContext {
+ 
+         if (isPhoneMode()) {
+             return isThreeButtonNav() ?
+-                    resources.getDimensionPixelSize(R.dimen.taskbar_phone_size) :
++                    getPhoneNavbarSize() :
+                     resources.getDimensionPixelSize(R.dimen.taskbar_stashed_size);
+         }
+ 
+diff --git a/quickstep/src/com/android/launcher3/taskbar/TaskbarDragLayerController.java b/quickstep/src/com/android/launcher3/taskbar/TaskbarDragLayerController.java
+index 925e10bdceebfc86f3a8ccf23634a5a1ae7b6f4a..665e83173f0c5db38a865ec6bf6d8522d5012ebd 100644
+--- a/quickstep/src/com/android/launcher3/taskbar/TaskbarDragLayerController.java
++++ b/quickstep/src/com/android/launcher3/taskbar/TaskbarDragLayerController.java
+@@ -299,7 +299,7 @@ public class TaskbarDragLayerController implements TaskbarControllers.LoggableTa
+                         resources, true /* isPhoneMode */, mActivity.isGestureNav());
+                 return taskbarDimensions.y == -1 ?
+                         deviceProfile.getDisplayInfo().currentSize.y :
+-                        taskbarDimensions.y;
++                        mActivity.scalePhoneButtonNavSize(taskbarDimensions.y);
+             } else {
+                 return deviceProfile.taskbarHeight;
+             }
+diff --git a/quickstep/src/com/android/launcher3/taskbar/TaskbarInsetsController.kt b/quickstep/src/com/android/launcher3/taskbar/TaskbarInsetsController.kt
+index a8ce10f40a31f1749e80af1f39d2991ee265c50d..48db9f1577da1c98421477e27f9f2c57306d5cf6 100644
+--- a/quickstep/src/com/android/launcher3/taskbar/TaskbarInsetsController.kt
++++ b/quickstep/src/com/android/launcher3/taskbar/TaskbarInsetsController.kt
+@@ -69,7 +69,9 @@ class TaskbarInsetsController(val context: TaskbarActivityContext) : LoggableTas
+     }
+ 
+     /** The bottom insets taskbar provides to the IME when IME is visible. */
+-    val taskbarHeightForIme: Int = context.resources.getDimensionPixelSize(R.dimen.taskbar_ime_size)
++    val taskbarHeightForIme: Int = context.scalePhoneButtonNavSize(
++        context.resources.getDimensionPixelSize(R.dimen.taskbar_ime_size)
++    )
+     // The touchableRegion we will set unless some other state takes precedence.
+     private val defaultTouchableRegion: Region = Region()
+     private val insetsOwner: IBinder = Binder()
+diff --git a/quickstep/src/com/android/launcher3/taskbar/TaskbarManager.java b/quickstep/src/com/android/launcher3/taskbar/TaskbarManager.java
+index ed6d7d8c70e89499e91020eec1bc57971cc530b4..0d82b3801b3ef6167a6fdafbafc934fe03440950 100644
+--- a/quickstep/src/com/android/launcher3/taskbar/TaskbarManager.java
++++ b/quickstep/src/com/android/launcher3/taskbar/TaskbarManager.java
+@@ -121,6 +121,12 @@ public class TaskbarManager {
+     public static final Uri NAV_BAR_INVERSE = Settings.Secure.getUriFor(
+             "sysui_nav_bar_inverse");
+ 
++    private static final Uri BUTTON_NAVIGATION_HEIGHT = Settings.Secure.getUriFor(
++            Settings.Secure.BUTTON_NAVIGATION_HEIGHT);
++
++    private static final Uri BUTTON_NAVIGATION_ICON_COLOR = Settings.Secure.getUriFor(
++            Settings.Secure.BUTTON_NAVIGATION_ICON_COLOR);
++
+     public static final Uri ENABLE_TASKBAR = LineageSettings.System.getUriFor(
+             LineageSettings.System.ENABLE_TASKBAR);
+ 
+@@ -269,6 +275,10 @@ public class TaskbarManager {
+                 .register(NAV_BAR_KIDS_MODE, mOnSettingsChangeListener);
+         SettingsCache.INSTANCE.get(mWindowContext)
+                 .register(NAV_BAR_INVERSE, mOnSettingsChangeListener);
++        SettingsCache.INSTANCE.get(mWindowContext)
++                .register(BUTTON_NAVIGATION_HEIGHT, mOnSettingsChangeListener);
++        SettingsCache.INSTANCE.get(mWindowContext)
++                .register(BUTTON_NAVIGATION_ICON_COLOR, mOnSettingsChangeListener);
+         SettingsCache.INSTANCE.get(mWindowContext)
+                 .register(ENABLE_TASKBAR, mOnTaskBarChangeListener);
+         SettingsCache.INSTANCE.get(mWindowContext)
+@@ -749,6 +759,10 @@ public class TaskbarManager {
+                 .unregister(NAV_BAR_KIDS_MODE, mOnSettingsChangeListener);
+         SettingsCache.INSTANCE.get(mWindowContext)
+                 .unregister(NAV_BAR_INVERSE, mOnSettingsChangeListener);
++        SettingsCache.INSTANCE.get(mWindowContext)
++                .unregister(BUTTON_NAVIGATION_HEIGHT, mOnSettingsChangeListener);
++        SettingsCache.INSTANCE.get(mWindowContext)
++                .unregister(BUTTON_NAVIGATION_ICON_COLOR, mOnSettingsChangeListener);
+         SettingsCache.INSTANCE.get(mWindowContext)
+                 .unregister(ENABLE_TASKBAR, mOnTaskBarChangeListener);
+         SettingsCache.INSTANCE.get(mWindowContext)
+diff --git a/quickstep/src/com/android/launcher3/taskbar/TaskbarStashController.java b/quickstep/src/com/android/launcher3/taskbar/TaskbarStashController.java
+index 3613ed7ad530f09c3b7b32b472f998f2977def70..1421d029428f761f5456fd45160aeba2b53ae4e3 100644
+--- a/quickstep/src/com/android/launcher3/taskbar/TaskbarStashController.java
++++ b/quickstep/src/com/android/launcher3/taskbar/TaskbarStashController.java
+@@ -300,8 +300,7 @@ public class TaskbarStashController implements TaskbarControllers.LoggableTaskba
+         mTaskbarBackgroundDuration =
+                 activity.getResources().getInteger(R.integer.taskbar_background_duration);
+         if (mActivity.isPhoneMode()) {
+-            mUnstashedHeight = mActivity.getResources().getDimensionPixelSize(
+-                    R.dimen.taskbar_phone_size);
++            mUnstashedHeight = mActivity.getPhoneNavbarSize();
+             mStashedHeight = SettingsCache.INSTANCE.get(mActivity).getValue(NAVIGATION_BAR_HINT, 1)
+                     ? mActivity.getResources().getDimensionPixelSize(R.dimen.taskbar_stashed_size)
+                     : 0;
+diff --git a/quickstep/src/com/android/launcher3/taskbar/TaskbarViewController.java b/quickstep/src/com/android/launcher3/taskbar/TaskbarViewController.java
+index 2ffa00fda6086880719a854cc11886ef380c0493..35e506c36305a5fa149bfa092fae7b678afcc545 100644
+--- a/quickstep/src/com/android/launcher3/taskbar/TaskbarViewController.java
++++ b/quickstep/src/com/android/launcher3/taskbar/TaskbarViewController.java
+@@ -213,7 +213,7 @@ public class TaskbarViewController implements TaskbarControllers.LoggableTaskbar
+         mTaskbarView.init(TaskbarViewCallbacksFactory.newInstance(mActivity).create(
+                 mActivity, mControllers, mTaskbarView));
+         mTaskbarView.getLayoutParams().height = mActivity.isPhoneMode()
+-                ? mActivity.getResources().getDimensionPixelSize(R.dimen.taskbar_phone_size)
++                ? mActivity.getPhoneNavbarSize()
+                 : mActivity.getDeviceProfile().taskbarHeight;
+ 
+         mTaskbarIconScaleForStash.updateValue(1f);
+@@ -1037,10 +1037,9 @@ public class TaskbarViewController implements TaskbarControllers.LoggableTaskbar
+         }
+         int taskbarWindowSize;
+         if (mActivity.isPhoneMode()) {
+-            taskbarWindowSize = mActivity.getResources().getDimensionPixelSize(
+-                    mActivity.isThreeButtonNav()
+-                            ? R.dimen.taskbar_phone_size
+-                            : R.dimen.taskbar_stashed_size);
++            taskbarWindowSize = mActivity.isThreeButtonNav()
++                    ? mActivity.getPhoneNavbarSize()
++                    : mActivity.getResources().getDimensionPixelSize(R.dimen.taskbar_stashed_size);
+         } else {
+             taskbarWindowSize = deviceProfile.taskbarHeight + deviceProfile.getTaskbarOffsetY();
+         }

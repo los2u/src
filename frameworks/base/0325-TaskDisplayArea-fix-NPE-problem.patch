@@ -1,0 +1,25 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: lijilou <lijilou@xiaomi.corp-partner.google.com>
+Date: Thu, 26 Dec 2024 10:16:09 +0800
+Subject: [PATCH] TaskDisplayArea: fix NPE problem.
+
+The getOrCreateRootHomeTask method  return value is Nullable ,so we should make NonNull judgment before use the return value.
+
+Test: OEM monkey test
+Flag: EXEMPT bugfix
+Bug: 386025825
+Change-Id: I7efc57e94a3cdaf1db27fb696a975e194e86d8a3
+
+diff --git a/services/core/java/com/android/server/wm/TaskDisplayArea.java b/services/core/java/com/android/server/wm/TaskDisplayArea.java
+index c1a33c468cee5d273e047fe2c6b0da294ce70f94..2bec0f414a0c04c697d8aec28a62e62ce72c7780 100644
+--- a/services/core/java/com/android/server/wm/TaskDisplayArea.java
++++ b/services/core/java/com/android/server/wm/TaskDisplayArea.java
+@@ -844,7 +844,7 @@ final class TaskDisplayArea extends DisplayArea<WindowContainer> {
+      */
+     void positionTaskBehindHome(Task task) {
+         final Task home = getOrCreateRootHomeTask();
+-        final WindowContainer homeParent = home.getParent();
++        final WindowContainer homeParent = home != null ? home.getParent() : null;
+         final Task homeParentTask = homeParent != null ? homeParent.asTask() : null;
+         if (homeParentTask == null) {
+             // reparent throws if parent didn't change...

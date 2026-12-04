@@ -1,0 +1,33 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Alexander Winkowski <dereference23@outlook.com>
+Date: Tue, 12 Mar 2024 14:11:39 +0800
+Subject: [PATCH] core: Allow vendor odm symlink in framework overlays paths
+
+If odm partition doesn't exist, its contents are put into /vendor/odm
+on Treble-enabled devices. Currently, this path is not allowed for
+framework overlays which causes boot loop with the following message:
+
+03-08 21:31:32.642  3444  3444 F zygote64: jni_internal.cc:825] JNI FatalError called: (system_server) Not allowlisted (52): /vendor/odm/overlay/<overlay name>.apk
+
+Change-Id: I401b47f10c84ffacd93342c7ed46369c73bcfa39
+
+diff --git a/core/jni/fd_utils.cpp b/core/jni/fd_utils.cpp
+index 7fdece910bab8ee84401ec5ee43418c1986d9a93..22c333591eb4e06045e6ec4ee5a6778dda705828 100644
+--- a/core/jni/fd_utils.cpp
++++ b/core/jni/fd_utils.cpp
+@@ -123,6 +123,7 @@ bool FileDescriptorAllowlist::IsAllowed(const std::string& path) const {
+     static const char* kSystemSystemExtOverlayDir = "/system/system_ext/overlay/";
+     static const char* kSystemExtOverlayDir = "/system_ext/overlay";
+     static const char* kSystemOdmOverlayDir = "/system/odm/overlay";
++    static const char* kVendorOdmOverlayDir = "/vendor/odm/overlay";
+     static const char* kOdmOverlayDir = "/odm/overlay";
+     static const char* kSystemOemOverlayDir = "/system/oem/overlay";
+     static const char* kOemOverlayDir = "/oem/overlay";
+@@ -136,6 +137,7 @@ bool FileDescriptorAllowlist::IsAllowed(const std::string& path) const {
+          android::base::StartsWith(path, kSystemSystemExtOverlayDir) ||
+          android::base::StartsWith(path, kSystemExtOverlayDir) ||
+          android::base::StartsWith(path, kSystemOdmOverlayDir) ||
++         android::base::StartsWith(path, kVendorOdmOverlayDir) ||
+          android::base::StartsWith(path, kOdmOverlayDir) ||
+          android::base::StartsWith(path, kSystemOemOverlayDir) ||
+          android::base::StartsWith(path, kOemOverlayDir)) &&

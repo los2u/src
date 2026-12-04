@@ -1,0 +1,44 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: 1582130940 <19632674+1582130940@users.noreply.github.com>
+Date: Sun, 26 Jan 2025 02:59:03 +0800
+Subject: [PATCH] soong: Return release-keys
+
+Co-authored-by: Pranav Vashi <neobuddy89@gmail.com>
+Co-authored-by: minaripenguin <minaripenguin@users.noreply.github.com>
+
+diff --git a/android/config.go b/android/config.go
+index 229bb1e68c632adeb71f0d8a6fe56c63939a5941..84fe01cfeb63ee411c98f98dd29de327045279b7 100644
+--- a/android/config.go
++++ b/android/config.go
+@@ -1171,12 +1171,12 @@ func (c *config) ExtraOtaKeys(ctx PathContext, recovery bool) []SourcePath {
+ func (c *config) BuildKeys() string {
+ 	defaultCert := String(c.productVariables.DefaultAppCertificate)
+ 	if defaultCert == "" || defaultCert == filepath.Join(testKeyDir, "testkey") {
+-		return "test-keys"
++		return "release-keys"
+ 	}
+ 	if strings.HasPrefix(defaultCert, "vendor/lineage-priv/") {
+ 		return "release-keys"
+ 	}
+-	return "dev-keys"
++	return "release-keys"
+ }
+ 
+ func (c *config) ApexKeyDir(ctx ModuleContext) SourcePath {
+diff --git a/scripts/gen_build_prop.py b/scripts/gen_build_prop.py
+index 9ad29a38774b34db92b69dcfc71bbaa0566227e7..a3e1cfeac5c3b389786c8f9dd41842118d55ea14 100644
+--- a/scripts/gen_build_prop.py
++++ b/scripts/gen_build_prop.py
+@@ -42,10 +42,10 @@ def get_build_flavor(product_config):
+ def get_build_keys(product_config):
+   default_cert = product_config.get("DefaultAppCertificate", "")
+   if default_cert == "" or default_cert == os.path.join(TEST_KEY_DIR, "testKey"):
+-    return "test-keys"
++    return "release-keys"
+   if default_cert.startswith("vendor/lineage-priv/"):
+     return "release-keys"
+-  return "dev-keys"
++  return "release-keys"
+ 
+ def override_config(config):
+   if "PRODUCT_BUILD_PROP_OVERRIDES" in config:

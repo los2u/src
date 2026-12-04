@@ -1,0 +1,59 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Liu Zhen <liu.zhen122@zte.com.cn>
+Date: Sat, 20 Jun 2020 10:26:54 +0800
+Subject: [PATCH] Fix WifiInjector instance exception if WifiService disabled
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+If WifiService disabled and one of WifiAwareService，WifiP2pService
+and RttService are supported, it will raise WifiInjector instance
+exception in the boot procedure.
+
+Test: Boot device
+Change-Id: If50b158a1ec3474875c771ca6377647d25038f25
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+
+diff --git a/services/java/com/android/server/SystemServer.java b/services/java/com/android/server/SystemServer.java
+index 27fb51085cec98cef6d3f6b9e470608b9dec3c9d..2084b858fda171d5b44928c1eea360c31fd27e7b 100644
+--- a/services/java/com/android/server/SystemServer.java
++++ b/services/java/com/android/server/SystemServer.java
+@@ -2144,8 +2144,9 @@ public final class SystemServer implements Dumpable {
+             }
+             t.traceEnd();
+ 
+-            if (context.getPackageManager().hasSystemFeature(
+-                    PackageManager.FEATURE_WIFI)) {
++            final boolean wifiSupported = context.getPackageManager().hasSystemFeature(
++                    PackageManager.FEATURE_WIFI);
++            if (wifiSupported) {
+                 // Wifi Service must be started first for wifi-related services.
+                 t.traceBegin("StartWifi");
+                 mSystemServiceManager.startServiceFromJar(
+@@ -2164,7 +2165,7 @@ public final class SystemServer implements Dumpable {
+                 }
+             }
+ 
+-            if (context.getPackageManager().hasSystemFeature(
++            if (wifiSupported && context.getPackageManager().hasSystemFeature(
+                     PackageManager.FEATURE_WIFI_RTT)) {
+                 t.traceBegin("StartRttService");
+                 mSystemServiceManager.startServiceFromJar(
+@@ -2172,7 +2173,7 @@ public final class SystemServer implements Dumpable {
+                 t.traceEnd();
+             }
+ 
+-            if (context.getPackageManager().hasSystemFeature(
++            if (wifiSupported && context.getPackageManager().hasSystemFeature(
+                     PackageManager.FEATURE_WIFI_AWARE)) {
+                 t.traceBegin("StartWifiAware");
+                 mSystemServiceManager.startServiceFromJar(
+@@ -2180,7 +2181,7 @@ public final class SystemServer implements Dumpable {
+                 t.traceEnd();
+             }
+ 
+-            if (context.getPackageManager().hasSystemFeature(
++            if (wifiSupported && context.getPackageManager().hasSystemFeature(
+                     PackageManager.FEATURE_WIFI_DIRECT)) {
+                 t.traceBegin("StartWifiP2P");
+                 mSystemServiceManager.startServiceFromJar(

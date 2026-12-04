@@ -1,0 +1,27 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: rmp22 <195054967+rmp22@users.noreply.github.com>
+Date: Mon, 25 Aug 2025 06:06:55 +0800
+Subject: [PATCH] DefaultPermissionGrantPolicy: Remove low ram check for voice
+ recognition pre-grant
+
+Change-Id: I3acdd8e7991feefada84f3819ba2a9efd34b154b
+
+diff --git a/services/core/java/com/android/server/pm/permission/DefaultPermissionGrantPolicy.java b/services/core/java/com/android/server/pm/permission/DefaultPermissionGrantPolicy.java
+index 09feb18d07bff4d053959ea0913171b79303e41a..a7cd2bf3b75ceea0d92c7ce111ffa613e0828ad7 100644
+--- a/services/core/java/com/android/server/pm/permission/DefaultPermissionGrantPolicy.java
++++ b/services/core/java/com/android/server/pm/permission/DefaultPermissionGrantPolicy.java
+@@ -817,14 +817,12 @@ final class DefaultPermissionGrantPolicy {
+             }
+         }
+ 
+-        if (ActivityManager.isLowRamDeviceStatic()) {
+             // Allow voice search on low-ram devices
+             grantPermissionsToSystemPackage(pm,
+                     getDefaultSystemHandlerActivityPackage(pm,
+                             SearchManager.INTENT_ACTION_GLOBAL_SEARCH, userId),
+                     userId, MICROPHONE_PERMISSIONS, ALWAYS_LOCATION_PERMISSIONS,
+                     NOTIFICATION_PERMISSIONS);
+-        }
+ 
+         // Voice recognition
+         Intent voiceRecoIntent = new Intent(RecognitionService.SERVICE_INTERFACE)

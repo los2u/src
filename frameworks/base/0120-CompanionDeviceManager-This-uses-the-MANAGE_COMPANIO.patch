@@ -1,0 +1,27 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Sourajit Karmakar <sourajitk@statixos.com>
+Date: Fri, 28 Jul 2023 12:12:38 +0800
+Subject: [PATCH] CompanionDeviceManager: This uses the
+ MANAGE_COMPANION_DEVICES permission
+
+Without this permission, Bluetooth is not very happy when trying to
+connect to any device.
+
+03-27 18:35:21.465  1876  5717 E CompanionDeviceManagerService: Error during IPC
+03-27 18:35:21.465  1876  5717 E CompanionDeviceManagerService: java.lang.SecurityException: getAllAssociationsForUser: uid 1002 does not have android.permission.MANAGE_COMPANION_DEVICES.
+03-27 18:35:21.465  1876  5717 E CompanionDeviceManagerService:	at android.app.ContextImpl.enforce(ContextImpl.java:2240)
+
+Change-Id: I0d545e19b07f42b3c373b5a57a4dfed39447d58a
+
+diff --git a/packages/CompanionDeviceManager/AndroidManifest.xml b/packages/CompanionDeviceManager/AndroidManifest.xml
+index 8fe771c784a970b055a7ee7f30924b82827e58b5..68e5a1bffa942af6cc050a0c0e4a5b2988526ce7 100644
+--- a/packages/CompanionDeviceManager/AndroidManifest.xml
++++ b/packages/CompanionDeviceManager/AndroidManifest.xml
+@@ -32,6 +32,7 @@
+     <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES"/>
+     <uses-permission android:name="android.permission.HIDE_NON_SYSTEM_OVERLAY_WINDOWS"/>
+     <uses-permission android:name="android.permission.INTERACT_ACROSS_USERS"/>
++    <uses-permission android:name="android.permission.MANAGE_COMPANION_DEVICES"/>
+ 
+     <application
+         android:allowClearUserData="true"

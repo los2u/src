@@ -1,0 +1,21 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: minaripenguin <minaripenguin@users.noreply.github.com>
+Date: Thu, 13 Jul 2023 08:08:05 +0800
+Subject: [PATCH] SystemUI: Fix slice view widget padding
+
+Change-Id: I73242d10a1378cdc95f05c720386d8c73bbcdf3f
+Signed-off-by: minaripenguin <minaripenguin@users.noreply.github.com>
+
+diff --git a/packages/SystemUI/src/com/android/keyguard/KeyguardSliceView.java b/packages/SystemUI/src/com/android/keyguard/KeyguardSliceView.java
+index 062ff3828a60c4f3ad0bb51b6c286175137858b2..caf2874dfee7ce143e98d2690c249a74bb494b05 100644
+--- a/packages/SystemUI/src/com/android/keyguard/KeyguardSliceView.java
++++ b/packages/SystemUI/src/com/android/keyguard/KeyguardSliceView.java
+@@ -452,7 +452,7 @@ public class KeyguardSliceView extends LinearLayout {
+             int iconPadding = (int) mContext.getResources()
+                     .getDimension(R.dimen.widget_icon_padding);
+             // orientation is vertical, so add padding to top & bottom
+-            setPadding(!isDate ? iconPadding : 0, padding, 0, hasText ? padding : 0);
++            setPadding(0, padding, 0, hasText ? padding : 0);
+ 
+             setCompoundDrawablePadding(iconPadding);
+         }

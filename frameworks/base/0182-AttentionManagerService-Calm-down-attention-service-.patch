@@ -1,0 +1,20 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Adhitya Mohan <me@adhityamohan.in>
+Date: Sat, 27 Jun 2020 16:36:27 +0530
+Subject: [PATCH] AttentionManagerService: Calm down attention service logspam
+
+Change-Id: Ie5f04a7a875d918db9b09f5aa1ed0b0592a1d48c
+
+diff --git a/services/core/java/com/android/server/attention/AttentionManagerService.java b/services/core/java/com/android/server/attention/AttentionManagerService.java
+index 5edbaa93964a39eaec8415c4115f240d973d398d..195070e7c6ea0d6db20c0281bb723b59cdd3954e 100644
+--- a/services/core/java/com/android/server/attention/AttentionManagerService.java
++++ b/services/core/java/com/android/server/attention/AttentionManagerService.java
+@@ -472,7 +472,7 @@ public class AttentionManagerService extends SystemService {
+ 
+         final ResolveInfo resolveInfo = context.getPackageManager().resolveService(intent, flags);
+         if (resolveInfo == null || resolveInfo.serviceInfo == null) {
+-            Slog.wtf(LOG_TAG, String.format("Service %s not found in package %s",
++            Slog.v(LOG_TAG, String.format("Service %s not found in package %s",
+                     AttentionService.SERVICE_INTERFACE, serviceConfigPackage
+             ));
+             return null;

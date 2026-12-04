@@ -1,0 +1,28 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Venkatarama Avadhani <venkataramaa@google.com>
+Date: Thu, 2 Jan 2025 14:18:07 +0530
+Subject: [PATCH] media: Fix Integer Overflow in MPEG4Writer
+
+When size is calculated in estimateMoovBoxSize, the max file size is
+first multiplied by 6 and then divided by 1000. The multiplication
+operation could result in an Integer Overflow. This change reorders the
+multiplication and division to avoid the overflow.
+
+Test: atest StagefrightRecorderTest
+Bug: 383383170
+Google: 3460372
+Change-Id: I145620bda6930fd2b86a51857b3ea6dcfdf9480a
+
+diff --git a/media/libstagefright/MPEG4Writer.cpp b/media/libstagefright/MPEG4Writer.cpp
+index 0bfb3ddb0951c9106f4c474e36a5b84c50fd35f8..4e84786f06be019c047cbab7688b5d8cc0d31840 100644
+--- a/media/libstagefright/MPEG4Writer.cpp
++++ b/media/libstagefright/MPEG4Writer.cpp
+@@ -883,7 +883,7 @@ int64_t MPEG4Writer::estimateMoovBoxSize(int32_t bitRate) {
+ 
+     // Max file size limit is set
+     if (mMaxFileSizeLimitBytes != 0 && mIsFileSizeLimitExplicitlyRequested) {
+-        size = mMaxFileSizeLimitBytes * 6 / 1000;
++        size = mMaxFileSizeLimitBytes / 1000 * 6;
+     }
+ 
+     // Max file duration limit is set

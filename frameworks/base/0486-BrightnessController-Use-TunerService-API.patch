@@ -1,0 +1,244 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Pranav Vashi <neobuddy89@gmail.com>
+Date: Fri, 15 Dec 2023 21:53:56 +0530
+Subject: [PATCH] BrightnessController: Use TunerService API
+
+Squashed:
+
+    From: minaripenguin <minaripenguin@users.noreply.github.com>
+    Date: Fri, 13 Sep 2024 07:23:11 +0800
+    Subject: BrightnessController: Prevent possible memory leak
+
+    Signed-off-by: minaripenguin <minaripenguin@users.noreply.github.com>
+    Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+
+diff --git a/packages/SystemUI/src/com/android/systemui/qs/QSPanelController.java b/packages/SystemUI/src/com/android/systemui/qs/QSPanelController.java
+index 7b7409526cb0cc7c737ba0f13c4d8c77183e843b..051fb403cbc0535587bac6ea4e8cb0379e3ca113 100644
+--- a/packages/SystemUI/src/com/android/systemui/qs/QSPanelController.java
++++ b/packages/SystemUI/src/com/android/systemui/qs/QSPanelController.java
+@@ -163,6 +163,7 @@ public class QSPanelController extends QSPanelControllerBase<QSPanel>
+         PagedTileLayout pagedTileLayout= ((PagedTileLayout) mView.getOrCreateTileLayout());
+         pagedTileLayout.setOnTouchListener(mTileLayoutTouchListener);
+         maybeReinflateBrightnessSlider();
++        mBrightnessController.addListeners();
+     }
+ 
+     @Override
+@@ -176,6 +177,7 @@ public class QSPanelController extends QSPanelControllerBase<QSPanel>
+         mTunerService.removeTunable(mView);
+         mView.setBrightnessRunnable(null);
+         mBrightnessMirrorHandler.onQsPanelDettached();
++        mBrightnessController.removeListeners();
+         super.onViewDetached();
+     }
+ 
+diff --git a/packages/SystemUI/src/com/android/systemui/qs/QuickQSPanelController.java b/packages/SystemUI/src/com/android/systemui/qs/QuickQSPanelController.java
+index 3d15a3af6c3d004d3854291bfc2b0fc42501f7a8..469e1590aa45b0d9a7c9fdb51942076474633113 100644
+--- a/packages/SystemUI/src/com/android/systemui/qs/QuickQSPanelController.java
++++ b/packages/SystemUI/src/com/android/systemui/qs/QuickQSPanelController.java
+@@ -150,6 +150,7 @@ public class QuickQSPanelController extends QSPanelControllerBase<QuickQSPanel>
+         });
+ 
+         mBrightnessMirrorHandler.onQsPanelAttached();
++        mBrightnessController.addListeners();
+     }
+ 
+     @Override
+@@ -157,6 +158,7 @@ public class QuickQSPanelController extends QSPanelControllerBase<QuickQSPanel>
+         mTunerService.removeTunable(mView);
+         mView.setBrightnessRunnable(null);
+         mBrightnessMirrorHandler.onQsPanelDettached();
++        mBrightnessController.removeListeners();
+         super.onViewDetached();
+     }
+ 
+diff --git a/packages/SystemUI/src/com/android/systemui/settings/brightness/BrightnessController.java b/packages/SystemUI/src/com/android/systemui/settings/brightness/BrightnessController.java
+index 12527f5cb1e4591baf9fdb8df5201188f9c11c9c..c49f90923cd618c96725425c5a45bac0c163a36d 100644
+--- a/packages/SystemUI/src/com/android/systemui/settings/brightness/BrightnessController.java
++++ b/packages/SystemUI/src/com/android/systemui/settings/brightness/BrightnessController.java
+@@ -23,7 +23,6 @@ import static com.android.settingslib.display.BrightnessUtils.convertLinearToGam
+ import android.animation.ValueAnimator;
+ import android.annotation.NonNull;
+ import android.content.Context;
+-import android.database.ContentObserver;
+ import android.hardware.display.BrightnessInfo;
+ import android.hardware.display.DisplayManager;
+ import android.net.Uri;
+@@ -61,7 +60,7 @@ import com.android.systemui.log.core.LogMessage;
+ import com.android.systemui.res.R;
+ import com.android.systemui.settings.DisplayTracker;
+ import com.android.systemui.settings.UserTracker;
+-import com.android.systemui.util.settings.SecureSettings;
++import com.android.systemui.tuner.TunerService;
+ 
+ import dagger.assisted.Assisted;
+ import dagger.assisted.AssistedFactory;
+@@ -71,7 +70,9 @@ import kotlin.Unit;
+ 
+ import java.util.concurrent.Executor;
+ 
+-public class BrightnessController implements ToggleSlider.Listener, MirroredBrightnessController {
++public class BrightnessController implements ToggleSlider.Listener, MirroredBrightnessController,
++        TunerService.Tunable {
++
+     private static final String TAG = "CentralSurfaces.BrightnessController";
+     private static final int SLIDER_ANIMATION_DURATION = 3000;
+ 
+@@ -81,8 +82,8 @@ public class BrightnessController implements ToggleSlider.Listener, MirroredBrig
+     private static final int MSG_DETACH_LISTENER = 3;
+     private static final int MSG_VR_MODE_CHANGED = 4;
+ 
+-    private static final Uri BRIGHTNESS_MODE_URI =
+-            Settings.System.getUriFor(Settings.System.SCREEN_BRIGHTNESS_MODE);
++    private static final String SCREEN_BRIGHTNESS_MODE =
++            "system:" + Settings.System.SCREEN_BRIGHTNESS_MODE;
+ 
+     private final ImageView mIcon;
+     private final int mDisplayId;
+@@ -94,11 +95,9 @@ public class BrightnessController implements ToggleSlider.Listener, MirroredBrig
+     @Nullable
+     private final IVrManager mVrManager;
+ 
+-    private final SecureSettings mSecureSettings;
+-
+     private final Executor mMainExecutor;
+     private final Handler mBackgroundHandler;
+-    private final BrightnessObserver mBrightnessObserver;
++    private final TunerService mTunerService;
+     private final LogBuffer mLogBuffer;
+ 
+     private final DisplayTracker.Callback mBrightnessListener = new DisplayTracker.Callback() {
+@@ -127,52 +126,18 @@ public class BrightnessController implements ToggleSlider.Listener, MirroredBrig
+         mControl.setMirrorControllerAndMirror(controller);
+     }
+ 
+-    /** ContentObserver to watch brightness */
+-    private class BrightnessObserver extends ContentObserver {
+-
+-        private boolean mObserving = false;
+-
+-        BrightnessObserver(Handler handler) {
+-            super(handler);
+-        }
+-
+-        @Override
+-        public void onChange(boolean selfChange, Uri uri) {
+-            if (selfChange) return;
+-
+-            if (BRIGHTNESS_MODE_URI.equals(uri)) {
+-                mBackgroundHandler.post(mUpdateModeRunnable);
+-                mBackgroundHandler.post(mUpdateSliderRunnable);
+-            } else {
+-                mBackgroundHandler.post(mUpdateModeRunnable);
+-                mBackgroundHandler.post(mUpdateSliderRunnable);
+-            }
+-        }
+-
+-        public void startObserving() {
+-            if (!mObserving) {
+-                mObserving = true;
+-                if (Flags.registerContentObserversAsync()) {
+-                    mSecureSettings.registerContentObserverForUserAsync(
+-                            BRIGHTNESS_MODE_URI,
+-                            false, this, UserHandle.USER_ALL);
+-                } else {
+-                    mSecureSettings.registerContentObserverForUserSync(
+-                            BRIGHTNESS_MODE_URI,
+-                            false, this, UserHandle.USER_ALL);
++    @Override
++    public void onTuningChanged(String key, String newValue) {
++        switch (key) {
++            case SCREEN_BRIGHTNESS_MODE:
++                if (mListening) {
++                    mBackgroundHandler.post(mUpdateModeRunnable);
++                    mBackgroundHandler.post(mUpdateSliderRunnable);
+                 }
+-            }
+-        }
+-
+-        public void stopObserving() {
+-            if (Flags.registerContentObserversAsync()) {
+-                mSecureSettings.unregisterContentObserverAsync(this);
+-            } else {
+-                mSecureSettings.unregisterContentObserverSync(this);
+-            }
+-            mObserving = false;
+-        }
+-
++                break;
++            default:
++                break;
++         }
+     }
+ 
+     private final Runnable mStartListeningRunnable = new Runnable() {
+@@ -191,8 +156,6 @@ public class BrightnessController implements ToggleSlider.Listener, MirroredBrig
+                     Log.e(TAG, "Failed to register VR mode state listener: ", e);
+                 }
+             }
+-
+-            mBrightnessObserver.startObserving();
+             mDisplayTracker.addBrightnessChangeCallback(mBrightnessListener,
+                     new HandlerExecutor(mMainHandler));
+             mUserTracker.addCallback(mUserChangedCallback, mMainExecutor);
+@@ -221,8 +184,6 @@ public class BrightnessController implements ToggleSlider.Listener, MirroredBrig
+                     Log.e(TAG, "Failed to unregister VR mode state listener: ", e);
+                 }
+             }
+-
+-            mBrightnessObserver.stopObserving();
+             mDisplayTracker.removeCallback(mBrightnessListener);
+             mUserTracker.removeCallback(mUserChangedCallback);
+ 
+@@ -328,7 +289,7 @@ public class BrightnessController implements ToggleSlider.Listener, MirroredBrig
+             UserTracker userTracker,
+             DisplayTracker displayTracker,
+             DisplayManager displayManager,
+-            SecureSettings secureSettings,
++            TunerService tunerService,
+             @BrightnessLog LogBuffer logBuffer,
+             @Nullable IVrManager iVrManager,
+             @Main Executor mainExecutor,
+@@ -341,14 +302,13 @@ public class BrightnessController implements ToggleSlider.Listener, MirroredBrig
+         mBackgroundHandler = bgHandler;
+         mUserTracker = userTracker;
+         mDisplayTracker = displayTracker;
+-        mSecureSettings = secureSettings;
+         mDisplayId = mContext.getDisplayId();
+         mDisplayManager = displayManager;
+         mVrManager = iVrManager;
+         mLogBuffer = logBuffer;
++        mTunerService = tunerService;
+ 
+         mMainHandler = new Handler(mainLooper, mHandlerCallback);
+-        mBrightnessObserver = new BrightnessObserver(mMainHandler);
+ 
+         mIcon = control.getIcon();
+         mIcon.setOnClickListener(v -> Settings.System.putIntForUser(mContext.getContentResolver(),
+@@ -370,6 +330,16 @@ public class BrightnessController implements ToggleSlider.Listener, MirroredBrig
+         mControlValueInitialized = false;
+     }
+ 
++    public void addListeners() {
++        mTunerService.addTunable(this, SCREEN_BRIGHTNESS_MODE);
++    }
++
++    public void removeListeners() {
++        mBackgroundHandler.removeCallbacksAndMessages(null);
++        mMainHandler.removeCallbacksAndMessages(null);
++        mTunerService.removeTunable(this);
++    }
++
+     @Override
+     public void onChanged(boolean tracking, int value, boolean stopTracking) {
+         boolean starting = !mTrackingTouch && tracking;
+@@ -397,7 +367,6 @@ public class BrightnessController implements ToggleSlider.Listener, MirroredBrig
+         final float maxBacklight;
+         final int metric;
+ 
+-
+         metric = mAutomatic
+                 ? MetricsEvent.ACTION_BRIGHTNESS_AUTO
+                 : MetricsEvent.ACTION_BRIGHTNESS;

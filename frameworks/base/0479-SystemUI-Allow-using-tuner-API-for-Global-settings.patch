@@ -1,0 +1,83 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Pranav Vashi <neobuddy89@gmail.com>
+Date: Sun, 24 Dec 2017 11:29:10 +0530
+Subject: [PATCH] SystemUI: Allow using tuner API for Global settings
+
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+
+diff --git a/packages/SystemUI/src/com/android/systemui/tuner/TunerServiceImpl.java b/packages/SystemUI/src/com/android/systemui/tuner/TunerServiceImpl.java
+index 0e429344ae448b964daf605b31dba515cef2b0aa..3305b4fc280a3135e90c4ec965a36eff1c5dc5d0 100644
+--- a/packages/SystemUI/src/com/android/systemui/tuner/TunerServiceImpl.java
++++ b/packages/SystemUI/src/com/android/systemui/tuner/TunerServiceImpl.java
+@@ -191,8 +191,12 @@ public class TunerServiceImpl extends TunerService {
+         return key.startsWith("system:");
+     }
+ 
++    private boolean isGlobal(String key) {
++        return key.startsWith("global:");
++    }
++
+     private String chomp(String key) {
+-        return key.replaceFirst("^(lineageglobal|lineagesecure|lineagesystem|system):", "");
++        return key.replaceFirst("^(lineageglobal|lineagesecure|lineagesystem|system|global):", "");
+     }
+ 
+     @Override
+@@ -208,6 +212,9 @@ public class TunerServiceImpl extends TunerService {
+         } else if (isSystem(setting)) {
+             return Settings.System.getStringForUser(
+                     mContentResolver, chomp(setting), mCurrentUser);
++        } else if (isGlobal(setting)) {
++            return Settings.Global.getStringForUser(
++                    mContentResolver, chomp(setting), mCurrentUser);
+         } else {
+             return Settings.Secure.getStringForUser(mContentResolver, setting, mCurrentUser);
+         }
+@@ -226,6 +233,9 @@ public class TunerServiceImpl extends TunerService {
+         } else if (isSystem(setting)) {
+             Settings.System.putStringForUser(
+                     mContentResolver, chomp(setting), value, mCurrentUser);
++        } else if (isGlobal(setting)) {
++            Settings.Global.putStringForUser(
++                    mContentResolver, chomp(setting), value, mCurrentUser);
+         } else {
+             Settings.Secure.putStringForUser(mContentResolver, setting, value, mCurrentUser);
+         }
+@@ -244,6 +254,9 @@ public class TunerServiceImpl extends TunerService {
+         } else if (isSystem(setting)) {
+             return Settings.System.getIntForUser(
+                     mContentResolver, chomp(setting), def, mCurrentUser);
++        } else if (isGlobal(setting)) {
++            return Settings.Global.getInt(
++                    mContentResolver, chomp(setting), def);
+         } else {
+             return Settings.Secure.getIntForUser(mContentResolver, setting, def, mCurrentUser);
+         }
+@@ -263,6 +276,9 @@ public class TunerServiceImpl extends TunerService {
+         } else if (isSystem(setting)) {
+             ret = Settings.System.getStringForUser(
+                     mContentResolver, chomp(setting), mCurrentUser);
++        } else if (isGlobal(setting)) {
++            ret = Settings.Global.getStringForUser(
++                    mContentResolver, chomp(setting), mCurrentUser);
+         } else {
+             ret = Secure.getStringForUser(mContentResolver, setting, mCurrentUser);
+         }
+@@ -282,6 +298,8 @@ public class TunerServiceImpl extends TunerService {
+                     mContentResolver, chomp(setting), value, mCurrentUser);
+         } else if (isSystem(setting)) {
+             Settings.System.putIntForUser(mContentResolver, chomp(setting), value, mCurrentUser);
++        } else if (isGlobal(setting)) {
++            Settings.Global.putInt(mContentResolver, chomp(setting), value);
+         } else {
+             Settings.Secure.putIntForUser(mContentResolver, setting, value, mCurrentUser);
+         }
+@@ -312,6 +330,8 @@ public class TunerServiceImpl extends TunerService {
+             uri = LineageSettings.System.getUriFor(chomp(key));
+         } else if (isSystem(key)) {
+             uri = Settings.System.getUriFor(chomp(key));
++        } else if (isGlobal(key)) {
++            uri = Settings.Global.getUriFor(chomp(key));
+         } else {
+             uri = Settings.Secure.getUriFor(key);
+         }

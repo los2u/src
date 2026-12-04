@@ -1,0 +1,94 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Luca Stefani <luca.stefani.ge1@gmail.com>
+Date: Mon, 17 Nov 2025 22:17:35 +0100
+Subject: [PATCH] fonts: Introduce FontGoogleSansFlexOverlay
+
+Change-Id: Ib026bfa7ee0239a27108e2464f2268a54f19f8c9
+
+diff --git a/fonts/FontGoogleSansFlexOverlay/Android.bp b/fonts/FontGoogleSansFlexOverlay/Android.bp
+new file mode 100644
+index 0000000000000000000000000000000000000000..9e8e9c285cc48f79e5e12c76bca7e3165c15ef60
+--- /dev/null
++++ b/fonts/FontGoogleSansFlexOverlay/Android.bp
+@@ -0,0 +1,14 @@
++//
++// SPDX-FileCopyrightText: 2025 The LineageOS Project
++// SPDX-License-Identifier: Apache-2.0
++//
++
++package {
++    default_applicable_licenses: ["Android-Apache-2.0"],
++}
++
++runtime_resource_overlay {
++    name: "FontGoogleSansFlexOverlay",
++    theme: "FontGoogleSansFlex",
++    product_specific: true,
++}
+diff --git a/fonts/FontGoogleSansFlexOverlay/AndroidManifest.xml b/fonts/FontGoogleSansFlexOverlay/AndroidManifest.xml
+new file mode 100644
+index 0000000000000000000000000000000000000000..525306a3f8b21bf0accc98260c65ae543e117be4
+--- /dev/null
++++ b/fonts/FontGoogleSansFlexOverlay/AndroidManifest.xml
+@@ -0,0 +1,22 @@
++<!--
++    SPDX-FileCopyrightText: 2025 The LineageOS Project
++    SPDX-License-Identifier: Apache-2.0
++-->
++<manifest xmlns:android="http://schemas.android.com/apk/res/android"
++    package="org.lineageos.overlay.font.googlesansflex"
++    android:versionCode="1"
++    android:versionName="1.0">
++
++    <overlay
++        android:targetPackage="android"
++        android:category="android.theme.customization.font"
++        android:priority="1" />
++
++    <application
++        android:hasCode="false"
++        android:label="@string/font_google_sans_flex_overlay">
++        <meta-data
++            android:name="android.theme.customization.REQUIRED_SYSTEM_FONTS"
++            android:value="google-sans-flex,google-sans-flex-medium" />
++    </application>
++</manifest>
+diff --git a/fonts/FontGoogleSansFlexOverlay/res/values/config.xml b/fonts/FontGoogleSansFlexOverlay/res/values/config.xml
+new file mode 100644
+index 0000000000000000000000000000000000000000..77f3ec714783c7286057c40d95a344771cb84f84
+--- /dev/null
++++ b/fonts/FontGoogleSansFlexOverlay/res/values/config.xml
+@@ -0,0 +1,17 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++/**
++ * SPDX-FileCopyrightText: 2025 The LineageOS Project
++ * SPDX-License-Identifier: Apache-2.0
++ */
++-->
++<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
++    <!-- Name of a font family to use for body text. -->
++    <string name="config_bodyFontFamily" translatable="false">google-sans-flex</string>
++    <!-- Name of a font family to use for medium body text. -->
++    <string name="config_bodyFontFamilyMedium" translatable="false">google-sans-flex-medium</string>
++    <!-- Name of a font family to use for headlines. If empty, falls back to platform default -->
++    <string name="config_headlineFontFamily" translatable="false">google-sans-flex</string>
++    <!-- Name of the font family used for system surfaces where the font should use medium weight -->
++    <string name="config_headlineFontFamilyMedium" translatable="false">google-sans-flex-medium</string>
++</resources>
+diff --git a/fonts/FontGoogleSansFlexOverlay/res/values/strings.xml b/fonts/FontGoogleSansFlexOverlay/res/values/strings.xml
+new file mode 100644
+index 0000000000000000000000000000000000000000..532b1bf430556adb98c4d5553f3296e06fa54bd6
+--- /dev/null
++++ b/fonts/FontGoogleSansFlexOverlay/res/values/strings.xml
+@@ -0,0 +1,10 @@
++<!--
++/**
++ * SPDX-FileCopyrightText: 2025 The LineageOS Project
++ * SPDX-License-Identifier: Apache-2.0
++ */
++-->
++<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
++    <!-- Headline / Body font Google Sans Flex overlay -->
++    <string name="font_google_sans_flex_overlay" translatable="false">Google Sans Flex</string>
++</resources>

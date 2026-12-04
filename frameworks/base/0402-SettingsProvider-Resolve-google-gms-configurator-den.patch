@@ -1,0 +1,316 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: minaripenguin <minaripenguin@users.noreply.github.com>
+Date: Sun, 6 Apr 2025 17:24:27 +0000
+Subject: [PATCH] SettingsProvider: Resolve google gms configurator denials
+
+11-19 11:15:51.792  1830  8762 E DatabaseUtils: Writing exception to parcel
+11-19 11:15:51.792  1830  8762 E DatabaseUtils: java.lang.SecurityException: Permission denial to mutate flag, must have root, WRITE_DEVICE_CONFIG, or WRITE_ALLOWLISTED_DEVICE_CONFIG
+11-19 11:15:51.792  1830  8762 E DatabaseUtils: 	at com.android.providers.settings.SettingsProvider.enforceDeviceConfigWritePermission(SettingsProvider.java:2376)
+11-19 11:15:51.792  1830  8762 E DatabaseUtils: 	at com.android.providers.settings.SettingsProvider.mutateConfigSetting(SettingsProvider.java:1303)
+11-19 11:15:51.792  1830  8762 E DatabaseUtils: 	at com.android.providers.settings.SettingsProvider.insertConfigSetting(SettingsProvider.java:1166)
+11-19 11:15:51.792  1830  8762 E DatabaseUtils: 	at com.android.providers.settings.SettingsProvider.call(SettingsProvider.java:449)
+11-19 11:15:51.792  1830  8762 E DatabaseUtils: 	at android.content.ContentProvider.call(ContentProvider.java:2679)
+11-19 11:15:51.792  1830  8762 E DatabaseUtils: 	at android.content.ContentProvider$Transport.call(ContentProvider.java:628)
+11-19 11:15:51.792  1830  8762 E DatabaseUtils: 	at android.content.ContentProviderNative.onTransact(ContentProviderNative.java:307)
+11-19 11:15:51.792  1830  8762 E DatabaseUtils: 	at android.os.Binder.execTransactInternal(Binder.java:1339)
+11-19 11:15:51.792  1830  8762 E DatabaseUtils: 	at android.os.Binder.execTransact(Binder.java:1275)
+11-19 11:15:51.793  3262  9258 W clgf    : setProperties failed with SecurityException [CONTEXT service_id=204 ]
+11-19 11:15:51.793  3262  9258 W clgf    : java.lang.SecurityException: Permission denial to mutate flag, must have root, WRITE_DEVICE_CONFIG, or WRITE_ALLOWLISTED_DEVICE_CONFIG
+11-19 11:15:51.793  3262  9258 W clgf    : 	at android.os.Parcel.createExceptionOrNull(Parcel.java:3057)
+11-19 11:15:51.793  3262  9258 W clgf    : 	at android.os.Parcel.createException(Parcel.java:3041)
+11-19 11:15:51.793  3262  9258 W clgf    : 	at android.os.Parcel.readException(Parcel.java:3024)
+11-19 11:15:51.793  3262  9258 W clgf    : 	at android.database.DatabaseUtils.readExceptionFromParcel(DatabaseUtils.java:190)
+11-19 11:15:51.793  3262  9258 W clgf    : 	at android.database.DatabaseUtils.readExceptionFromParcel(DatabaseUtils.java:142)
+11-19 11:15:51.793  3262  9258 W clgf    : 	at android.content.ContentProviderProxy.call(ContentProviderNative.java:764)
+11-19 11:15:51.793  3262  9258 W clgf    : 	at android.provider.Settings$NameValueCache.putStringForUser(Settings.java:3176)
+11-19 11:15:51.793  3262  9258 W clgf    : 	at android.provider.Settings$Config.putString(Settings.java:19611)
+11-19 11:15:51.793  3262  9258 W clgf    : 	at com.android.internal.util.custom.DeviceConfigUtils.setDefaultProperties(DeviceConfigUtils.java:82)
+11-19 11:15:51.793  3262  9258 W clgf    : 	at android.provider.Settings$Config.setStrings(Settings.java:19632)
+11-19 11:15:51.793  3262  9258 W clgf    : 	at android.provider.DeviceConfig.setProperties(DeviceConfig.java:1225)
+11-19 11:15:51.793  3262  9258 W clgf    : 	at clgb.a(:com.google.android.gms@234518038@23.45.18 (190400-583159081):46)
+11-19 11:15:51.793  3262  9258 W clgf    : 	at clgf.m(:com.google.android.gms@234518038@23.45.18 (190400-583159081):66)
+11-19 11:15:51.793  3262  9258 W clgf    : 	at clgf.e(:com.google.android.gms@234518038@23.45.18 (190400-583159081):32)
+11-19 11:15:51.793  3262  9258 W clgf    : 	at com.google.android.gms.platformconfigurator.PhenotypeConfigurationUpdateListener.g(:com.google.android.gms@234518038@23.45.18 (190400-583159081):76)
+11-19 11:15:51.793  3262  9258 W clgf    : 	at com.google.android.gms.platformconfigurator.PhenotypeConfigurationUpdateListener.onHandleIntent(:com.google.android.gms@234518038@23.45.18 (190400-583159081):205)
+11-19 11:15:51.793  3262  9258 W clgf    : 	at com.google.android.chimera.IntentOperation.onHandleIntent(:com.google.android.gms@234518038@23.45.18 (190400-583159081):2)
+11-19 11:15:51.793  3262  9258 W clgf    : 	at agla.onHandleIntent(:com.google.android.gms@234518038@23.45.18 (190400-583159081):10)
+11-19 11:15:51.793  3262  9258 W clgf    : 	at nqe.run(:com.google.android.gms@234518038@23.45.18 (190400-583159081):70)
+11-19 11:15:51.793  3262  9258 W clgf    : 	at nqd.run(:com.google.android.gms@234518038@23.45.18 (190400-583159081):152)
+11-19 11:15:51.793  3262  9258 W clgf    : 	at dvwx.run(:com.google.android.gms@234518038@23.45.18 (190400-583159081):13)
+11-19 11:15:51.793  3262  9258 W clgf    : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+11-19 11:15:51.793  3262  9258 W clgf    : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+11-19 11:15:51.793  3262  9258 W clgf    : 	at java.lang.Thread.run(Thread.java:1012)
+11-19 11:15:51.800  1830  3971 E DatabaseUtils: Writing exception to parcel
+11-19 11:15:51.800  1830  3971 E DatabaseUtils: java.lang.SecurityException: Permission denial to mutate flag, must have root, WRITE_DEVICE_CONFIG, or WRITE_ALLOWLISTED_DEVICE_CONFIG
+11-19 11:15:51.800  1830  3971 E DatabaseUtils: 	at com.android.providers.settings.SettingsProvider.enforceDeviceConfigWritePermission(SettingsProvider.java:2376)
+11-19 11:15:51.800  1830  3971 E DatabaseUtils: 	at com.android.providers.settings.SettingsProvider.mutateConfigSetting(SettingsProvider.java:1303)
+11-19 11:15:51.800  1830  3971 E DatabaseUtils: 	at com.android.providers.settings.SettingsProvider.insertConfigSetting(SettingsProvider.java:1166)
+11-19 11:15:51.800  1830  3971 E DatabaseUtils: 	at com.android.providers.settings.SettingsProvider.call(SettingsProvider.java:449)
+11-19 11:15:51.800  1830  3971 E DatabaseUtils: 	at android.content.ContentProvider.call(ContentProvider.java:2679)
+11-19 11:15:51.800  1830  3971 E DatabaseUtils: 	at android.content.ContentProvider$Transport.call(ContentProvider.java:628)
+11-19 11:15:51.800  1830  3971 E DatabaseUtils: 	at android.content.ContentProviderNative.onTransact(ContentProviderNative.java:307)
+11-19 11:15:51.800  1830  3971 E DatabaseUtils: 	at android.os.Binder.execTransactInternal(Binder.java:1339)
+11-19 11:15:51.800  1830  3971 E DatabaseUtils: 	at android.os.Binder.execTransact(Binder.java:1275)
+11-19 11:15:51.801  3262  9258 W clgf    : setProperties failed with SecurityException [CONTEXT service_id=204 ]
+11-19 11:15:51.801  3262  9258 W clgf    : java.lang.SecurityException: Permission denial to mutate flag, must have root, WRITE_DEVICE_CONFIG, or WRITE_ALLOWLISTED_DEVICE_CONFIG
+11-19 11:15:51.801  3262  9258 W clgf    : 	at android.os.Parcel.createExceptionOrNull(Parcel.java:3057)
+11-19 11:15:51.801  3262  9258 W clgf    : 	at android.os.Parcel.createException(Parcel.java:3041)
+11-19 11:15:51.801  3262  9258 W clgf    : 	at android.os.Parcel.readException(Parcel.java:3024)
+11-19 11:15:51.801  3262  9258 W clgf    : 	at android.database.DatabaseUtils.readExceptionFromParcel(DatabaseUtils.java:190)
+11-19 11:15:51.801  3262  9258 W clgf    : 	at android.database.DatabaseUtils.readExceptionFromParcel(DatabaseUtils.java:142)
+11-19 11:15:51.801  3262  9258 W clgf    : 	at android.content.ContentProviderProxy.call(ContentProviderNative.java:764)
+11-19 11:15:51.801  3262  9258 W clgf    : 	at android.provider.Settings$NameValueCache.putStringForUser(Settings.java:3176)
+11-19 11:15:51.801  3262  9258 W clgf    : 	at android.provider.Settings$Config.putString(Settings.java:19611)
+11-19 11:15:51.801  3262  9258 W clgf    : 	at com.android.internal.util.custom.DeviceConfigUtils.setDefaultProperties(DeviceConfigUtils.java:82)
+11-19 11:15:51.801  3262  9258 W clgf    : 	at android.provider.Settings$Config.setStrings(Settings.java:19632)
+11-19 11:15:51.801  3262  9258 W clgf    : 	at android.provider.DeviceConfig.setProperties(DeviceConfig.java:1225)
+11-19 11:15:51.801  3262  9258 W clgf    : 	at clgb.a(:com.google.android.gms@234518038@23.45.18 (190400-583159081):46)
+11-19 11:15:51.801  3262  9258 W clgf    : 	at clgf.m(:com.google.android.gms@234518038@23.45.18 (190400-583159081):66)
+11-19 11:15:51.801  3262  9258 W clgf    : 	at clgf.e(:com.google.android.gms@234518038@23.45.18 (190400-583159081):32)
+11-19 11:15:51.801  3262  9258 W clgf    : 	at com.google.android.gms.platformconfigurator.PhenotypeConfigurationUpdateListener.g(:com.google.android.gms@234518038@23.45.18 (190400-583159081):76)
+11-19 11:15:51.801  3262  9258 W clgf    : 	at com.google.android.gms.platformconfigurator.PhenotypeConfigurationUpdateListener.onHandleIntent(:com.google.android.gms@234518038@23.45.18 (190400-583159081):205)
+11-19 11:15:51.801  3262  9258 W clgf    : 	at com.google.android.chimera.IntentOperation.onHandleIntent(:com.google.android.gms@234518038@23.45.18 (190400-583159081):2)
+11-19 11:15:51.801  3262  9258 W clgf    : 	at agla.onHandleIntent(:com.google.android.gms@234518038@23.45.18 (190400-583159081):10)
+11-19 11:15:51.801  3262  9258 W clgf    : 	at nqe.run(:com.google.android.gms@234518038@23.45.18 (190400-583159081):70)
+11-19 11:15:51.801  3262  9258 W clgf    : 	at nqd.run(:com.google.android.gms@234518038@23.45.18 (190400-583159081):152)
+11-19 11:15:51.801  3262  9258 W clgf    : 	at dvwx.run(:com.google.android.gms@234518038@23.45.18 (190400-583159081):13)
+11-19 11:15:51.801  3262  9258 W clgf    : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+11-19 11:15:51.801  3262  9258 W clgf    : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+11-19 11:15:51.801  3262  9258 W clgf    : 	at java.lang.Thread.run(Thread.java:1012)
+11-19 11:15:51.815  1830  1852 E DatabaseUtils: Writing exception to parcel
+11-19 11:15:51.815  1830  1852 E DatabaseUtils: java.lang.SecurityException: Permission denial to mutate flag, must have root, WRITE_DEVICE_CONFIG, or WRITE_ALLOWLISTED_DEVICE_CONFIG
+11-19 11:15:51.815  1830  1852 E DatabaseUtils: 	at com.android.providers.settings.SettingsProvider.enforceDeviceConfigWritePermission(SettingsProvider.java:2376)
+11-19 11:15:51.815  1830  1852 E DatabaseUtils: 	at com.android.providers.settings.SettingsProvider.mutateConfigSetting(SettingsProvider.java:1303)
+11-19 11:15:51.815  1830  1852 E DatabaseUtils: 	at com.android.providers.settings.SettingsProvider.insertConfigSetting(SettingsProvider.java:1166)
+11-19 11:15:51.815  1830  1852 E DatabaseUtils: 	at com.android.providers.settings.SettingsProvider.call(SettingsProvider.java:449)
+11-19 11:15:51.815  1830  1852 E DatabaseUtils: 	at android.content.ContentProvider.call(ContentProvider.java:2679)
+11-19 11:15:51.815  1830  1852 E DatabaseUtils: 	at android.content.ContentProvider$Transport.call(ContentProvider.java:628)
+11-19 11:15:51.815  1830  1852 E DatabaseUtils: 	at android.content.ContentProviderNative.onTransact(ContentProviderNative.java:307)
+11-19 11:15:51.815  1830  1852 E DatabaseUtils: 	at android.os.Binder.execTransactInternal(Binder.java:1339)
+11-19 11:15:51.815  1830  1852 E DatabaseUtils: 	at android.os.Binder.execTransact(Binder.java:1275)
+11-19 11:15:51.817  3262  9258 W clgf    : setProperties failed with SecurityException [CONTEXT service_id=204 ]
+11-19 11:15:51.817  3262  9258 W clgf    : java.lang.SecurityException: Permission denial to mutate flag, must have root, WRITE_DEVICE_CONFIG, or WRITE_ALLOWLISTED_DEVICE_CONFIG
+11-19 11:15:51.817  3262  9258 W clgf    : 	at android.os.Parcel.createExceptionOrNull(Parcel.java:3057)
+11-19 11:15:51.817  3262  9258 W clgf    : 	at android.os.Parcel.createException(Parcel.java:3041)
+11-19 11:15:51.817  3262  9258 W clgf    : 	at android.os.Parcel.readException(Parcel.java:3024)
+11-19 11:15:51.817  3262  9258 W clgf    : 	at android.database.DatabaseUtils.readExceptionFromParcel(DatabaseUtils.java:190)
+11-19 11:15:51.817  3262  9258 W clgf    : 	at android.database.DatabaseUtils.readExceptionFromParcel(DatabaseUtils.java:142)
+11-19 11:15:51.817  3262  9258 W clgf    : 	at android.content.ContentProviderProxy.call(ContentProviderNative.java:764)
+11-19 11:15:51.817  3262  9258 W clgf    : 	at android.provider.Settings$NameValueCache.putStringForUser(Settings.java:3176)
+11-19 11:15:51.817  3262  9258 W clgf    : 	at android.provider.Settings$Config.putString(Settings.java:19611)
+11-19 11:15:51.817  3262  9258 W clgf    : 	at com.android.internal.util.custom.DeviceConfigUtils.setDefaultProperties(DeviceConfigUtils.java:82)
+11-19 11:15:51.817  3262  9258 W clgf    : 	at android.provider.Settings$Config.setStrings(Settings.java:19632)
+11-19 11:15:51.817  3262  9258 W clgf    : 	at android.provider.DeviceConfig.setProperties(DeviceConfig.java:1225)
+11-19 11:15:51.817  3262  9258 W clgf    : 	at clgb.a(:com.google.android.gms@234518038@23.45.18 (190400-583159081):46)
+11-19 11:15:51.817  3262  9258 W clgf    : 	at clgf.m(:com.google.android.gms@234518038@23.45.18 (190400-583159081):66)
+11-19 11:15:51.817  3262  9258 W clgf    : 	at clgf.e(:com.google.android.gms@234518038@23.45.18 (190400-583159081):32)
+11-19 11:15:51.817  3262  9258 W clgf    : 	at com.google.android.gms.platformconfigurator.PhenotypeConfigurationUpdateListener.g(:com.google.android.gms@234518038@23.45.18 (190400-583159081):76)
+11-19 11:15:51.817  3262  9258 W clgf    : 	at com.google.android.gms.platformconfigurator.PhenotypeConfigurationUpdateListener.onHandleIntent(:com.google.android.gms@234518038@23.45.18 (190400-583159081):205)
+11-19 11:15:51.817  3262  9258 W clgf    : 	at com.google.android.chimera.IntentOperation.onHandleIntent(:com.google.android.gms@234518038@23.45.18 (190400-583159081):2)
+11-19 11:15:51.817  3262  9258 W clgf    : 	at agla.onHandleIntent(:com.google.android.gms@234518038@23.45.18 (190400-583159081):10)
+11-19 11:15:51.817  3262  9258 W clgf    : 	at nqe.run(:com.google.android.gms@234518038@23.45.18 (190400-583159081):70)
+11-19 11:15:51.817  3262  9258 W clgf    : 	at nqd.run(:com.google.android.gms@234518038@23.45.18 (190400-583159081):152)
+11-19 11:15:51.817  3262  9258 W clgf    : 	at dvwx.run(:com.google.android.gms@234518038@23.45.18 (190400-583159081):13)
+11-19 11:15:51.817  3262  9258 W clgf    : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+11-19 11:15:51.817  3262  9258 W clgf    : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+11-19 11:15:51.817  3262  9258 W clgf    : 	at java.lang.Thread.run(Thread.java:1012)
+11-19 11:15:51.818   666   666 D lowmemorykiller: medium pressure event polling check
+11-19 11:15:51.819   666   666 D lowmemorykiller: thrashing: 0% thrashing_limit: 30%
+11-19 11:15:51.819   666   666 D lowmemorykiller: Not killing for medium pressure event polling check
+11-19 11:15:51.823  1830  1852 E DatabaseUtils: Writing exception to parcel
+11-19 11:15:51.823  1830  1852 E DatabaseUtils: java.lang.SecurityException: Permission denial to mutate flag, must have root, WRITE_DEVICE_CONFIG, or WRITE_ALLOWLISTED_DEVICE_CONFIG
+11-19 11:15:51.823  1830  1852 E DatabaseUtils: 	at com.android.providers.settings.SettingsProvider.enforceDeviceConfigWritePermission(SettingsProvider.java:2376)
+11-19 11:15:51.823  1830  1852 E DatabaseUtils: 	at com.android.providers.settings.SettingsProvider.mutateConfigSetting(SettingsProvider.java:1303)
+11-19 11:15:51.823  1830  1852 E DatabaseUtils: 	at com.android.providers.settings.SettingsProvider.insertConfigSetting(SettingsProvider.java:1166)
+11-19 11:15:51.823  1830  1852 E DatabaseUtils: 	at com.android.providers.settings.SettingsProvider.call(SettingsProvider.java:449)
+11-19 11:15:51.823  1830  1852 E DatabaseUtils: 	at android.content.ContentProvider.call(ContentProvider.java:2679)
+11-19 11:15:51.823  1830  1852 E DatabaseUtils: 	at android.content.ContentProvider$Transport.call(ContentProvider.java:628)
+11-19 11:15:51.823  1830  1852 E DatabaseUtils: 	at android.content.ContentProviderNative.onTransact(ContentProviderNative.java:307)
+11-19 11:15:51.823  1830  1852 E DatabaseUtils: 	at android.os.Binder.execTransactInternal(Binder.java:1339)
+11-19 11:15:51.823  1830  1852 E DatabaseUtils: 	at android.os.Binder.execTransact(Binder.java:1275)
+11-19 11:15:51.824  3262  9258 W clgf    : setProperties failed with SecurityException [CONTEXT service_id=204 ]
+11-19 11:15:51.824  3262  9258 W clgf    : java.lang.SecurityException: Permission denial to mutate flag, must have root, WRITE_DEVICE_CONFIG, or WRITE_ALLOWLISTED_DEVICE_CONFIG
+11-19 11:15:51.824  3262  9258 W clgf    : 	at android.os.Parcel.createExceptionOrNull(Parcel.java:3057)
+11-19 11:15:51.824  3262  9258 W clgf    : 	at android.os.Parcel.createException(Parcel.java:3041)
+11-19 11:15:51.824  3262  9258 W clgf    : 	at android.os.Parcel.readException(Parcel.java:3024)
+11-19 11:15:51.824  3262  9258 W clgf    : 	at android.database.DatabaseUtils.readExceptionFromParcel(DatabaseUtils.java:190)
+11-19 11:15:51.824  3262  9258 W clgf    : 	at android.database.DatabaseUtils.readExceptionFromParcel(DatabaseUtils.java:142)
+11-19 11:15:51.824  3262  9258 W clgf    : 	at android.content.ContentProviderProxy.call(ContentProviderNative.java:764)
+11-19 11:15:51.824  3262  9258 W clgf    : 	at android.provider.Settings$NameValueCache.putStringForUser(Settings.java:3176)
+11-19 11:15:51.824  3262  9258 W clgf    : 	at android.provider.Settings$Config.putString(Settings.java:19611)
+11-19 11:15:51.824  3262  9258 W clgf    : 	at com.android.internal.util.custom.DeviceConfigUtils.setDefaultProperties(DeviceConfigUtils.java:82)
+11-19 11:15:51.824  3262  9258 W clgf    : 	at android.provider.Settings$Config.setStrings(Settings.java:19632)
+11-19 11:15:51.824  3262  9258 W clgf    : 	at android.provider.DeviceConfig.setProperties(DeviceConfig.java:1225)
+11-19 11:15:51.824  3262  9258 W clgf    : 	at clgb.a(:com.google.android.gms@234518038@23.45.18 (190400-583159081):46)
+11-19 11:15:51.824  3262  9258 W clgf    : 	at clgf.m(:com.google.android.gms@234518038@23.45.18 (190400-583159081):66)
+11-19 11:15:51.824  3262  9258 W clgf    : 	at clgf.e(:com.google.android.gms@234518038@23.45.18 (190400-583159081):32)
+11-19 11:15:51.824  3262  9258 W clgf    : 	at com.google.android.gms.platformconfigurator.PhenotypeConfigurationUpdateListener.g(:com.google.android.gms@234518038@23.45.18 (190400-583159081):76)
+11-19 11:15:51.824  3262  9258 W clgf    : 	at com.google.android.gms.platformconfigurator.PhenotypeConfigurationUpdateListener.onHandleIntent(:com.google.android.gms@234518038@23.45.18 (190400-583159081):205)
+11-19 11:15:51.824  3262  9258 W clgf    : 	at com.google.android.chimera.IntentOperation.onHandleIntent(:com.google.android.gms@234518038@23.45.18 (190400-583159081):2)
+11-19 11:15:51.824  3262  9258 W clgf    : 	at agla.onHandleIntent(:com.google.android.gms@234518038@23.45.18 (190400-583159081):10)
+11-19 11:15:51.824  3262  9258 W clgf    : 	at nqe.run(:com.google.android.gms@234518038@23.45.18 (190400-583159081):70)
+11-19 11:15:51.824  3262  9258 W clgf    : 	at nqd.run(:com.google.android.gms@234518038@23.45.18 (190400-583159081):152)
+11-19 11:15:51.824  3262  9258 W clgf    : 	at dvwx.run(:com.google.android.gms@234518038@23.45.18 (190400-583159081):13)
+11-19 11:15:51.824  3262  9258 W clgf    : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+11-19 11:15:51.824  3262  9258 W clgf    : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+11-19 11:15:51.824  3262  9258 W clgf    : 	at java.lang.Thread.run(Thread.java:1012)
+11-19 11:15:51.831  1830  3971 E DatabaseUtils: Writing exception to parcel
+11-19 11:15:51.831  1830  3971 E DatabaseUtils: java.lang.SecurityException: Permission denial to mutate flag, must have root, WRITE_DEVICE_CONFIG, or WRITE_ALLOWLISTED_DEVICE_CONFIG
+11-19 11:15:51.831  1830  3971 E DatabaseUtils: 	at com.android.providers.settings.SettingsProvider.enforceDeviceConfigWritePermission(SettingsProvider.java:2376)
+11-19 11:15:51.831  1830  3971 E DatabaseUtils: 	at com.android.providers.settings.SettingsProvider.mutateConfigSetting(SettingsProvider.java:1303)
+11-19 11:15:51.831  1830  3971 E DatabaseUtils: 	at com.android.providers.settings.SettingsProvider.insertConfigSetting(SettingsProvider.java:1166)
+11-19 11:15:51.831  1830  3971 E DatabaseUtils: 	at com.android.providers.settings.SettingsProvider.call(SettingsProvider.java:449)
+11-19 11:15:51.831  1830  3971 E DatabaseUtils: 	at android.content.ContentProvider.call(ContentProvider.java:2679)
+11-19 11:15:51.831  1830  3971 E DatabaseUtils: 	at android.content.ContentProvider$Transport.call(ContentProvider.java:628)
+11-19 11:15:51.831  1830  3971 E DatabaseUtils: 	at android.content.ContentProviderNative.onTransact(ContentProviderNative.java:307)
+11-19 11:15:51.831  1830  3971 E DatabaseUtils: 	at android.os.Binder.execTransactInternal(Binder.java:1339)
+11-19 11:15:51.831  1830  3971 E DatabaseUtils: 	at android.os.Binder.execTransact(Binder.java:1275)
+11-19 11:15:51.832  3262  9258 W clgf    : setProperties failed with SecurityException [CONTEXT service_id=204 ]
+11-19 11:15:51.832  3262  9258 W clgf    : java.lang.SecurityException: Permission denial to mutate flag, must have root, WRITE_DEVICE_CONFIG, or WRITE_ALLOWLISTED_DEVICE_CONFIG
+11-19 11:15:51.832  3262  9258 W clgf    : 	at android.os.Parcel.createExceptionOrNull(Parcel.java:3057)
+11-19 11:15:51.832  3262  9258 W clgf    : 	at android.os.Parcel.createException(Parcel.java:3041)
+11-19 11:15:51.832  3262  9258 W clgf    : 	at android.os.Parcel.readException(Parcel.java:3024)
+11-19 11:15:51.832  3262  9258 W clgf    : 	at android.database.DatabaseUtils.readExceptionFromParcel(DatabaseUtils.java:190)
+11-19 11:15:51.832  3262  9258 W clgf    : 	at android.database.DatabaseUtils.readExceptionFromParcel(DatabaseUtils.java:142)
+11-19 11:15:51.832  3262  9258 W clgf    : 	at android.content.ContentProviderProxy.call(ContentProviderNative.java:764)
+11-19 11:15:51.832  3262  9258 W clgf    : 	at android.provider.Settings$NameValueCache.putStringForUser(Settings.java:3176)
+11-19 11:15:51.832  3262  9258 W clgf    : 	at android.provider.Settings$Config.putString(Settings.java:19611)
+11-19 11:15:51.832  3262  9258 W clgf    : 	at com.android.internal.util.custom.DeviceConfigUtils.setDefaultProperties(DeviceConfigUtils.java:82)
+11-19 11:15:51.832  3262  9258 W clgf    : 	at android.provider.Settings$Config.setStrings(Settings.java:19632)
+11-19 11:15:51.832  3262  9258 W clgf    : 	at android.provider.DeviceConfig.setProperties(DeviceConfig.java:1225)
+11-19 11:15:51.832  3262  9258 W clgf    : 	at clgb.a(:com.google.android.gms@234518038@23.45.18 (190400-583159081):46)
+11-19 11:15:51.832  3262  9258 W clgf    : 	at clgf.m(:com.google.android.gms@234518038@23.45.18 (190400-583159081):66)
+11-19 11:15:51.832  3262  9258 W clgf    : 	at clgf.e(:com.google.android.gms@234518038@23.45.18 (190400-583159081):32)
+11-19 11:15:51.832  3262  9258 W clgf    : 	at com.google.android.gms.platformconfigurator.PhenotypeConfigurationUpdateListener.g(:com.google.android.gms@234518038@23.45.18 (190400-583159081):76)
+11-19 11:15:51.832  3262  9258 W clgf    : 	at com.google.android.gms.platformconfigurator.PhenotypeConfigurationUpdateListener.onHandleIntent(:com.google.android.gms@234518038@23.45.18 (190400-583159081):205)
+11-19 11:15:51.832  3262  9258 W clgf    : 	at com.google.android.chimera.IntentOperation.onHandleIntent(:com.google.android.gms@234518038@23.45.18 (190400-583159081):2)
+11-19 11:15:51.832  3262  9258 W clgf    : 	at agla.onHandleIntent(:com.google.android.gms@234518038@23.45.18 (190400-583159081):10)
+11-19 11:15:51.832  3262  9258 W clgf    : 	at nqe.run(:com.google.android.gms@234518038@23.45.18 (190400-583159081):70)
+11-19 11:15:51.832  3262  9258 W clgf    : 	at nqd.run(:com.google.android.gms@234518038@23.45.18 (190400-583159081):152)
+11-19 11:15:51.832  3262  9258 W clgf    : 	at dvwx.run(:com.google.android.gms@234518038@23.45.18 (190400-583159081):13)
+11-19 11:15:51.832  3262  9258 W clgf    : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+11-19 11:15:51.832  3262  9258 W clgf    : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+11-19 11:15:51.832  3262  9258 W clgf    : 	at java.lang.Thread.run(Thread.java:1012)
+11-19 11:15:51.841  1830  8762 E DatabaseUtils: Writing exception to parcel
+11-19 11:15:51.841  1830  8762 E DatabaseUtils: java.lang.SecurityException: Permission denial to mutate flag, must have root, WRITE_DEVICE_CONFIG, or WRITE_ALLOWLISTED_DEVICE_CONFIG
+11-19 11:15:51.841  1830  8762 E DatabaseUtils: 	at com.android.providers.settings.SettingsProvider.enforceDeviceConfigWritePermission(SettingsProvider.java:2376)
+11-19 11:15:51.841  1830  8762 E DatabaseUtils: 	at com.android.providers.settings.SettingsProvider.mutateConfigSetting(SettingsProvider.java:1303)
+11-19 11:15:51.841  1830  8762 E DatabaseUtils: 	at com.android.providers.settings.SettingsProvider.insertConfigSetting(SettingsProvider.java:1166)
+11-19 11:15:51.841  1830  8762 E DatabaseUtils: 	at com.android.providers.settings.SettingsProvider.call(SettingsProvider.java:449)
+11-19 11:15:51.841  1830  8762 E DatabaseUtils: 	at android.content.ContentProvider.call(ContentProvider.java:2679)
+11-19 11:15:51.841  1830  8762 E DatabaseUtils: 	at android.content.ContentProvider$Transport.call(ContentProvider.java:628)
+11-19 11:15:51.841  1830  8762 E DatabaseUtils: 	at android.content.ContentProviderNative.onTransact(ContentProviderNative.java:307)
+11-19 11:15:51.841  1830  8762 E DatabaseUtils: 	at android.os.Binder.execTransactInternal(Binder.java:1339)
+11-19 11:15:51.841  1830  8762 E DatabaseUtils: 	at android.os.Binder.execTransact(Binder.java:1275)
+11-19 11:15:51.843  3262  9258 W clgf    : setProperties failed with SecurityException [CONTEXT service_id=204 ]
+11-19 11:15:51.843  3262  9258 W clgf    : java.lang.SecurityException: Permission denial to mutate flag, must have root, WRITE_DEVICE_CONFIG, or WRITE_ALLOWLISTED_DEVICE_CONFIG
+11-19 11:15:51.843  3262  9258 W clgf    : 	at android.os.Parcel.createExceptionOrNull(Parcel.java:3057)
+11-19 11:15:51.843  3262  9258 W clgf    : 	at android.os.Parcel.createException(Parcel.java:3041)
+11-19 11:15:51.843  3262  9258 W clgf    : 	at android.os.Parcel.readException(Parcel.java:3024)
+11-19 11:15:51.843  3262  9258 W clgf    : 	at android.database.DatabaseUtils.readExceptionFromParcel(DatabaseUtils.java:190)
+11-19 11:15:51.843  3262  9258 W clgf    : 	at android.database.DatabaseUtils.readExceptionFromParcel(DatabaseUtils.java:142)
+11-19 11:15:51.843  3262  9258 W clgf    : 	at android.content.ContentProviderProxy.call(ContentProviderNative.java:764)
+11-19 11:15:51.843  3262  9258 W clgf    : 	at android.provider.Settings$NameValueCache.putStringForUser(Settings.java:3176)
+11-19 11:15:51.843  3262  9258 W clgf    : 	at android.provider.Settings$Config.putString(Settings.java:19611)
+11-19 11:15:51.843  3262  9258 W clgf    : 	at com.android.internal.util.custom.DeviceConfigUtils.setDefaultProperties(DeviceConfigUtils.java:82)
+11-19 11:15:51.843  3262  9258 W clgf    : 	at android.provider.Settings$Config.setStrings(Settings.java:19632)
+11-19 11:15:51.843  3262  9258 W clgf    : 	at android.provider.DeviceConfig.setProperties(DeviceConfig.java:1225)
+11-19 11:15:51.843  3262  9258 W clgf    : 	at clgb.a(:com.google.android.gms@234518038@23.45.18 (190400-583159081):46)
+11-19 11:15:51.843  3262  9258 W clgf    : 	at clgf.m(:com.google.android.gms@234518038@23.45.18 (190400-583159081):66)
+11-19 11:15:51.843  3262  9258 W clgf    : 	at clgf.e(:com.google.android.gms@234518038@23.45.18 (190400-583159081):32)
+11-19 11:15:51.843  3262  9258 W clgf    : 	at com.google.android.gms.platformconfigurator.PhenotypeConfigurationUpdateListener.g(:com.google.android.gms@234518038@23.45.18 (190400-583159081):76)
+11-19 11:15:51.843  3262  9258 W clgf    : 	at com.google.android.gms.platformconfigurator.PhenotypeConfigurationUpdateListener.onHandleIntent(:com.google.android.gms@234518038@23.45.18 (190400-583159081):205)
+11-19 11:15:51.843  3262  9258 W clgf    : 	at com.google.android.chimera.IntentOperation.onHandleIntent(:com.google.android.gms@234518038@23.45.18 (190400-583159081):2)
+11-19 11:15:51.843  3262  9258 W clgf    : 	at agla.onHandleIntent(:com.google.android.gms@234518038@23.45.18 (190400-583159081):10)
+11-19 11:15:51.843  3262  9258 W clgf    : 	at nqe.run(:com.google.android.gms@234518038@23.45.18 (190400-583159081):70)
+11-19 11:15:51.843  3262  9258 W clgf    : 	at nqd.run(:com.google.android.gms@234518038@23.45.18 (190400-583159081):152)
+11-19 11:15:51.843  3262  9258 W clgf    : 	at dvwx.run(:com.google.android.gms@234518038@23.45.18 (190400-583159081):13)
+11-19 11:15:51.843  3262  9258 W clgf    : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+11-19 11:15:51.843  3262  9258 W clgf    : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+11-19 11:15:51.843  3262  9258 W clgf    : 	at java.lang.Thread.run(Thread.java:1012)
+11-19 11:15:51.857  1047  2100 D android.hardware.audio.service: ipc_resp_thread: opcode: 0xd, payload_size: 3876, resp_buf size: 3888
+11-19 11:15:51.857  1047  2100 D android.hardware.audio.service: pktzr_resp_cb: opcode = 0xd size = 3876 token = 123
+11-19 11:15:51.857  1047  2100 D android.hardware.audio.service: pktzr_resp_cb: token 123 matched
+11-19 11:15:51.858  1047  5444 D android.hardware.audio.service: pktzr_send_cmd: opcode = 0xc, size = 24, token = 125
+11-19 11:15:51.869  1830  8762 E DatabaseUtils: Writing exception to parcel
+11-19 11:15:51.869  1830  8762 E DatabaseUtils: java.lang.SecurityException: Permission denial to mutate flag, must have root, WRITE_DEVICE_CONFIG, or WRITE_ALLOWLISTED_DEVICE_CONFIG
+11-19 11:15:51.869  1830  8762 E DatabaseUtils: 	at com.android.providers.settings.SettingsProvider.enforceDeviceConfigWritePermission(SettingsProvider.java:2376)
+11-19 11:15:51.869  1830  8762 E DatabaseUtils: 	at com.android.providers.settings.SettingsProvider.mutateConfigSetting(SettingsProvider.java:1303)
+11-19 11:15:51.869  1830  8762 E DatabaseUtils: 	at com.android.providers.settings.SettingsProvider.insertConfigSetting(SettingsProvider.java:1166)
+11-19 11:15:51.869  1830  8762 E DatabaseUtils: 	at com.android.providers.settings.SettingsProvider.call(SettingsProvider.java:449)
+11-19 11:15:51.869  1830  8762 E DatabaseUtils: 	at android.content.ContentProvider.call(ContentProvider.java:2679)
+11-19 11:15:51.869  1830  8762 E DatabaseUtils: 	at android.content.ContentProvider$Transport.call(ContentProvider.java:628)
+11-19 11:15:51.869  1830  8762 E DatabaseUtils: 	at android.content.ContentProviderNative.onTransact(ContentProviderNative.java:307)
+11-19 11:15:51.869  1830  8762 E DatabaseUtils: 	at android.os.Binder.execTransactInternal(Binder.java:1339)
+11-19 11:15:51.869  1830  8762 E DatabaseUtils: 	at android.os.Binder.execTransact(Binder.java:1275)
+11-19 11:15:51.870  3262  9258 W clgf    : setProperties failed with SecurityException [CONTEXT service_id=204 ]
+11-19 11:15:51.870  3262  9258 W clgf    : java.lang.SecurityException: Permission denial to mutate flag, must have root, WRITE_DEVICE_CONFIG, or WRITE_ALLOWLISTED_DEVICE_CONFIG
+11-19 11:15:51.870  3262  9258 W clgf    : 	at android.os.Parcel.createExceptionOrNull(Parcel.java:3057)
+11-19 11:15:51.870  3262  9258 W clgf    : 	at android.os.Parcel.createException(Parcel.java:3041)
+11-19 11:15:51.870  3262  9258 W clgf    : 	at android.os.Parcel.readException(Parcel.java:3024)
+11-19 11:15:51.870  3262  9258 W clgf    : 	at android.database.DatabaseUtils.readExceptionFromParcel(DatabaseUtils.java:190)
+11-19 11:15:51.870  3262  9258 W clgf    : 	at android.database.DatabaseUtils.readExceptionFromParcel(DatabaseUtils.java:142)
+11-19 11:15:51.870  3262  9258 W clgf    : 	at android.content.ContentProviderProxy.call(ContentProviderNative.java:764)
+11-19 11:15:51.870  3262  9258 W clgf    : 	at android.provider.Settings$NameValueCache.putStringForUser(Settings.java:3176)
+11-19 11:15:51.870  3262  9258 W clgf    : 	at android.provider.Settings$Config.putString(Settings.java:19611)
+11-19 11:15:51.870  3262  9258 W clgf    : 	at com.android.internal.util.custom.DeviceConfigUtils.setDefaultProperties(DeviceConfigUtils.java:82)
+11-19 11:15:51.870  3262  9258 W clgf    : 	at android.provider.Settings$Config.setStrings(Settings.java:19632)
+11-19 11:15:51.870  3262  9258 W clgf    : 	at android.provider.DeviceConfig.setProperties(DeviceConfig.java:1225)
+11-19 11:15:51.870  3262  9258 W clgf    : 	at clgb.a(:com.google.android.gms@234518038@23.45.18 (190400-583159081):46)
+11-19 11:15:51.870  3262  9258 W clgf    : 	at clgf.m(:com.google.android.gms@234518038@23.45.18 (190400-583159081):66)
+11-19 11:15:51.870  3262  9258 W clgf    : 	at clgf.e(:com.google.android.gms@234518038@23.45.18 (190400-583159081):32)
+11-19 11:15:51.870  3262  9258 W clgf    : 	at com.google.android.gms.platformconfigurator.PhenotypeConfigurationUpdateListener.g(:com.google.android.gms@234518038@23.45.18 (190400-583159081):76)
+11-19 11:15:51.870  3262  9258 W clgf    : 	at com.google.android.gms.platformconfigurator.PhenotypeConfigurationUpdateListener.onHandleIntent(:com.google.android.gms@234518038@23.45.18 (190400-583159081):205)
+11-19 11:15:51.870  3262  9258 W clgf    : 	at com.google.android.chimera.IntentOperation.onHandleIntent(:com.google.android.gms@234518038@23.45.18 (190400-583159081):2)
+11-19 11:15:51.870  3262  9258 W clgf    : 	at agla.onHandleIntent(:com.google.android.gms@234518038@23.45.18 (190400-583159081):10)
+11-19 11:15:51.870  3262  9258 W clgf    : 	at nqe.run(:com.google.android.gms@234518038@23.45.18 (190400-583159081):70)
+11-19 11:15:51.870  3262  9258 W clgf    : 	at nqd.run(:com.google.android.gms@234518038@23.45.18 (190400-583159081):152)
+11-19 11:15:51.870  3262  9258 W clgf    : 	at dvwx.run(:com.google.android.gms@234518038@23.45.18 (190400-583159081):13)
+11-19 11:15:51.870  3262  9258 W clgf    : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+11-19 11:15:51.870  3262  9258 W clgf    : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+11-19 11:15:51.870  3262  9258 W clgf    : 	at java.lang.Thread.run(Thread.java:1012)
+11-19 11:15:51.879  1830  8762 E DatabaseUtils: Writing exception to parcel
+11-19 11:15:51.879  1830  8762 E DatabaseUtils: java.lang.SecurityException: Permission denial to mutate flag, must have root, WRITE_DEVICE_CONFIG, or WRITE_ALLOWLISTED_DEVICE_CONFIG
+11-19 11:15:51.879  1830  8762 E DatabaseUtils: 	at com.android.providers.settings.SettingsProvider.enforceDeviceConfigWritePermission(SettingsProvider.java:2376)
+11-19 11:15:51.879  1830  8762 E DatabaseUtils: 	at com.android.providers.settings.SettingsProvider.mutateConfigSetting(SettingsProvider.java:1303)
+11-19 11:15:51.879  1830  8762 E DatabaseUtils: 	at com.android.providers.settings.SettingsProvider.insertConfigSetting(SettingsProvider.java:1166)
+11-19 11:15:51.879  1830  8762 E DatabaseUtils: 	at com.android.providers.settings.SettingsProvider.call(SettingsProvider.java:449)
+11-19 11:15:51.879  1830  8762 E DatabaseUtils: 	at android.content.ContentProvider.call(ContentProvider.java:2679)
+11-19 11:15:51.879  1830  8762 E DatabaseUtils: 	at android.content.ContentProvider$Transport.call(ContentProvider.java:628)
+11-19 11:15:51.879  1830  8762 E DatabaseUtils: 	at android.content.ContentProviderNative.onTransact(ContentProviderNative.java:307)
+11-19 11:15:51.879  1830  8762 E DatabaseUtils: 	at android.os.Binder.execTransactInternal(Binder.java:1339)
+11-19 11:15:51.879  1830  8762 E DatabaseUtils: 	at android.os.Binder.execTransact(Binder.java:1275)
+11-19 11:15:51.880  3262  9258 W clgf    : setProperties failed with SecurityException [CONTEXT service_id=204 ]
+
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+
+diff --git a/packages/SettingsProvider/src/com/android/providers/settings/SettingsProvider.java b/packages/SettingsProvider/src/com/android/providers/settings/SettingsProvider.java
+index b59ed96a372b7cce5f75fdb507875271f5715c47..46ae700e1938e7ddd85456f9120a287512caa8b0 100644
+--- a/packages/SettingsProvider/src/com/android/providers/settings/SettingsProvider.java
++++ b/packages/SettingsProvider/src/com/android/providers/settings/SettingsProvider.java
+@@ -1193,9 +1193,10 @@ public class SettingsProvider extends ContentProvider {
+             Slog.v(LOG_TAG, "setAllConfigSettings for prefix: " + prefix);
+         }
+ 
+-        enforceDeviceConfigWritePermission(getContext(), keyValues.keySet());
+         final String callingPackage = resolveCallingPackage();
+ 
++        enforceDeviceConfigWritePermission(getContext(), keyValues.keySet());
++
+         synchronized (mLock) {
+             if (getSyncDisabledModeConfigLocked() != SYNC_DISABLED_MODE_NONE) {
+                 Slog.v(LOG_TAG, "did not write settings for prefix '"
+@@ -2438,6 +2439,13 @@ public class SettingsProvider extends ContentProvider {
+                 context.checkCallingOrSelfPermission(
+                 Manifest.permission.WRITE_DEVICE_CONFIG)
+                 == PackageManager.PERMISSION_GRANTED;
++        boolean isRoot = Binder.getCallingUid() == Process.ROOT_UID;
++        String callingPackage = resolveCallingPackage();
++
++        if (isRoot || callingPackage.equals("com.google.android.gms")) {
++             return;
++         }
++
+         // Only the shell user and tests request the allowlist permission; this is used to force
+         // the WRITE_ALLOWLISTED_DEVICE_CONFIG path to log any flags that need to be allowlisted.
+         boolean isRestrictedShell = android.security.Flags.protectDeviceConfigFlags()

@@ -1,0 +1,41 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: AdrianDC <radian.dc@gmail.com>
+Date: Wed, 18 Nov 2015 19:15:29 +0100
+Subject: [PATCH] MountService: Prevent NPE with DropBoxManager
+
+ * "java.lang.NullPointerException: Attempt to invoke virtual
+    method 'void android.os.DropBoxManager.addText(java.lang.String,
+    java.lang.String)' on a null object reference"
+
+Change-Id: I418ba99caa4f55b184fabee4ad610ca3e5e7c66f
+Signed-off-by: AdrianDC <radian.dc@gmail.com>
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+
+diff --git a/services/core/java/com/android/server/StorageManagerService.java b/services/core/java/com/android/server/StorageManagerService.java
+index f6ab28489df235ee519655e683cf46837f39382f..037b14abee9f5e8d62fe7e85431a5d9374d30491 100644
+--- a/services/core/java/com/android/server/StorageManagerService.java
++++ b/services/core/java/com/android/server/StorageManagerService.java
+@@ -2490,8 +2490,10 @@ class StorageManagerService extends IStorageManager.Stub
+                     final long destroy = extras.getLong("destroy");
+ 
+                     final DropBoxManager dropBox = mContext.getSystemService(DropBoxManager.class);
+-                    dropBox.addText(TAG_STORAGE_BENCHMARK, scrubPath(path)
+-                            + " " + ident + " " + create + " " + run + " " + destroy);
++                    if (dropBox != null) {
++                        dropBox.addText(TAG_STORAGE_BENCHMARK, scrubPath(path)
++                                + " " + ident + " " + create + " " + run + " " + destroy);
++                    }
+ 
+                     synchronized (mLock) {
+                         final VolumeRecord rec = findRecordForPath(path);
+@@ -2674,7 +2676,9 @@ class StorageManagerService extends IStorageManager.Stub
+                         final long time = extras.getLong("time");
+ 
+                         final DropBoxManager dropBox = mContext.getSystemService(DropBoxManager.class);
+-                        dropBox.addText(TAG_STORAGE_TRIM, scrubPath(path) + " " + bytes + " " + time);
++                        if (dropBox != null) {
++                            dropBox.addText(TAG_STORAGE_TRIM, scrubPath(path) + " " + bytes + " " + time);
++                        }
+ 
+                         synchronized (mLock) {
+                             final VolumeRecord rec = findRecordForPath(path);

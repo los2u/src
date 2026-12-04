@@ -1,0 +1,21 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Jabiyeff <cebiyevanar@gmail.com>
+Date: Thu, 15 Apr 2021 12:22:21 +0400
+Subject: [PATCH] updater_app: Address cache_file denials
+
+crdroid.updater: type=1400 audit(0.0:3984): avc: denied { create } for name="uncrypt_file" scontext=u:r:updater_app:s0:c512,c768 tcontext=u:object_r:cache_file:s0:c512,c768 tclass=file permissive=0 app=com.crdroid.updater
+
+Signed-off-by: Jabiyeff <cebiyevanar@gmail.com>
+
+diff --git a/common/private/updater_app.te b/common/private/updater_app.te
+index 250ce04295adf8cb87808d695a560e38691913ea..e0ad466b1fc78a4fcfb86eec2272a3e359dd3aba 100644
+--- a/common/private/updater_app.te
++++ b/common/private/updater_app.te
+@@ -15,6 +15,7 @@ allow updater_app app_data_file:dir create_dir_perms;
+ allow updater_app app_data_file:{ file lnk_file } create_file_perms;
+ 
+ allow updater_app cache_file:dir rw_dir_perms;
++allow updater_app cache_file:file create_file_perms;
+ 
+ allow updater_app cache_recovery_file:dir rw_dir_perms;
+ allow updater_app cache_recovery_file:file create_file_perms;

@@ -1,0 +1,23 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Danny Lin <danny@kdrag0n.dev>
+Date: Fri, 9 May 2025 18:19:46 +0800
+Subject: [PATCH] config_progress_background_tint: Use accent color for
+ progress bar background
+
+This matches the stock Pixel style and makes progress bars look more
+integrated, since the active (foreground) part is using the accent
+color.
+
+Change-Id: Ife7a79a390f6f9bdb2fd76722cd39adcfc182da1
+
+diff --git a/core/res/res/color/config_progress_background_tint.xml b/core/res/res/color/config_progress_background_tint.xml
+index b086e20bf161928b6f39ee377cef0be152bcb3af..dfc914e76c8d04f9262aa7d5d1d1b71af9ab38b8 100644
+--- a/core/res/res/color/config_progress_background_tint.xml
++++ b/core/res/res/color/config_progress_background_tint.xml
+@@ -15,5 +15,5 @@
+ -->
+ 
+ <selector xmlns:android="http://schemas.android.com/apk/res/android">
+-    <item android:color="?attr/colorControlNormal" />
++    <item android:color="?attr/colorControlActivated" />
+ </selector>

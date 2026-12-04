@@ -1,0 +1,31 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: "kuowei.li" <Kuowei.li@mediatek.com>
+Date: Wed, 16 Jul 2025 10:02:14 +0800
+Subject: [PATCH] audio: fix incorrect preferred device.
+
+Preferred device list not checked before removing strategy, leading to
+incorrect routing.
+Check if preferred devices list is empty before removing strategy to
+ensure correct routing.
+
+Bug: 432169876
+Test: manual
+Change-Id: Icf0e34d3e272dc55a67b788bd1363a4305775461
+
+diff --git a/services/core/java/com/android/server/media/AudioManagerRouteController.java b/services/core/java/com/android/server/media/AudioManagerRouteController.java
+index 2686f2b30d27063c788a6145f8dfde750d7fee6e..b9027cff6948c6553aeba6a09230ed4370b6dd4d 100644
+--- a/services/core/java/com/android/server/media/AudioManagerRouteController.java
++++ b/services/core/java/com/android/server/media/AudioManagerRouteController.java
+@@ -584,7 +584,11 @@ import java.util.Objects;
+                     // that the default routing logic from the audio framework kicks in. As a result
+                     // of this, when the user connects a bluetooth device or a wired headset, the
+                     // new device becomes the active route, which is the traditional behavior.
+-                    mAudioManager.removePreferredDeviceForStrategy(mStrategyForMedia);
++                    List<AudioDeviceAttributes> preferredDevices =
++                    mAudioManager.getPreferredDevicesForStrategy(mStrategyForMedia);
++                    if (preferredDevices.isEmpty()) {
++                        mAudioManager.removePreferredDeviceForStrategy(mStrategyForMedia);
++                     }
+                     rebuildAvailableRoutesAndNotify();
+                     break;
+                 }

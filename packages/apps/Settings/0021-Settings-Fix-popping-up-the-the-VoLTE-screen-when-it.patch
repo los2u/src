@@ -1,0 +1,31 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: pengfeix <quic_pengfeix@quicinc.com>
+Date: Thu, 8 May 2025 14:55:30 +0800
+Subject: [PATCH] Settings: Fix popping up the the VoLTE screen when it's
+ disabled by the carrier
+
+- If only has the default carrier config just return, to
+  avoid popping up the the VoLTE screen when it's disabled
+  by the carrier.
+
+Bug: 332647055
+Test: manual
+Flag: NONE bugfix
+Google: 3481415
+Change-Id: I71bc02f5044535d48726a531e36d57df73bc0f5f
+
+diff --git a/src/com/android/settings/network/telephony/Enhanced4gBasePreferenceController.java b/src/com/android/settings/network/telephony/Enhanced4gBasePreferenceController.java
+index d1988c4a3b782aedcc4565f5d42af35cf243e6f0..62edbf81294f2200fe9bca292885dcd1291afcb3 100644
+--- a/src/com/android/settings/network/telephony/Enhanced4gBasePreferenceController.java
++++ b/src/com/android/settings/network/telephony/Enhanced4gBasePreferenceController.java
+@@ -107,8 +107,8 @@ public class Enhanced4gBasePreferenceController extends TelephonyTogglePreferenc
+         }
+ 
+         final PersistableBundle carrierConfig = getCarrierConfigForSubId(subId);
+-        if ((carrierConfig == null)
+-                || carrierConfig.getBoolean(CarrierConfigManager.KEY_HIDE_ENHANCED_4G_LTE_BOOL)) {
++        if (!CarrierConfigManager.isConfigForIdentifiedCarrier(carrierConfig) ||
++                carrierConfig.getBoolean(CarrierConfigManager.KEY_HIDE_ENHANCED_4G_LTE_BOOL)) {
+             return CONDITIONALLY_UNAVAILABLE;
+         }
+ 

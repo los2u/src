@@ -1,0 +1,36 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Abdelrahman Daim <adaim@meta.com>
+Date: Thu, 10 Apr 2025 06:07:19 -0700
+Subject: [PATCH] Remove ServiceRecord from restart list if restart is
+ cancelled as unnecessary
+
+Summary: This check cancels a Service restart without removing the ServiceRecords from the
+restarting list, so that even after the persistent auto-restart fails, later calls to
+startService for these components will always silently fail (since ActivityManager
+thinks they're in the middle of a restart).
+
+Remove them from the restarting list so that later attempts to manually start the
+services actually succeed.
+
+Test: Flash a build containing this commit with "-w" to trigger the race condition that
+causes this code path to be triggered
+
+Verify that even though this wtf prints, later attempts to restart the service
+succeed.
+
+Google: 3580777
+Change-Id: I12bb1e44f2a025230f2569827cacba6be3a5a60a
+Signed-off-by: Abdelrahman Daim <adaim@meta.com>
+
+diff --git a/services/core/java/com/android/server/am/ActiveServices.java b/services/core/java/com/android/server/am/ActiveServices.java
+index 60516c39ffa767522b48c361c021264536d46184..ff1965aae31cccc71f963531323c7c8ea25a9589 100644
+--- a/services/core/java/com/android/server/am/ActiveServices.java
++++ b/services/core/java/com/android/server/am/ActiveServices.java
+@@ -5621,6 +5621,7 @@ public final class ActiveServices {
+             // ends up just being cached, so quickly killed, then restarted again and again.
+             // Let's not let that happen.
+             Slog.wtf(TAG, "Restarting service that is not needed: " + r);
++            mRestartingServices.remove(r);
+             return;
+         }
+         try {

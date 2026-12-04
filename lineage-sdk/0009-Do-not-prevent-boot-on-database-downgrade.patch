@@ -1,0 +1,24 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Pranav Vashi <neobuddy89@gmail.com>
+Date: Mon, 16 Oct 2023 22:49:47 +0530
+Subject: [PATCH] Do not prevent boot on database downgrade
+
+Change-Id: I6f91d5d9ccdc7029b2c8d763ddd142129bc78803
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+
+diff --git a/packages/LineageSettingsProvider/src/org/lineageos/lineagesettings/LineageDatabaseHelper.java b/packages/LineageSettingsProvider/src/org/lineageos/lineagesettings/LineageDatabaseHelper.java
+index 1601091048f21d68f27601d5556819945e350ce1..44fc7a442352e1e9bc66dc72c56fc81c6981e7a0 100644
+--- a/packages/LineageSettingsProvider/src/org/lineageos/lineagesettings/LineageDatabaseHelper.java
++++ b/packages/LineageSettingsProvider/src/org/lineageos/lineagesettings/LineageDatabaseHelper.java
+@@ -335,6 +335,11 @@ public class LineageDatabaseHelper extends SQLiteOpenHelper{
+         }
+     }
+ 
++    @Override
++    public void onDowngrade(SQLiteDatabase db, int oldVersion, int newVersion) {
++        // Do nothing.
++    }
++
+     private void moveSettingsToNewTable(SQLiteDatabase db,
+                                         String sourceTable, String destTable,
+                                         String[] settingsToMove, boolean doIgnore) {

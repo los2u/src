@@ -1,0 +1,166 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: fukiame <fukiame@proton.me>
+Date: Fri, 4 Dec 2026 00:05:38 +0700
+Subject: [PATCH] fixup! Settings: AboutPhone: los2u changes
+
+- cleanup unused strings
+- reuse device name edit
+- throw away some props, either hardcode or overlays
+- rename remaining camera prop
+
+Signed-off-by: fukiame <fukiame@proton.me>
+
+diff --git a/res/layout/rom_banner.xml b/res/layout/rom_banner.xml
+index 529a3c7f5aec5a721657ae6eba60fd0b34c705dc..74f06f95afc2c7f2b75c95ab4f1e5f17a9714d77 100644
+--- a/res/layout/rom_banner.xml
++++ b/res/layout/rom_banner.xml
+@@ -38,7 +38,7 @@
+                 android:layout_marginBottom="16dp"
+                 android:paddingHorizontal="12dp"
+                 android:paddingVertical="6dp"
+-                android:text="los2u"
++                android:text="los2u v22.2.1"
+                 android:textColor="@android:color/white"
+                 android:textSize="14sp"
+                 android:textStyle="bold"
+@@ -149,6 +149,7 @@
+                     android:id="@+id/maintainer_info"
+                     android:layout_width="wrap_content"
+                     android:layout_height="wrap_content"
++                    android:text="@string/tuyu_maintainer"
+                     android:textSize="14sp"
+                     android:textColor="?android:attr/textColorPrimary"
+                     android:textStyle="bold"
+@@ -166,6 +167,7 @@
+                     android:id="@+id/processor_info"
+                     android:layout_width="wrap_content"
+                     android:layout_height="wrap_content"
++                    android:text="@string/device_chipset"
+                     android:textSize="14sp"
+                     android:textColor="?android:attr/textColorPrimary"
+                     android:textStyle="bold"
+diff --git a/res/values/lineage_strings.xml b/res/values/lineage_strings.xml
+index 20fa0cfb9825507e4e13ce0a3c81bc13e18caa60..1dc81b63a8afdf4f3dbcd1afa27f455bedbc35d7 100644
+--- a/res/values/lineage_strings.xml
++++ b/res/values/lineage_strings.xml
+@@ -17,29 +17,7 @@
+ <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+ 
+     <!-- Device Info screen -->
+-    <string name="firmware_name_text">AxionOS</string>
+-    <string name="firmware_name_version">AxionOS version</string>
+-    <string name="firmware_build_type_title">Build type</string>
+-    <string name="firmware_build_summary_title">By maintainer</string>
+-    <string name="build_is_official_title">#Official</string>
+-    <string name="build_is_community_title">#Community</string>
+-    <string name="maintainer_summary">by %s</string>
+-    <string name="unknown_maintainer">unknown</string>
+-    <string name="device_info_platform_version">14 | fourteen | UpsideDownCake</string>
+-    <string name="about_rising_device">Rising Device</string>
+-    <string name="device_header_info_category_title">Build type</string>
+-    <string name="device_info_hw_sw_more">More</string>
+-    <string name="device_info_security_patch">Security update</string>
+-    <string name="edit_device_name_title">Edit Device Name</string>
+-    <string name="edit_text_hint">Enter new device name</string>
+-    <string name="build_status">Build Status</string>
+     <string name="hardware_info">Hardware</string>
+-    <string name="device_info_battery">Battery</string>
+-    <string name="device_info_chipset">Chipset</string>
+-    <string name="device_info_resolution">Resolution</string>
+-    <string name="device_info_storage">Storage</string>
+-    <string name="my_device_category_title">My device</string>
+-    <string name="my_device_category_more_title">More</string>
+ 
+     <!-- General strings -->
+     <string name="ok">OK</string>
+@@ -64,11 +42,10 @@
+     <string name="default_value">Default</string>
+     <string name="top">Top</string>
+     <string name="bottom">Bottom</string>
+-    <string name="highlights_title">Discover features</string>
+ 
+-    <!-- About AxionOS -->
+-    <string name="about_rising">About AxionOS</string>
+-    <string name="about_device_name">Device</string>
++    <!-- about los2u -->
++    <string name="tuyu_maintainer" translatable="false">unknown</string>
++    <string name="device_chipset" translatable="false">unknown</string>
+ 
+     <!-- Units -->
+     <string name="unit_seconds">seconds</string>
+diff --git a/src/com/android/settings/deviceinfo/aboutphone/BannerPreferenceController.kt b/src/com/android/settings/deviceinfo/aboutphone/BannerPreferenceController.kt
+index 9e40a1587f310132c4f58563144cc9fb87ed10c0..d331d0c57b0ce38681d1e873fbd43491ae5a3798 100644
+--- a/src/com/android/settings/deviceinfo/aboutphone/BannerPreferenceController.kt
++++ b/src/com/android/settings/deviceinfo/aboutphone/BannerPreferenceController.kt
+@@ -39,13 +39,8 @@ class BannerPreferenceController(context: Context) : AbstractPreferenceControlle
+     val deviceNameText = bannerPreference.findViewById<TextView>(R.id.device_name)
+     deviceNameText?.text = getDeviceName()
+ 
+-    bannerPreference.findViewById<TextView>(R.id.banner_text)?.text = "los2u v${getOSVersion()}"
+-
+     bannerPreference.findViewById<TextView>(R.id.storage_info)?.text =
+       "${DeviceInfoUtil.getStorageUsed(mContext)} / ${DeviceInfoUtil.getStorageTotal(mContext)}"
+-    bannerPreference.findViewById<TextView>(R.id.maintainer_info)?.text = getMaintainerName()
+-    bannerPreference.findViewById<TextView>(R.id.processor_info)?.text =
+-      DeviceInfoUtil.getProcessor()
+     bannerPreference.findViewById<TextView>(R.id.ram_info)?.text = DeviceInfoUtil.getTotalRam()
+     bannerPreference.findViewById<TextView>(R.id.camera_info)?.text =
+       "${DeviceInfoUtil.getFrontCameraMegapixels(mContext)} / ${DeviceInfoUtil.getRearCameraMegapixels(mContext)}"
+@@ -63,15 +58,6 @@ class BannerPreferenceController(context: Context) : AbstractPreferenceControlle
+     }
+   }
+ 
+-  private fun getOSVersion(): String {
+-    return android.os.SystemProperties.get("ro.axion.build.version", "1.0")
+-  }
+-
+-  private fun getMaintainerName(): String {
+-    return android.os.SystemProperties.get("persist.sys.axion_maintainer", "Unknown")
+-      .replace("_", " ")
+-  }
+-
+   private fun getDeviceName(): String {
+     return Settings.Global.getString(mContext.contentResolver, Settings.Global.DEVICE_NAME)
+       ?: android.os.Build.MODEL
+@@ -85,7 +71,7 @@ class BannerPreferenceController(context: Context) : AbstractPreferenceControlle
+       }
+ 
+     AlertDialog.Builder(mContext)
+-      .setTitle(R.string.edit_device_name_title)
++      .setTitle(R.string.bluetooth_rename_device)
+       .setView(editText)
+       .setPositiveButton(R.string.ok) { _, _ ->
+         val newName = editText.text.toString().trim()
+diff --git a/src/com/android/settings/utils/DeviceInfoUtil.kt b/src/com/android/settings/utils/DeviceInfoUtil.kt
+index f7b70fe57dc4baeee54d9d9ec01f07221c29aeec..f183793d7ea2df726d68e24ecfbfc421ae162bcb 100644
+--- a/src/com/android/settings/utils/DeviceInfoUtil.kt
++++ b/src/com/android/settings/utils/DeviceInfoUtil.kt
+@@ -32,10 +32,6 @@ import kotlin.math.roundToInt
+ 
+ object DeviceInfoUtil {
+ 
+-  fun getProcessor(): String {
+-    return SystemProperties.get("persist.sys.axion_processor_info", "Unknown").replace("_", " ")
+-  }
+-
+   fun getTotalRam(): String {
+     val memInfoReader = MemInfoReader()
+     memInfoReader.readMemInfo()
+@@ -119,7 +115,7 @@ object DeviceInfoUtil {
+   }
+ 
+   fun getFrontCameraMegapixels(context: Context): String {
+-    val frontCameraInfo = SystemProperties.get("persist.sys.device_camera_info_front", null)
++    val frontCameraInfo = SystemProperties.get("persist.sys.cam_front", null)
+     if (!frontCameraInfo.isNullOrEmpty()) {
+       return "Front $frontCameraInfo MP"
+     }
+@@ -142,7 +138,7 @@ object DeviceInfoUtil {
+   }
+ 
+   fun getRearCameraMegapixels(context: Context): String {
+-    val rearCameraInfo = SystemProperties.get("persist.sys.device_camera_info_rear", null)
++    val rearCameraInfo = SystemProperties.get("persist.sys.cam_rear", null)
+     if (!rearCameraInfo.isNullOrEmpty()) {
+       val rearMegapixels = rearCameraInfo.split(",").joinToString(" + ") { "$it MP" }
+       return "Rear $rearMegapixels"

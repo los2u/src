@@ -1,0 +1,33 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Abdelrahman Daim <adaim@meta.com>
+Date: Thu, 24 Jul 2025 15:29:12 +0800
+Subject: [PATCH] EglFramebuffer: Fix EglFramebuffer leak
+
+Summary: ... causing large memory use increase during JPEG capture.
+
+The incorrect argument to eglDestroyImageKHR, caused the ANativeBuffer
+asociated with temporary EGL framebuffer was not freed until the
+reference was dropped finally during tear-down of the asociated
+EGL display.
+
+This caused memory usage to skyrocket during JPEG capture.
+
+Test: m virtual_camera_tests
+
+Google: 3631410
+Change-Id: I1e599a9b200ac3053507b026ca5995bd42add43d
+Signed-off-by: Abdelrahman Daim <adaim@meta.com>
+
+diff --git a/services/camera/virtualcamera/util/EglFramebuffer.cc b/services/camera/virtualcamera/util/EglFramebuffer.cc
+index 57b94d337ffc398dd2804d4bda516f63608b39eb..c3e51b9aa9105b73010e64ca1e23ed30ea6ed633 100644
+--- a/services/camera/virtualcamera/util/EglFramebuffer.cc
++++ b/services/camera/virtualcamera/util/EglFramebuffer.cc
+@@ -82,7 +82,7 @@ EglFrameBuffer::~EglFrameBuffer() {
+     glDeleteTextures(1, &mTextureId);
+   }
+   if (mEglImageKhr != EGL_NO_IMAGE_KHR) {
+-    eglDestroyImageKHR(mEglDisplay, mEglDisplay);
++    eglDestroyImageKHR(mEglDisplay, mEglImageKhr);
+   }
+ }
+ 

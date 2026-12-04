@@ -1,0 +1,20 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Andy CrossGate Yan <GeForce8800Ultra@gmail.com>
+Date: Wed, 20 Dec 2023 19:10:25 +0800
+Subject: [PATCH] sdk: Invert per-app stretch-to-fullscreen implementation
+
+Change-Id: Idf7dab4e1e0c79953fa672f33ec65fecffb37c83
+
+diff --git a/sdk/src/java/org/lineageos/internal/applications/LongScreen.java b/sdk/src/java/org/lineageos/internal/applications/LongScreen.java
+index 53b2fb0245fa1c33e78b795deaacc01a07b89980..fe9b32617d2ef2a318437d0255cce0991a281325 100644
+--- a/sdk/src/java/org/lineageos/internal/applications/LongScreen.java
++++ b/sdk/src/java/org/lineageos/internal/applications/LongScreen.java
+@@ -46,7 +46,7 @@ public class LongScreen {
+     }
+ 
+     public boolean shouldForceLongScreen(String packageName) {
+-        return isSupported() && mApps.contains(packageName);
++        return isSupported() && !(mApps.contains(packageName));
+     }
+ 
+     public Set<String> getApps() {

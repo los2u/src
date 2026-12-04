@@ -1,0 +1,29 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Genkzsz11 <genkzsz11@gmail.com>
+Date: Sun, 6 Jul 2025 01:39:38 +0800
+Subject: [PATCH] SystemUI: Use color accent for charging animation
+
+Change-Id: Ideade5e9375510a31496ad75c5b74f12444350c9
+
+diff --git a/packages/SystemUI/res/values/styles.xml b/packages/SystemUI/res/values/styles.xml
+index dff9237101168b28f92cc2983266757c2c7d9324..ec31060a1947978e9afc9f6d4bde54701775095b 100644
+--- a/packages/SystemUI/res/values/styles.xml
++++ b/packages/SystemUI/res/values/styles.xml
+@@ -946,13 +946,13 @@
+     <style name="ChargingAnim" />
+ 
+     <style name="ChargingAnim.WallpaperBackground">
+-        <item name="chargingAnimColor">?attr/wallpaperTextColor</item>
+-        <item name="android:textColor">?attr/wallpaperTextColor</item>
++        <item name="chargingAnimColor">?android:attr/colorAccent</item>
++        <item name="android:textColor">?android:attr/colorAccent</item>
+     </style>
+ 
+     <style name="ChargingAnim.DarkBackground">
+-        <item name="chargingAnimColor">@android:color/white</item>
+-        <item name="android:textColor">@android:color/white</item>
++        <item name="chargingAnimColor">?android:attr/colorAccent</item>
++        <item name="android:textColor">?android:attr/colorAccent</item>
+     </style>
+ 
+     <!-- Screen recording -->

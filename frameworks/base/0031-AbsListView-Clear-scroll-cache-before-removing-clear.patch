@@ -1,0 +1,20 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: rmp22 <195054967+rmp22@users.noreply.github.com>
+Date: Sat, 10 May 2025 00:42:03 +0800
+Subject: [PATCH] AbsListView: Clear scroll cache before removing clear cache
+ callbacks
+
+Change-Id: I36895fcc4e1456582a561550e5f8ad4046aaf194
+
+diff --git a/core/java/android/widget/AbsListView.java b/core/java/android/widget/AbsListView.java
+index fc3014a0eaec21d2a73712de981d2d8304b92d83..e6fc75b4268f03422d04496c5bd3502eb3ba5ce8 100644
+--- a/core/java/android/widget/AbsListView.java
++++ b/core/java/android/widget/AbsListView.java
+@@ -3137,6 +3137,7 @@ public abstract class AbsListView extends AdapterView<ListAdapter> implements Te
+         }
+ 
+         if (mClearScrollingCache != null) {
++            clearScrollingCache();
+             removeCallbacks(mClearScrollingCache);
+         }
+ 

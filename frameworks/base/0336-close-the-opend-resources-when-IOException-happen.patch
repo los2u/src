@@ -1,0 +1,36 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: lijilou <lijilou@xiaomi.corp-partner.google.com>
+Date: Mon, 13 Jan 2025 19:51:02 +0800
+Subject: [PATCH] close the opend resources when IOException happen.
+
+Bug: none
+Flag: EXEMPT minor optimization
+Change-Id: I987f4cb7d84af0561d75b494549c7bc2868e0d0f
+
+diff --git a/services/core/java/com/android/server/wm/TaskPersister.java b/services/core/java/com/android/server/wm/TaskPersister.java
+index 8d2b40fe77bf48ea5d5e151308635cc987bd4417..1b3e48de7fd4ca4ff03f231913201c68459c3678 100644
+--- a/services/core/java/com/android/server/wm/TaskPersister.java
++++ b/services/core/java/com/android/server/wm/TaskPersister.java
+@@ -253,18 +253,20 @@ public class TaskPersister implements PersisterQueue.Listener {
+ 
+     private static String fileToString(File file) {
+         final String newline = System.lineSeparator();
++        BufferedReader reader = null;
+         try {
+-            BufferedReader reader = new BufferedReader(new FileReader(file));
++            reader = new BufferedReader(new FileReader(file));
+             StringBuffer sb = new StringBuffer((int) file.length() * 2);
+             String line;
+             while ((line = reader.readLine()) != null) {
+                 sb.append(line + newline);
+             }
+-            reader.close();
+             return sb.toString();
+         } catch (IOException ioe) {
+             Slog.e(TAG, "Couldn't read file " + file.getName());
+             return null;
++        } finally {
++            IoUtils.closeQuietly(reader);
+         }
+     }
+ 

@@ -1,0 +1,34 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Akito Mizukito <akito@evolution-x.org>
+Date: Sun, 8 May 2022 01:00:13 +0900
+Subject: [PATCH] recovery: Allow invalid signature and downgrade on user build
+
+Change-Id: Ifc9cfdbcc6730dffef9bb9d1ef3497f92acf8fea
+Signed-off-by: Akito Mizukito <akito@evolution-x.org>
+
+diff --git a/recovery.cpp b/recovery.cpp
+index be31975e36529370b5481f0939fed18ccfb4b17a..c3ed63ed478123f0923fc4f12b8b2d7bffc11ff5 100644
+--- a/recovery.cpp
++++ b/recovery.cpp
+@@ -179,21 +179,13 @@ bool ask_to_ab_reboot(Device* device) {
+ }
+ 
+ bool ask_to_continue_unverified(Device* device) {
+-  if (get_build_type() == "user") {
+-    return false;
+-  } else {
+     device->GetUI()->SetProgressType(RecoveryUI::EMPTY);
+     return yes_no(device, "Signature verification failed", "Install anyway?");
+-  }
+ }
+ 
+ bool ask_to_continue_downgrade(Device* device) {
+-  if (get_build_type() == "user") {
+-    return false;
+-  } else {
+     device->GetUI()->SetProgressType(RecoveryUI::EMPTY);
+     return yes_no(device, "This package will downgrade your system", "Install anyway?");
+-  }
+ }
+ 
+ bool ask_to_continue_spl_downgrade(Device* device) {

@@ -1,0 +1,33 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: mydongistiny <jaysonedson@gmail.com>
+Date: Wed, 20 Sep 2023 22:08:22 +0800
+Subject: [PATCH] cleanbuild: Remove kernel paths and a few other files
+
+Change-Id: I9b505803bb6c0d604c22fa5a0ab9046b76136278
+
+diff --git a/ui/build/cleanbuild.go b/ui/build/cleanbuild.go
+index a13e37df11f5baf34da527f0dd13af765bb3495e..f827de23159e5136adadc8987a2383314fb59015 100644
+--- a/ui/build/cleanbuild.go
++++ b/ui/build/cleanbuild.go
+@@ -129,11 +129,21 @@ func installClean(ctx Context, config Config) {
+ 		productOut("android-info.txt"),
+ 		productOut("misc_info.txt"),
+ 		productOut("apex"),
++		productOut("build_fingerprint.txt"),
++		productOut("build_thumbprint.txt"),
++		productOut("dexpreopt.config"),
++		productOut("installed-files.*"),
++		productOut("installed-files-*.*"),
+ 		productOut("kernel"),
+ 		productOut("kernel-*"),
++		productOut("recovery.id"),
+ 		productOut("recovery_kernel"),
+ 		productOut("data"),
++		productOut("dtbo"),
+ 		productOut("skin"),
++		productOut("obj/DTB_OBJ"),
++		productOut("obj/DTBO_OBJ"),
++		productOut("obj/KERNEL_OBJ"),
+ 		productOut("obj/NOTICE_FILES"),
+ 		productOut("obj/PACKAGING"),
+ 		productOut("ramdisk"),

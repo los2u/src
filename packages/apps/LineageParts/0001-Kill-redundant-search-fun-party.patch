@@ -1,0 +1,87 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Pranav Vashi <neobuddy89@gmail.com>
+Date: Sun, 24 Feb 2019 17:16:23 +0530
+Subject: [PATCH] Kill redundant search fun party
+
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+
+diff --git a/res/xml/parts_catalog.xml b/res/xml/parts_catalog.xml
+index d6b19c035a9425cf0a8958e285e40c5614656dad..9507067f570a5540425ade95d87fa840fd653ba6 100644
+--- a/res/xml/parts_catalog.xml
++++ b/res/xml/parts_catalog.xml
+@@ -33,10 +33,10 @@
+           android:fragment="org.lineageos.lineageparts.input.ButtonSettings"
+           lineage:xmlRes="@xml/button_settings" />
+ 
+-    <part android:key="contributors"
++    <!--<part android:key="contributors"
+           android:title="@string/contributors_cloud_fragment_title"
+           android:fragment="org.lineageos.lineageparts.contributors.ContributorsCloudFragment"
+-          lineage:xmlRes="@xml/contributors_cloud" />
++          lineage:xmlRes="@xml/contributors_cloud" />-->
+ 
+     <part android:key="livedisplay"
+           android:title="@*lineageos.platform:string/live_display_title"
+diff --git a/src/org/lineageos/lineageparts/contributors/ContributorsCloudFragment.java b/src/org/lineageos/lineageparts/contributors/ContributorsCloudFragment.java
+index 32413cc66b09aef2298f3d373b0725283f3a03a0..2999e4e56d90a0400ce049afd8089375d7806e03 100644
+--- a/src/org/lineageos/lineageparts/contributors/ContributorsCloudFragment.java
++++ b/src/org/lineageos/lineageparts/contributors/ContributorsCloudFragment.java
+@@ -49,9 +49,6 @@ import androidx.fragment.app.Fragment;
+ 
+ import org.lineageos.lineageparts.PartsActivity;
+ import org.lineageos.lineageparts.R;
+-import org.lineageos.lineageparts.search.BaseSearchIndexProvider;
+-import org.lineageos.lineageparts.search.SearchIndexableRaw;
+-import org.lineageos.lineageparts.search.Searchable;
+ 
+ import java.io.File;
+ import java.io.FileOutputStream;
+@@ -66,7 +63,7 @@ import java.util.concurrent.ExecutorService;
+ import java.util.concurrent.Executors;
+ 
+ public class ContributorsCloudFragment extends Fragment implements SearchView.OnQueryTextListener,
+-        SearchView.OnCloseListener, MenuItem.OnActionExpandListener, Searchable {
++        SearchView.OnCloseListener, MenuItem.OnActionExpandListener {
+ 
+     private static final String TAG = "ContributorsCloud";
+ 
+@@ -779,39 +776,4 @@ public class ContributorsCloudFragment extends Fragment implements SearchView.On
+             }
+         }
+     }
+-
+-    public static final Searchable.SearchIndexProvider SEARCH_INDEX_DATA_PROVIDER =
+-            new BaseSearchIndexProvider() {
+-
+-                @Override
+-                public List<SearchIndexableRaw> getRawDataToIndex(Context context) {
+-
+-                    // Index the top 100 contributors, for fun :)
+-                    File dbPath = context.getDatabasePath(DB_NAME);
+-                    SQLiteDatabase db;
+-                    try {
+-                        db = SQLiteDatabase.openDatabase(dbPath.getAbsolutePath(),
+-                                null, SQLiteDatabase.OPEN_READONLY);
+-                    } catch (Exception e) {
+-                        Log.e(TAG, e.getMessage(), e);
+-                        return null;
+-                    }
+-
+-                    List<SearchIndexableRaw> result = new ArrayList<>();
+-                    try (Cursor c = db.rawQuery(
+-                            "select id, username from metadata order by commits desc limit 100;",
+-                            null)) {
+-                        while (c.moveToNext()) {
+-                            SearchIndexableRaw raw = new SearchIndexableRaw(context);
+-                            raw.key = KEY_PREFIX + c.getString(0);
+-                            raw.rank = 10;
+-                            raw.title = c.getString(1);
+-                            result.add(raw);
+-                        }
+-                    }
+-                    db.close();
+-
+-                    return result;
+-                }
+-    };
+ }

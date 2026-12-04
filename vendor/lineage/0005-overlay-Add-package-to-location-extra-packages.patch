@@ -1,0 +1,28 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Pranav Vashi <neobuddy89@gmail.com>
+Date: Thu, 20 Oct 2022 07:55:53 +0530
+Subject: [PATCH] overlay: Add package to location extra packages
+
+* SystemUI
+* Tethering
+* OmniJaws
+
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+
+diff --git a/overlay/common/frameworks/base/core/res/res/values/config.xml b/overlay/common/frameworks/base/core/res/res/values/config.xml
+index 7ab09ba58bd13522e0040a6ceae35ba86017ea63..b9f8214969b065d6231232d0a1db286d124e0750 100644
+--- a/overlay/common/frameworks/base/core/res/res/values/config.xml
++++ b/overlay/common/frameworks/base/core/res/res/values/config.xml
+@@ -53,6 +53,12 @@
+         <item>com.shannon.imsservice</item>
+         <!-- MediaTek ImsService -->
+         <item>com.mediatek.ims</item>
++        <!-- SystemUI -->
++        <item>com.android.systemui</item>
++        <!-- Tethering -->
++        <item>com.android.networkstack.tethering</item>
++        <!-- OmniJaws -->
++        <item>org.omnirom.omnijaws</item>
+     </string-array>
+ 
+     <!-- Set this to true to enable the platform's auto-power-save modes like doze and

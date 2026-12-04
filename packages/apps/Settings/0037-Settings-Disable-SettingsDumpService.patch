@@ -1,0 +1,21 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: minaripenguin <minaripenguin@users.noreply.github.com>
+Date: Thu, 8 May 2025 14:58:38 +0800
+Subject: [PATCH] Settings: Disable SettingsDumpService
+
+* this consumes a lot of resources for some reason
+
+diff --git a/AndroidManifest.xml b/AndroidManifest.xml
+index 1993b4f611110afcb418a3ee1c7648e9530197de..9e9733cd1a28e92bee0c072443c614f8bfb90925 100644
+--- a/AndroidManifest.xml
++++ b/AndroidManifest.xml
+@@ -4708,7 +4708,8 @@
+ 
+         <service
+             android:name=".SettingsDumpService"
+-            android:exported="true"
++            android:exported="false"
++            android:enabled="false"
+             android:permission="android.permission.DUMP" />
+ 
+         <!-- Quick Settings tiles for Developer Options -->

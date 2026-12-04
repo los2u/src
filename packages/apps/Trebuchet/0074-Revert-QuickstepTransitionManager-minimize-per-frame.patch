@@ -1,0 +1,118 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: fukiame <fukiame@proton.me>
+Date: Tue, 17 Nov 2026 01:30:58 +0700
+Subject: [PATCH] Revert "QuickstepTransitionManager: minimize per-frame
+ allocations and calls"
+
+This reverts commit 991cf54ca7ffe6032d51a7ed01459d3d686f1e4b.
+
+diff --git a/quickstep/src/com/android/launcher3/QuickstepTransitionManager.java b/quickstep/src/com/android/launcher3/QuickstepTransitionManager.java
+index f2e5139f3e5368b568d53f02cec2df6222aa5d26..d0abebd5705c295151100cc891db38fc55118d49 100644
+--- a/quickstep/src/com/android/launcher3/QuickstepTransitionManager.java
++++ b/quickstep/src/com/android/launcher3/QuickstepTransitionManager.java
+@@ -698,7 +698,6 @@ public class QuickstepTransitionManager implements OnDeviceProfileChangeListener
+                 true /* isOpening */);
+         Rect crop = new Rect();
+         Matrix matrix = new Matrix();
+-        Rect closingTargetCrop = new Rect();
+ 
+         RemoteAnimationTargets openingTargets = new RemoteAnimationTargets(appTargets,
+                 wallpaperTargets, nonAppTargets, MODE_OPENING);
+@@ -894,20 +893,20 @@ public class QuickstepTransitionManager implements OnDeviceProfileChangeListener
+                         } else {
+                             tmpPos.set(target.position.x, target.position.y);
+                         }
+-                        closingTargetCrop.set(target.screenSpaceBounds);
+-                        closingTargetCrop.offsetTo(0, 0);
++                        final Rect crop = new Rect(target.screenSpaceBounds);
++                        crop.offsetTo(0, 0);
+ 
+                         if ((rotationChange % 2) == 1) {
+-                            int tmp = closingTargetCrop.right;
+-                            closingTargetCrop.right = closingTargetCrop.bottom;
+-                            closingTargetCrop.bottom = tmp;
++                            int tmp = crop.right;
++                            crop.right = crop.bottom;
++                            crop.bottom = tmp;
+                             tmp = tmpPos.x;
+                             tmpPos.x = tmpPos.y;
+                             tmpPos.y = tmp;
+                         }
+                         matrix.setTranslate(tmpPos.x, tmpPos.y);
+                         builder.setMatrix(matrix)
+-                                .setWindowCrop(closingTargetCrop)
++                                .setWindowCrop(crop)
+                                 .setAlpha(1f);
+                     }
+                 }
+@@ -1446,8 +1445,6 @@ public class QuickstepTransitionManager implements OnDeviceProfileChangeListener
+         Matrix matrix = new Matrix();
+         Point tmpPos = new Point();
+         Rect tmpRect = new Rect();
+-        Rect fallbackCrop = new Rect();
+-        SurfaceTransaction transaction = new SurfaceTransaction();
+         ValueAnimator closingAnimator = ValueAnimator.ofFloat(0, 1);
+         int duration = CLOSING_TRANSITION_DURATION_MS;
+         float windowCornerRadius = mDeviceProfile.isMultiWindowMode
+@@ -1468,6 +1465,7 @@ public class QuickstepTransitionManager implements OnDeviceProfileChangeListener
+ 
+             @Override
+             public void onUpdate(float percent, boolean initOnly) {
++                SurfaceTransaction transaction = new SurfaceTransaction();
+                 for (int i = appTargets.length - 1; i >= 0; i--) {
+                     RemoteAnimationTarget target = appTargets[i];
+                     SurfaceProperties builder = transaction.forSurface(target.leash);
+@@ -1478,14 +1476,14 @@ public class QuickstepTransitionManager implements OnDeviceProfileChangeListener
+                         tmpPos.set(target.position.x, target.position.y);
+                     }
+ 
+-                    fallbackCrop.set(target.localBounds);
+-                    fallbackCrop.offsetTo(0, 0);
++                    final Rect crop = new Rect(target.localBounds);
++                    crop.offsetTo(0, 0);
+                     if (target.mode == MODE_CLOSING) {
+                         tmpRect.set(target.screenSpaceBounds);
+                         if ((rotationChange % 2) != 0) {
+-                            final int right = fallbackCrop.right;
+-                            fallbackCrop.right = fallbackCrop.bottom;
+-                            fallbackCrop.bottom = right;
++                            final int right = crop.right;
++                            crop.right = crop.bottom;
++                            crop.bottom = right;
+                         }
+                         matrix.setScale(mScale.value, mScale.value,
+                                 tmpRect.centerX(),
+@@ -1493,14 +1491,14 @@ public class QuickstepTransitionManager implements OnDeviceProfileChangeListener
+                         matrix.postTranslate(0, mDy.value);
+                         matrix.postTranslate(tmpPos.x, tmpPos.y);
+                         builder.setMatrix(matrix)
+-                                .setWindowCrop(fallbackCrop)
++                                .setWindowCrop(crop)
+                                 .setAlpha(mAlpha.value)
+                                 .setCornerRadius(windowCornerRadius)
+                                 .setShadowRadius(mShadowRadius.value);
+                     } else if (target.mode == MODE_OPENING) {
+                         matrix.setTranslate(tmpPos.x, tmpPos.y);
+                         builder.setMatrix(matrix)
+-                                .setWindowCrop(fallbackCrop)
++                                .setWindowCrop(crop)
+                                 .setAlpha(1f);
+                     }
+                 }
+@@ -2123,7 +2121,6 @@ public class QuickstepTransitionManager implements OnDeviceProfileChangeListener
+         private final Rect mWindowOriginalBounds = new Rect();
+ 
+         private final Rect mTmpRect = new Rect();
+-        private final SurfaceTransaction mTransaction = new SurfaceTransaction();
+ 
+         /**
+          * Constructor for SpringAnimRunner
+@@ -2220,7 +2217,7 @@ public class QuickstepTransitionManager implements OnDeviceProfileChangeListener
+                             .setAlpha(1f);
+                 }
+             }
+-            mSurfaceApplier.scheduleApply(mTransaction);
++            mSurfaceApplier.scheduleApply(transaction);
+         }
+ 
+         protected float getWindowAlpha(float progress) {

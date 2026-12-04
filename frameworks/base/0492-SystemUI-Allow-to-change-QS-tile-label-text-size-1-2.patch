@@ -1,0 +1,114 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Pranav Vashi <neobuddy89@gmail.com>
+Date: Tue, 30 Aug 2022 02:26:39 +0530
+Subject: [PATCH] SystemUI: Allow to change QS tile label text size [1/2]
+
+* Useful when using more than default columns.
+
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+
+diff --git a/core/java/android/provider/Settings.java b/core/java/android/provider/Settings.java
+index c64fb9d61a242af3eb4837301d556e8aa9d8fe4d..c7e49d9c4aef0678c2220b5002bec9ee0748d68f 100644
+--- a/core/java/android/provider/Settings.java
++++ b/core/java/android/provider/Settings.java
+@@ -6827,6 +6827,11 @@ public final class Settings {
+          */
+         public static final String QS_TILE_LABEL_HIDE = "qs_tile_label_hide";
+ 
++        /**
++         * @hide
++         */
++        public static final String QS_TILE_LABEL_SIZE = "qs_tile_label_size";
++
+         /**
+          * @hide
+          */
+diff --git a/packages/SystemUI/src/com/android/systemui/qs/QSPanel.java b/packages/SystemUI/src/com/android/systemui/qs/QSPanel.java
+index b97df61f94ecf5595d1391663810ca7d88bc8992..be42ace1d6a8af919e0fae7256ffe16597631380 100644
+--- a/packages/SystemUI/src/com/android/systemui/qs/QSPanel.java
++++ b/packages/SystemUI/src/com/android/systemui/qs/QSPanel.java
+@@ -68,6 +68,8 @@ public class QSPanel extends LinearLayout implements TunerService.Tunable {
+             "system:" + Settings.System.QS_TILE_VERTICAL_LAYOUT;
+     public static final String QS_TILE_LABEL_HIDE =
+             "system:" + Settings.System.QS_TILE_LABEL_HIDE;
++    public static final String QS_TILE_LABEL_SIZE =
++            "system:" + Settings.System.QS_TILE_LABEL_SIZE;
+     public static final String QS_LAYOUT_COLUMNS =
+             "system:" + Settings.System.QS_LAYOUT_COLUMNS;
+     public static final String QS_LAYOUT_COLUMNS_LANDSCAPE =
+diff --git a/packages/SystemUI/src/com/android/systemui/qs/QSPanelControllerBase.java b/packages/SystemUI/src/com/android/systemui/qs/QSPanelControllerBase.java
+index 1dba5e2e988d4d4de35eb33b1c3a6abb6e59c3b2..6d8f90645b6f363cc5fd66ba227127dbc4476aaa 100644
+--- a/packages/SystemUI/src/com/android/systemui/qs/QSPanelControllerBase.java
++++ b/packages/SystemUI/src/com/android/systemui/qs/QSPanelControllerBase.java
+@@ -266,6 +266,7 @@ public abstract class QSPanelControllerBase<T extends QSPanel> extends ViewContr
+ 
+         mTunerService.addTunable(this, QSPanel.QS_TILE_VERTICAL_LAYOUT);
+         mTunerService.addTunable(this, QSPanel.QS_TILE_LABEL_HIDE);
++        mTunerService.addTunable(this, QSPanel.QS_TILE_LABEL_SIZE);
+         mTunerService.addTunable(this, QSPanel.QS_LAYOUT_COLUMNS);
+         mTunerService.addTunable(this, QSPanel.QS_LAYOUT_COLUMNS_LANDSCAPE);
+         mTunerService.addTunable(this, QSPanel.QS_LAYOUT_ROWS);
+@@ -646,6 +647,7 @@ public abstract class QSPanelControllerBase<T extends QSPanel> extends ViewContr
+         switch (key) {
+             case QSPanel.QS_TILE_VERTICAL_LAYOUT:
+             case QSPanel.QS_TILE_LABEL_HIDE:
++            case QSPanel.QS_TILE_LABEL_SIZE:
+             case QSPanel.QS_LAYOUT_COLUMNS:
+             case QSPanel.QS_LAYOUT_COLUMNS_LANDSCAPE:
+             case QSPanel.QS_LAYOUT_ROWS:
+diff --git a/packages/SystemUI/src/com/android/systemui/qs/TileUtils.java b/packages/SystemUI/src/com/android/systemui/qs/TileUtils.java
+index ae29b7e6e66379b74059bfa5677611c2aa0675f4..7099faa2ca3e41dd7e709147906cdd18ba6c8269 100644
+--- a/packages/SystemUI/src/com/android/systemui/qs/TileUtils.java
++++ b/packages/SystemUI/src/com/android/systemui/qs/TileUtils.java
+@@ -101,6 +101,12 @@ public class TileUtils {
+                 0, UserHandle.USER_CURRENT) != 0;
+     }
+ 
++    public static float getQSTileLabelSize(Context context) {
++        return (float) Settings.System.getIntForUser(context.getContentResolver(),
++                Settings.System.QS_TILE_LABEL_SIZE,
++                14, UserHandle.USER_CURRENT);
++    }
++
+     public static boolean getQSTileVerticalLayout(Context context) {
+         return Settings.System.getIntForUser(context.getContentResolver(),
+                 Settings.System.QS_TILE_VERTICAL_LAYOUT,
+diff --git a/packages/SystemUI/src/com/android/systemui/qs/tileimpl/QSTileViewImpl.kt b/packages/SystemUI/src/com/android/systemui/qs/tileimpl/QSTileViewImpl.kt
+index b3fb3a6e0a16abe0efd04d4c96a38975706f0e7f..2e6f282f070db0ab1e63f5c2a6d03f5696a753ff 100644
+--- a/packages/SystemUI/src/com/android/systemui/qs/tileimpl/QSTileViewImpl.kt
++++ b/packages/SystemUI/src/com/android/systemui/qs/tileimpl/QSTileViewImpl.kt
+@@ -59,7 +59,6 @@ import androidx.core.graphics.drawable.updateBounds
+ import com.android.app.tracing.traceSection
+ import com.android.settingslib.Utils
+ import com.android.systemui.Flags
+-import com.android.systemui.FontSizeUtils
+ import com.android.systemui.animation.Expandable
+ import com.android.systemui.animation.LaunchableView
+ import com.android.systemui.animation.LaunchableViewDelegate
+@@ -198,6 +197,7 @@ constructor(
+     private var vertical = false
+     private var labelHide = false
+     private var forceHideCheveron = false
++    private var labelSize = 14f
+ 
+     /** Visuo-haptic long-press effects */
+     private var longPressEffectAnimator: ValueAnimator? = null
+@@ -226,6 +226,7 @@ constructor(
+         labelHide = TileUtils.getQSTileLabelHide(context)
+         vertical = labelHide || TileUtils.getQSTileVerticalLayout(context)
+         forceHideCheveron = vertical || labelHide
++        labelSize = TileUtils.getQSTileLabelSize(context)
+         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_YES
+         clipChildren = false
+         clipToPadding = false
+@@ -262,8 +263,8 @@ constructor(
+     }
+ 
+     fun updateResources() {
+-        FontSizeUtils.updateFontSize(label, R.dimen.qs_tile_text_size)
+-        FontSizeUtils.updateFontSize(secondaryLabel, R.dimen.qs_tile_text_size)
++        label.setTextSize(TypedValue.COMPLEX_UNIT_SP, labelSize)
++        secondaryLabel.setTextSize(TypedValue.COMPLEX_UNIT_SP, labelSize)
+ 
+         val iconSize = context.resources.getDimensionPixelSize(R.dimen.qs_icon_size)
+         icon.layoutParams.apply {

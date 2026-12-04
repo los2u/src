@@ -1,0 +1,58 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: 1582130940 <19632674+1582130940@users.noreply.github.com>
+Date: Sat, 10 May 2025 00:46:02 +0800
+Subject: [PATCH] core: Set scrolling friction to 0.006f
+
+Improves responsiveness
+
+Co-authored-by: Jake Weinstein <xboxlover360@gmail.com>
+Co-authored-by: rmp22 <195054967+rmp22@users.noreply.github.com>
+
+diff --git a/core/java/android/widget/AbsListView.java b/core/java/android/widget/AbsListView.java
+index e6fc75b4268f03422d04496c5bd3502eb3ba5ce8..c2e82a2f0547d3aa8d35fab40f552f162f4987ed 100644
+--- a/core/java/android/widget/AbsListView.java
++++ b/core/java/android/widget/AbsListView.java
+@@ -4977,6 +4977,7 @@ public abstract class AbsListView extends AdapterView<ListAdapter> implements Te
+ 
+         FlingRunnable() {
+             mScroller = new OverScroller(getContext());
++            mScroller.setFriction(0.006f);
+         }
+ 
+         float getSplineFlingDistance(int velocity) {
+diff --git a/core/java/android/widget/HorizontalScrollView.java b/core/java/android/widget/HorizontalScrollView.java
+index 0b99df323b0937f360936f4e313b67cd4a965ffb..a72e13e6664c5bfb6911e1b93c8642bd83734197 100644
+--- a/core/java/android/widget/HorizontalScrollView.java
++++ b/core/java/android/widget/HorizontalScrollView.java
+@@ -328,6 +328,7 @@ public class HorizontalScrollView extends FrameLayout {
+ 
+     private void initScrollView() {
+         mScroller = new OverScroller(getContext());
++        mScroller.setFriction(0.006f);
+         setFocusable(true);
+         setDescendantFocusability(FOCUS_AFTER_DESCENDANTS);
+         setWillNotDraw(false);
+diff --git a/core/java/android/widget/ScrollView.java b/core/java/android/widget/ScrollView.java
+index 184933fb8288bb081e863a5883702ee49fe7d46c..a2007ee1d8e7d6fd82e7bd8e500ffbb9384a5892 100644
+--- a/core/java/android/widget/ScrollView.java
++++ b/core/java/android/widget/ScrollView.java
+@@ -366,6 +366,7 @@ public class ScrollView extends FrameLayout {
+ 
+     private void initScrollView() {
+         mScroller = new OverScroller(getContext());
++        mScroller.setFriction(0.006f);
+         setFocusable(true);
+         setDescendantFocusability(FOCUS_AFTER_DESCENDANTS);
+         setWillNotDraw(false);
+diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/notification/stack/NotificationStackScrollLayout.java b/packages/SystemUI/src/com/android/systemui/statusbar/notification/stack/NotificationStackScrollLayout.java
+index f37f7f990cf938e6d4f6b1d185d1a1a21bd7da14..e3b318469d5c05e16d0f43a27ab7acb78e864fc8 100644
+--- a/packages/SystemUI/src/com/android/systemui/statusbar/notification/stack/NotificationStackScrollLayout.java
++++ b/packages/SystemUI/src/com/android/systemui/statusbar/notification/stack/NotificationStackScrollLayout.java
+@@ -938,6 +938,7 @@ public class NotificationStackScrollLayout
+     void initView(Context context, NotificationSwipeHelper swipeHelper,
+                   NotificationStackSizeCalculator notificationStackSizeCalculator) {
+         mScroller = new OverScroller(getContext());
++        mScroller.setFriction(0.006f);
+         mSwipeHelper = swipeHelper;
+         mNotificationStackSizeCalculator = notificationStackSizeCalculator;
+ 

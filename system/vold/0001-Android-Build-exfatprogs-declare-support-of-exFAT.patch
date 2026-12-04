@@ -1,0 +1,21 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Alexander Koskovich <zvnexus@outlook.com>
+Date: Thu, 19 Nov 2020 16:35:35 -0700
+Subject: [PATCH] Android: Build exfatprogs & declare support of exFAT
+
+Change-Id: If7c98275b4a3ca41c4471755114aecc7ae827664
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+
+diff --git a/Android.bp b/Android.bp
+index 9c2208bbbd728fd3a9a451e171752791c660d6ac..5fe72cf16f15750269ac134b3260c2f751205319 100644
+--- a/Android.bp
++++ b/Android.bp
+@@ -188,6 +188,8 @@ cc_binary {
+ 
+     required: [
+         "mke2fs",
++        "mkfs.exfat",
++        "fsck.exfat",
+         "vold_prepare_subdirs",
+         "fuseMedia.o",
+     ],

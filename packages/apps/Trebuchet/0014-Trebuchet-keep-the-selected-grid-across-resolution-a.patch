@@ -1,0 +1,38 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: cLick1338 <cLick1338@users.noreply.github.com>
+Date: Sun, 11 Oct 2026 01:20:08 +0300
+Subject: [PATCH] Trebuchet: keep the selected grid across resolution and
+ density changes
+
+A resolution/density switch could disable the chosen grid and fall back
+to the default; treat the selected grid as allowed.
+
+Change-Id: Id6f4f803f16f628cd9727ee120fdb3f0c8ded711
+
+diff --git a/src/com/android/launcher3/InvariantDeviceProfile.java b/src/com/android/launcher3/InvariantDeviceProfile.java
+index 8d7177c726abd4d114a541f4b51ef89f9ef4b1d4..86ccfb118e977b7de69218a66778dc4e4ee6d60e 100644
+--- a/src/com/android/launcher3/InvariantDeviceProfile.java
++++ b/src/com/android/launcher3/InvariantDeviceProfile.java
+@@ -627,7 +627,11 @@ public class InvariantDeviceProfile implements SafeCloseable, OnSharedPreference
+                         && GridOption.TAG_NAME.equals(parser.getName())) {
+                     GridOption gridOption = new GridOption(
+                             context, Xml.asAttributeSet(parser), displayInfo);
+-                    if (firstGridFilter(gridOption, displayInfo.getDeviceType(), allowDisabledGrid,
++                    // Keep the selected grid across resolution and density changes.
++                    boolean isSelectedGrid = !TextUtils.isEmpty(gridName)
++                            && gridName.equals(gridOption.name);
++                    if (firstGridFilter(gridOption, displayInfo.getDeviceType(),
++                            allowDisabledGrid || isSelectedGrid,
+                             isFixedLandscapeMode)) {
+                         final int displayDepth = parser.getDepth();
+                         while (((type = parser.next()) != XmlPullParser.END_TAG
+@@ -648,8 +652,7 @@ public class InvariantDeviceProfile implements SafeCloseable, OnSharedPreference
+         ArrayList<DisplayOption> filteredProfiles = new ArrayList<>();
+         if (!TextUtils.isEmpty(gridName)) {
+             for (DisplayOption option : profiles) {
+-                if (gridName.equals(option.grid.name) && (option.grid.isEnabled(
+-                        displayInfo.getDeviceType()) || allowDisabledGrid)) {
++                if (gridName.equals(option.grid.name)) {
+                     filteredProfiles.add(option);
+                 }
+             }

@@ -1,0 +1,53 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: rmp22 <195054967+rmp22@users.noreply.github.com>
+Date: Mon, 3 Feb 2025 07:32:38 +0800
+Subject: [PATCH] PhantomProcessList: Fix comparison method violation
+
+
+diff --git a/services/core/java/com/android/server/am/PhantomProcessList.java b/services/core/java/com/android/server/am/PhantomProcessList.java
+index 123780fb7567a0ac167703512250e12578adf031..89663e4d29c18af0914227e4fb27ddfe28b6c63c 100644
+--- a/services/core/java/com/android/server/am/PhantomProcessList.java
++++ b/services/core/java/com/android/server/am/PhantomProcessList.java
+@@ -435,23 +435,29 @@ public final class PhantomProcessList {
+                     synchronized (mService.mPidsSelfLocked) {
+                         Collections.sort(mTempPhantomProcesses, (a, b) -> {
+                             final ProcessRecord ra = mService.mPidsSelfLocked.get(a.mPpid);
+-                            if (ra == null) {
+-                                // parent is gone, this process should have been killed too
+-                                return 1;
+-                            }
+                             final ProcessRecord rb = mService.mPidsSelfLocked.get(b.mPpid);
+-                            if (rb == null) {
+-                                // parent is gone, this process should have been killed too
++
++                            if (ra == null) {
++                                if (rb == null) {
++                                    // Both parents are gone; order by mKnownSince (younger first)
++                                    return Long.compare(b.mKnownSince, a.mKnownSince);
++                                } else {
++                                    // Only a's parent is gone; a should come after b
++                                    return 1;
++                                }
++                            } else if (rb == null) {
++                                // Only b's parent is gone; b should come after a
+                                 return -1;
+                             }
+-                            if (ra.mState.getCurAdj() != rb.mState.getCurAdj()) {
+-                                return ra.mState.getCurAdj() - rb.mState.getCurAdj();
+-                            }
+-                            if (a.mKnownSince != b.mKnownSince) {
+-                                // In case of identical oom adj, younger one first
+-                                return a.mKnownSince < b.mKnownSince ? 1 : -1;
++
++                            // Both parents exist; compare adj
++                            int adjCompare = Integer.compare(ra.mState.getCurAdj(), rb.mState.getCurAdj());
++                            if (adjCompare != 0) {
++                                return adjCompare;
+                             }
+-                            return 0;
++
++                            // Same adj; order by mKnownSince (younger first)
++                            return Long.compare(b.mKnownSince, a.mKnownSince);
+                         });
+                     }
+                     for (int i = mTempPhantomProcesses.size() - 1;

@@ -1,0 +1,161 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: LibXZR <i@xzr.moe>
+Date: Sat, 5 Feb 2022 16:33:05 +0800
+Subject: [PATCH] Launcher3: Introduce overview scrolling scale animation
+
+This vivid animation enables users to perceive more clearly
+about the switching of the task cards.
+
+Note that live tile feature is disabled because it is not
+compatible with this animation. Also live tile is causing
+notable performance regression, which is not worth relative
+to its function.
+
+Change-Id: Ie1350d6bda2d311f70f9be7cff47b0abe7e00cad
+Signed-off-by: LibXZR <i@xzr.moe>
+
+Fix discontinuous animation when dismissing taskcards on
+ the right side
+
+Cards should never be scale down in this animation.
+
+Change-Id: I759492390eb8f1a2b9023c2d264f0e7191b17108
+Signed-off-by: LibXZR <i@xzr.moe>
+
+Recalculate scroll scale on layout
+
+Edge case exist that when there's only one task,
+onScrollChanged() won't be called so the last scale
+from the recycled view is showed, leading to wrong
+display size.
+
+Change-Id: If8a189ba6b854ed486283d43b8a0ac3e4bb4e9f2
+Signed-off-by: LibXZR <i@xzr.moe>
+
+Change-Id: I5056c51f823788a45683c23fa710975d9ae7fe7e
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+Signed-off-by: Adithya R <gh0strider.2k18.reborn@gmail.com>
+Signed-off-by: chrisl7 <wandersonrodriguesf1@gmail.com>
+
+diff --git a/quickstep/src/com/android/quickstep/views/RecentsView.java b/quickstep/src/com/android/quickstep/views/RecentsView.java
+index 6752775be3b86b960f450427971fb01f68005a56..2b237caccd180b93e6876152a0954e854f81fa2f 100644
+--- a/quickstep/src/com/android/quickstep/views/RecentsView.java
++++ b/quickstep/src/com/android/quickstep/views/RecentsView.java
+@@ -18,6 +18,7 @@ package com.android.quickstep.views;
+ 
+ import static android.app.ActivityTaskManager.INVALID_TASK_ID;
+ import static android.view.Surface.ROTATION_0;
++import static android.view.Surface.ROTATION_180;
+ import static android.view.View.MeasureSpec.EXACTLY;
+ import static android.view.View.MeasureSpec.makeMeasureSpec;
+ 
+@@ -40,6 +41,7 @@ import static com.android.launcher3.Flags.enableDesktopTaskAlphaAnimation;
+ import static com.android.launcher3.Flags.enableGridOnlyOverview;
+ import static com.android.launcher3.Flags.enableLargeDesktopWindowingTile;
+ import static com.android.launcher3.Flags.enableRefactorTaskThumbnail;
++import static com.android.launcher3.LauncherAnimUtils.SCALE_PROPERTY;
+ import static com.android.launcher3.LauncherAnimUtils.SUCCESS_TRANSITION_PROGRESS;
+ import static com.android.launcher3.LauncherAnimUtils.VIEW_ALPHA;
+ import static com.android.launcher3.LauncherAnimUtils.VIEW_BACKGROUND_COLOR;
+@@ -608,6 +610,7 @@ public abstract class RecentsView<
+     private int mKeyboardTaskFocusIndex = INVALID_PAGE;
+ 
+     private int[] mDismissPrimaryTranslations;
++    private float mScrollScale = 1f;
+ 
+     /**
+      * TODO: Call reloadIdNeeded in onTaskStackChanged.
+@@ -931,6 +934,8 @@ public abstract class RecentsView<
+ 
+         mTintingColor = getForegroundScrimDimColor(context);
+ 
++        mScrollScale = getResources().getFloat(R.dimen.overview_scroll_scale);
++
+         // if multi-instance feature is enabled
+         if (FeatureFlags.ENABLE_MULTI_INSTANCE.get()) {
+             // invalidate the current list of tasks if filter changes with a fading in/out animation
+@@ -3881,6 +3886,14 @@ public abstract class RecentsView<
+                     && dismissedTaskView != null && dismissedTaskView.isLargeTile()
+                     && nextFocusedTaskView == null && !dismissingForSplitSelection)) {
+                 int offset = getOffsetToDismissedTask(scrollDiffPerPage, dismissedIndex, taskCount);
++                if (i == dismissedIndex + 1 ||
++                         dismissedIndex == taskCount -1 && i == dismissedIndex - 1) {
++                     if (child.getScaleX() <= dismissedTaskView.getScaleX())
++                         anim.setFloat(child, SCALE_PROPERTY,
++                             dismissedTaskView.getScaleX(), LINEAR);
++                     else
++                         anim.setFloat(child, SCALE_PROPERTY, 1f, LINEAR);
++                 }
+                 int scrollDiff = newScroll[i] - oldScroll[i] + offset;
+                 if (scrollDiff != 0) {
+                     translateTaskWhenDismissed(
+@@ -4775,6 +4788,7 @@ public abstract class RecentsView<
+                         .setScroll(getScrollOffset()));
+         setImportantForAccessibility(isModal() ? IMPORTANT_FOR_ACCESSIBILITY_NO
+                 : IMPORTANT_FOR_ACCESSIBILITY_AUTO);
++        doScrollScale();
+     }
+ 
+     private void updatePivots() {
+@@ -6645,6 +6659,32 @@ public abstract class RecentsView<
+     protected void onScrollChanged(int l, int t, int oldl, int oldt) {
+         super.onScrollChanged(l, t, oldl, oldt);
+         dispatchScrollChanged();
++        doScrollScale();
++    }
++
++    private void doScrollScale() {
++        if (showAsGrid())
++            return;
++
++        boolean isInLandscape = mOrientationState.getTouchRotation() != ROTATION_0
++                                && mOrientationState.getTouchRotation() != ROTATION_180;
++        int childCount = Math.min(mPageScrolls.length, getChildCount());
++        int curScroll = isInLandscape ? getScrollY() : getScrollX();
++
++        for (int i = 0; i < childCount; i++) {
++            View child = getChildAt(i);
++            int scaleArea = child.getWidth() + mPageSpacing;
++            int childPosition = mPageScrolls[i];
++            int scrollDelta = Math.abs(curScroll - childPosition);
++            if (scrollDelta > scaleArea) {
++                child.setScaleX(mScrollScale);
++                child.setScaleY(mScrollScale);
++            } else {
++                float scale = mapToRange(scrollDelta, 0, scaleArea, 1f, mScrollScale, LINEAR);
++                child.setScaleX(scale);
++                child.setScaleY(scale);
++            }
++        }
+     }
+ 
+     /**
+diff --git a/quickstep/src/com/android/quickstep/views/TaskView.kt b/quickstep/src/com/android/quickstep/views/TaskView.kt
+index d207edf02b1a108148b7f512e2a86741dd9a5651..f3011d5a11a1fed4611eedbbefddbc2ba887feb0 100644
+--- a/quickstep/src/com/android/quickstep/views/TaskView.kt
++++ b/quickstep/src/com/android/quickstep/views/TaskView.kt
+@@ -1517,6 +1517,12 @@ constructor(
+     fun getSizeAdjustment(fullscreenEnabled: Boolean) = if (fullscreenEnabled) nonGridScale else 1f
+ 
+     private fun applyScale() {
++        /* This is now only for grid mode on tablets. Unconditionally calling this breaks
++         * our overview scrolling animation. Block this method, otherwise we have to
++         * introduce a multivalue scale fusion class to handle this. */
++        if (!container.deviceProfile.isTablet)
++            return
++
+         val scale = persistentScale * dismissScale
+         scaleX = scale
+         scaleY = scale
+diff --git a/res/values/dimens.xml b/res/values/dimens.xml
+index 862bd45f016063198f0aa7ca3bca1d12815f42db..026cb2286dc6fdf251e36c21ebefe3691cbd97be 100644
+--- a/res/values/dimens.xml
++++ b/res/values/dimens.xml
+@@ -579,4 +579,7 @@
+     <!-- App Title Pill -->
+     <dimen name="app_title_pill_horizontal_padding">4dp</dimen>
+     <dimen name="app_title_pill_round_rect_padding">2dp</dimen>
++
++    <!-- Overview scrolling scale animation -->
++    <dimen name="overview_scroll_scale">0.9</dimen>
+ </resources>

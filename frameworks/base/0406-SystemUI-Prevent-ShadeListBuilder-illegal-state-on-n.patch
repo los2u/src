@@ -1,0 +1,21 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Pranav Vashi <neobuddy89@gmail.com>
+Date: Mon, 10 Nov 2025 19:49:54 +0530
+Subject: [PATCH] SystemUI: Prevent ShadeListBuilder illegal state on
+ notification dump
+
+Fixes: https://github.com/crdroidandroid/issue_tracker/issues/822
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+
+diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/notification/collection/ShadeListBuilder.java b/packages/SystemUI/src/com/android/systemui/statusbar/notification/collection/ShadeListBuilder.java
+index 9c1d0735a65bb0b8bf7c0fabdef38f1ebaff8c88..8f485b6ed52083acaad07ec0f09402d14fdb58c1 100644
+--- a/packages/SystemUI/src/com/android/systemui/statusbar/notification/collection/ShadeListBuilder.java
++++ b/packages/SystemUI/src/com/android/systemui/statusbar/notification/collection/ShadeListBuilder.java
+@@ -308,7 +308,6 @@ public class ShadeListBuilder implements Dumpable, PipelineDumpable {
+     }
+ 
+     List<ListEntry> getShadeList() {
+-        Assert.isMainThread();
+         // NOTE: Accessing this method when the pipeline is running is generally going to provide
+         //  incorrect results, and indicates a poorly behaved component of the pipeline.
+         mPipelineState.requireState(STATE_IDLE);

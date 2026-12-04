@@ -1,0 +1,20 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: fukiame <fukiame@proton.me>
+Date: Mon, 12 Jan 2026 22:36:05 +0700
+Subject: [PATCH] Revert "tmpuse"
+
+This reverts commit bc4efd0e1adbe71809e192af758aca13bfb9c233.
+
+diff --git a/services/mediametrics/AudioAnalytics.cpp b/services/mediametrics/AudioAnalytics.cpp
+index 85ac491931f126348315230c075c98bc3516ff18..c01d46ee755b077bb3f894e112e71dfe80c6659d 100644
+--- a/services/mediametrics/AudioAnalytics.cpp
++++ b/services/mediametrics/AudioAnalytics.cpp
+@@ -676,7 +676,7 @@ bool AudioAnalytics::reportAudioRecordStatus(
+                 "%s: %s missing %s field",
+                 __func__, AMEDIAMETRICS_KEY_PREFIX_AUDIO_RECORD, AMEDIAMETRICS_PROP_FRAMECOUNT);
+         int32_t sampleRate = 0;
+-        ALOGI_IF(!item->get(AMEDIAMETRICS_PROP_SAMPLERATE, &sampleRate),
++        ALOGD_IF(!item->get(AMEDIAMETRICS_PROP_SAMPLERATE, &sampleRate),
+                 "%s: %s missing %s field",
+                 __func__, AMEDIAMETRICS_KEY_PREFIX_AUDIO_RECORD, AMEDIAMETRICS_PROP_SAMPLERATE);
+ 

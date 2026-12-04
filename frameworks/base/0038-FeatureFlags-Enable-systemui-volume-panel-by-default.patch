@@ -1,0 +1,24 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Jason Edson <jaysonedson@gmail.com>
+Date: Mon, 23 Jan 2023 01:12:18 +0800
+Subject: [PATCH] FeatureFlags: Enable systemui volume panel by default
+
+Enabled, this shows the full volume panel using SystemUIDialog instead
+of the panel at the bottom of the screen and just looks better
+
+Change-Id: I312423fc6617257276f03b025992cd20feec9df3
+Signed-off-by: Jason Edson <jaysonedson@gmail.com>
+
+diff --git a/core/java/android/util/FeatureFlagUtils.java b/core/java/android/util/FeatureFlagUtils.java
+index d8a88b83df99c7327d2e33768396dafe94b11170..9f444e44f19f38c6b5da5385f631ab8258cb061f 100644
+--- a/core/java/android/util/FeatureFlagUtils.java
++++ b/core/java/android/util/FeatureFlagUtils.java
+@@ -205,7 +205,7 @@ public class FeatureFlagUtils {
+         DEFAULT_FLAGS.put(SETTINGS_SUPPORT_LARGE_SCREEN, "true");
+         DEFAULT_FLAGS.put("settings_search_always_expand", "true");
+         DEFAULT_FLAGS.put(SETTINGS_APP_LOCALE_OPT_IN_ENABLED, "true");
+-        DEFAULT_FLAGS.put(SETTINGS_VOLUME_PANEL_IN_SYSTEMUI, "false");
++        DEFAULT_FLAGS.put(SETTINGS_VOLUME_PANEL_IN_SYSTEMUI, "true");
+         DEFAULT_FLAGS.put(SETTINGS_ENABLE_MONITOR_PHANTOM_PROCS, "true");
+         DEFAULT_FLAGS.put(SETTINGS_APP_ALLOW_DARK_THEME_ACTIVATION_AT_BEDTIME, "true");
+         DEFAULT_FLAGS.put(SETTINGS_NEED_CONNECTED_BLE_DEVICE_FOR_BROADCAST, "true");

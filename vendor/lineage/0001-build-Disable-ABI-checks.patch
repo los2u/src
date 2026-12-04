@@ -1,0 +1,20 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Andrzej Perczak <linux@andrzejperczak.com>
+Date: Thu, 23 Jun 2022 17:21:03 +0200
+Subject: [PATCH] build: Disable ABI checks
+
+For global O3 ABI checks need to be disabled as ABI checker is very
+sensitive and argument types can change during optimization.
+
+Signed-off-by: Andrzej Perczak <linux@andrzejperczak.com>
+
+diff --git a/build/envsetup.sh b/build/envsetup.sh
+index 40f04dcf7e130fb618044e997c4f3eaf59bd941e..a90e0d622a46a65b167953e64794ea7ddc737094 100644
+--- a/build/envsetup.sh
++++ b/build/envsetup.sh
+@@ -924,3 +924,5 @@ function fixup_common_out_dir() {
+         mkdir -p ${common_out_dir}
+     fi
+ }
++
++export SKIP_ABI_CHECKS=true

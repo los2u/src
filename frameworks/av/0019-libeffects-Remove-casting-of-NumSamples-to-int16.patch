@@ -1,0 +1,22 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Sneha Patil <sneha.patil@ittiam.com>
+Date: Thu, 18 Apr 2024 09:01:42 +0800
+Subject: [PATCH] libeffects: Remove casting of NumSamples to int16
+
+Bug:
+Test: atest VtsHalPresetReverbTargetTest
+Change-Id: I0032726fa14acf6e39eacea03a00b351427851e9
+
+diff --git a/media/libeffects/lvm/lib/Reverb/src/LVREV_Process.cpp b/media/libeffects/lvm/lib/Reverb/src/LVREV_Process.cpp
+index f9c32665a9b78176cb534ebd8bb47ba35761c82f..1cffe1e9b49fce6f6540155ff4d73ca810e6c9b2 100644
+--- a/media/libeffects/lvm/lib/Reverb/src/LVREV_Process.cpp
++++ b/media/libeffects/lvm/lib/Reverb/src/LVREV_Process.cpp
+@@ -195,7 +195,7 @@ void ReverbBlock(LVM_FLOAT* pInput, LVM_FLOAT* pOutput, LVREV_Instance_st* pPriv
+          *  Stereo to mono conversion
+          */
+ 
+-        From2iToMono_Float(pInput, pTemp, (LVM_INT16)NumSamples);
++        From2iToMono_Float(pInput, pTemp, NumSamples);
+         pIn = pTemp;
+     }
+ 

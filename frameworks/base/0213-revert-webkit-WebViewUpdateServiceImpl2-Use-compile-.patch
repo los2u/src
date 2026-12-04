@@ -1,0 +1,33 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: fukiame <fukiame@proton.me>
+Date: Sun, 15 Nov 2026 14:01:16 +0700
+Subject: [PATCH] revert "webkit: WebViewUpdateServiceImpl2: Use compile time
+ debuggable check"
+
+this reverts e006566046a0a9d96bb23777f75756db9ff01410
+
+Change-Id: Ic652d9beeee63256fed649d8d0c33f84f702279c
+Signed-off-by: fukiame <fukiame@proton.me>
+
+diff --git a/services/core/java/com/android/server/webkit/WebViewUpdateServiceImpl2.java b/services/core/java/com/android/server/webkit/WebViewUpdateServiceImpl2.java
+index 01ee496fee1d2292bf87569b2403ee234cb33235..9e8dc2690a9d5029bb651465ada158435276e41b 100644
+--- a/services/core/java/com/android/server/webkit/WebViewUpdateServiceImpl2.java
++++ b/services/core/java/com/android/server/webkit/WebViewUpdateServiceImpl2.java
+@@ -15,8 +15,6 @@
+  */
+ package com.android.server.webkit;
+ 
+-import static com.android.server.pm.ComputerEngine.isDebuggable;
+-
+ import android.annotation.Nullable;
+ import android.content.pm.PackageInfo;
+ import android.content.pm.PackageManager.NameNotFoundException;
+@@ -595,7 +593,7 @@ class WebViewUpdateServiceImpl2 {
+             return VALIDITY_OS_INCOMPATIBLE;
+         }
+         if (!versionCodeGE(packageInfo.getLongVersionCode(), getMinimumVersionCode())
+-                && !isDebuggable()) {
++                && !mSystemInterface.systemIsDebuggable()) {
+             // Webview providers may be downgraded arbitrarily low, prevent that by enforcing
+             // minimum version code. This check is only enforced for user builds.
+             return VALIDITY_INCORRECT_VERSION_CODE;

@@ -1,0 +1,26 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: lijilou <lijilou@xiaomi.corp-partner.google.com>
+Date: Wed, 12 Mar 2025 14:26:08 +0800
+Subject: [PATCH] Use the getName method of PackageSetting to aviod NPE
+ problem.
+
+The return value of getPkg method of PackageSetting is Nullable.
+
+Test: monkey test
+Flag: EXEMPT bugfix
+Bug: 402612542
+Change-Id: Idd4c76ece2b074d3c100f0dda6d0d306026d8641
+
+diff --git a/services/core/java/com/android/server/pm/DeletePackageHelper.java b/services/core/java/com/android/server/pm/DeletePackageHelper.java
+index f6e518a4fed7363d9cdd9d215d5ffc0937b14bd5..cda7d324dd8ce99e51c0835eba4ef6df5f59bca0 100644
+--- a/services/core/java/com/android/server/pm/DeletePackageHelper.java
++++ b/services/core/java/com/android/server/pm/DeletePackageHelper.java
+@@ -422,7 +422,7 @@ final class DeletePackageHelper {
+                     user == null || user.getIdentifier() == UserHandle.USER_ALL;
+             if ((!deleteSystem || deleteAllUsers) && disabledPs == null) {
+                 Slog.w(TAG, "Attempt to delete unknown system package "
+-                        + ps.getPkg().getPackageName());
++                        + ps.getName());
+                 return null;
+             }
+             // Confirmed if the system package has been updated

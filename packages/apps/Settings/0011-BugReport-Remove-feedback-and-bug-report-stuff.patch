@@ -1,0 +1,46 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ezio84 <brabus84@gmail.com>
+Date: Sat, 22 Sep 2018 01:39:36 -0500
+Subject: [PATCH] BugReport: Remove feedback and bug report stuff
+
+Change-Id: I37da83c64ba148262d74d49d32910499d60b6692
+
+diff --git a/src/com/android/settings/development/BugReportInPowerPreferenceController.java b/src/com/android/settings/development/BugReportInPowerPreferenceController.java
+index c8c46c96a595ea255e470903a56e883c681bd288..d37b5b96b4fee6bad1240014992bdb25dfc66ad1 100644
+--- a/src/com/android/settings/development/BugReportInPowerPreferenceController.java
++++ b/src/com/android/settings/development/BugReportInPowerPreferenceController.java
+@@ -47,7 +47,7 @@ public class BugReportInPowerPreferenceController extends
+ 
+     @Override
+     public boolean isAvailable() {
+-        return !mUserManager.hasUserRestriction(UserManager.DISALLOW_DEBUGGING_FEATURES);
++        return false;
+     }
+ 
+     @Override
+diff --git a/src/com/android/settings/development/BugReportPreferenceController.java b/src/com/android/settings/development/BugReportPreferenceController.java
+index ac2ae0d9ca3bd8f6e7b92b072287277b1efdf0ad..01c28e6e28482a061754a28b9c8ff8bc8e89e60e 100644
+--- a/src/com/android/settings/development/BugReportPreferenceController.java
++++ b/src/com/android/settings/development/BugReportPreferenceController.java
+@@ -37,7 +37,7 @@ public class BugReportPreferenceController extends DeveloperOptionsPreferenceCon
+ 
+     @Override
+     public boolean isAvailable() {
+-        return !mUserManager.hasUserRestriction(UserManager.DISALLOW_DEBUGGING_FEATURES);
++        return false;
+     }
+ 
+     @Override
+diff --git a/src/com/android/settings/deviceinfo/FeedbackPreferenceController.java b/src/com/android/settings/deviceinfo/FeedbackPreferenceController.java
+index d94586be094af135afef260ce9207e26916eb849..51151c9de32dc57d53e7cdb9ffb52cb73128d4c9 100644
+--- a/src/com/android/settings/deviceinfo/FeedbackPreferenceController.java
++++ b/src/com/android/settings/deviceinfo/FeedbackPreferenceController.java
+@@ -41,7 +41,7 @@ public class FeedbackPreferenceController extends AbstractPreferenceController i
+ 
+     @Override
+     public boolean isAvailable() {
+-        return !TextUtils.isEmpty(DeviceInfoUtils.getFeedbackReporterPackage(mContext));
++        return false;
+     }
+ 
+     @Override

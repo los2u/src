@@ -1,0 +1,191 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: nift4 <nift4@protonmail.com>
+Date: Tue, 3 Oct 2023 23:30:41 +0200
+Subject: [PATCH] Launcher3: Fix overview scrolling scale animation
+
+Adapt it for Live Tile support + fix landscape handling
+
+Change-Id: I1cf5d79aa6373e836d33bc7ddb15c0c5258a63d7
+Signed-off-by: Adithya R <gh0strider.2k18.reborn@gmail.com>
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+
+diff --git a/quickstep/src/com/android/quickstep/AbsSwipeUpHandler.java b/quickstep/src/com/android/quickstep/AbsSwipeUpHandler.java
+index fbc8d6a306ff91f34ff7f3d2ae6bb894ada76179..ee67af27f295120bb50e02c9d5ce3d8b6b87f2c8 100644
+--- a/quickstep/src/com/android/quickstep/AbsSwipeUpHandler.java
++++ b/quickstep/src/com/android/quickstep/AbsSwipeUpHandler.java
+@@ -2628,6 +2628,7 @@ public abstract class AbsSwipeUpHandler<
+             startInterceptingTouchesForGesture();
+         }
+         for (RemoteTargetHandle remoteHandle : mRemoteTargetHandles) {
++            float scrollScale = setRecentsScroll ? mRecentsView.getScrollScale(remoteHandle) : 1f;
+             AnimatorControllerWithResistance playbackController =
+                     remoteHandle.getPlaybackController();
+             if (playbackController != null) {
+@@ -2636,6 +2637,7 @@ public abstract class AbsSwipeUpHandler<
+ 
+             if (notSwipingToHome) {
+                 TaskViewSimulator taskViewSimulator = remoteHandle.getTaskViewSimulator();
++                taskViewSimulator.scrollScale.value = scrollScale;
+                 if (setRecentsScroll) {
+                     taskViewSimulator.setScroll(scrollOffset);
+                 }
+diff --git a/quickstep/src/com/android/quickstep/util/TaskViewSimulator.java b/quickstep/src/com/android/quickstep/util/TaskViewSimulator.java
+index 706cfe43848e688fe2c92810e8f22834c76d6665..479147ac8709569d337961168bad289a6a1aaa62 100644
+--- a/quickstep/src/com/android/quickstep/util/TaskViewSimulator.java
++++ b/quickstep/src/com/android/quickstep/util/TaskViewSimulator.java
+@@ -98,6 +98,7 @@ public class TaskViewSimulator implements TransformParams.BuilderProxy {
+     private final FullscreenDrawParams mCurrentFullscreenParams;
+     public final AnimatedFloat taskPrimaryTranslation = new AnimatedFloat();
+     public final AnimatedFloat taskSecondaryTranslation = new AnimatedFloat();
++    public final AnimatedFloat scrollScale = new AnimatedFloat();
+ 
+     // Carousel properties
+     public final AnimatedFloat carouselScale = new AnimatedFloat();
+@@ -140,6 +141,9 @@ public class TaskViewSimulator implements TransformParams.BuilderProxy {
+         Resources resources = context.getResources();
+         mIsRecentsRtl = mOrientationState.getOrientationHandler().getRecentsRtlSetting(resources);
+         carouselScale.value = 1f;
++        //nick@lmo-20231004 this does belong here to avoid flicker in animation due to race of setting
++        // value to 1. other code assumes it starts with 1 anyway, so let's just do it here
++        this.scrollScale.value = 1;
+     }
+ 
+     /**
+@@ -468,6 +472,7 @@ public class TaskViewSimulator implements TransformParams.BuilderProxy {
+         }
+ 
+         float fullScreenProgress = Utilities.boundToRange(this.fullScreenProgress.value, 0, 1);
++        float scrollScale = this.scrollScale.value * (1f - fullScreenProgress) + fullScreenProgress;
+         mCurrentFullscreenParams.setProgress(fullScreenProgress, recentsViewScale.value,
+                 carouselScale.value);
+ 
+@@ -479,6 +484,8 @@ public class TaskViewSimulator implements TransformParams.BuilderProxy {
+ 
+         // Apply TaskView matrix: taskRect, translate
+         mMatrix.postTranslate(mTaskRect.left, mTaskRect.top);
++        mMatrix.postScale(scrollScale, scrollScale, mTaskRect.left + (mTaskRect.width() / 2),
++                mTaskRect.top + (mTaskRect.height() / 2));
+         mOrientationState.getOrientationHandler().setPrimary(mMatrix, MATRIX_POST_TRANSLATE,
+                 taskPrimaryTranslation.value);
+         mOrientationState.getOrientationHandler().setSecondary(mMatrix, MATRIX_POST_TRANSLATE,
+@@ -529,6 +536,8 @@ public class TaskViewSimulator implements TransformParams.BuilderProxy {
+                 + " recentsPrimaryT: " + recentsViewPrimaryTranslation.value
+                 + " recentsSecondaryT: " + recentsViewSecondaryTranslation.value
+                 + " recentsScroll: " + recentsViewScroll.value
++                + " scrollScale: " + scrollScale
++                + " this.scrollScale.value: " + this.scrollScale.value
+                 + " pivot: " + mPivot
+         );
+     }
+diff --git a/quickstep/src/com/android/quickstep/views/RecentsView.java b/quickstep/src/com/android/quickstep/views/RecentsView.java
+index 2b237caccd180b93e6876152a0954e854f81fa2f..a44caf3f21c8f9325b1cc683e86a4d2c13718d68 100644
+--- a/quickstep/src/com/android/quickstep/views/RecentsView.java
++++ b/quickstep/src/com/android/quickstep/views/RecentsView.java
+@@ -3886,15 +3886,41 @@ public abstract class RecentsView<
+                     && dismissedTaskView != null && dismissedTaskView.isLargeTile()
+                     && nextFocusedTaskView == null && !dismissingForSplitSelection)) {
+                 int offset = getOffsetToDismissedTask(scrollDiffPerPage, dismissedIndex, taskCount);
++                int scrollDiff = newScroll[i] - oldScroll[i] + offset;
+                 if (i == dismissedIndex + 1 ||
+                          dismissedIndex == taskCount -1 && i == dismissedIndex - 1) {
+-                     if (child.getScaleX() <= dismissedTaskView.getScaleX())
++                     if (child.getScaleX() <= dismissedTaskView.getScaleX()) {
+                          anim.setFloat(child, SCALE_PROPERTY,
+                              dismissedTaskView.getScaleX(), LINEAR);
+-                     else
++                        if (child instanceof TaskView && mRemoteTargetHandles != null) {
++                             TaskView tv = (TaskView) child;
++                             for (RemoteTargetHandle rth : mRemoteTargetHandles) {
++                                 TransformParams params = rth.getTransformParams();
++                                 RemoteAnimationTargets targets = params.getTargetSet();
++                                 boolean match = false;
++                                 for (int id : tv.getTaskIds()) {
++                                     if (targets != null && targets.findTask(id) != null) {
++                                         match = true;
++                                     }
++                                 }
++                                 if (match) {
++                                     anim.addOnFrameCallback(() -> {
++                                         rth.getTaskViewSimulator().scrollScale.value =
++                                                 getPagedOrientationHandler().getPrimaryValue(
++                                                     tv.getScaleX(),
++                                                     tv.getScaleY()
++                                                 );
++                                         // if scrollDiff != 0, we redraw in later(AOSP) code
++                                         if (mEnableDrawingLiveTile && scrollDiff == 0) {
++                                             redrawLiveTile();
++                                         }
++                                     });
++                                 }
++                             }
++                         }
++                     } else
+                          anim.setFloat(child, SCALE_PROPERTY, 1f, LINEAR);
+-                 }
+-                int scrollDiff = newScroll[i] - oldScroll[i] + offset;
++                }
+                 if (scrollDiff != 0) {
+                     translateTaskWhenDismissed(
+                             child,
+@@ -6666,10 +6692,16 @@ public abstract class RecentsView<
+         if (showAsGrid())
+             return;
+ 
+-        boolean isInLandscape = mOrientationState.getTouchRotation() != ROTATION_0
++        //nick@lmo-20231004 if rotating launcher is enabled, rotation works differently
++        // There are many edge cases (going from landscape app to recents, rotating in recents etc)
++        boolean touchInLandscape = mOrientationState.getTouchRotation() != ROTATION_0
+                                 && mOrientationState.getTouchRotation() != ROTATION_180;
++        boolean layoutInLandscape = mOrientationState.getRecentsActivityRotation() != ROTATION_0
++                                && mOrientationState.getRecentsActivityRotation() != ROTATION_180;
++        boolean canRotateRecents = mOrientationState.isRecentsActivityRotationAllowed();
+         int childCount = Math.min(mPageScrolls.length, getChildCount());
+-        int curScroll = isInLandscape ? getScrollY() : getScrollX();
++        int curScroll = !canRotateRecents && touchInLandscape && !layoutInLandscape
++                             ? getScrollY() : getScrollX();
+ 
+         for (int i = 0; i < childCount; i++) {
+             View child = getChildAt(i);
+@@ -6684,7 +6716,42 @@ public abstract class RecentsView<
+                 child.setScaleX(scale);
+                 child.setScaleY(scale);
+             }
++            if (!(child instanceof TaskView && mRemoteTargetHandles != null)) continue;
++            TaskView tv = (TaskView) child;
++            for (RemoteTargetHandle rth : mRemoteTargetHandles) {
++                TransformParams params = rth.getTransformParams();
++                RemoteAnimationTargets targets = params.getTargetSet();
++                for (int id : tv.getTaskIds()) {
++                    if (targets != null && targets.findTask(id) != null) {
++                        rth.getTaskViewSimulator().scrollScale.value =
++                                getPagedOrientationHandler().getPrimaryValue(
++                                    tv.getScaleX(),
++                                    tv.getScaleY()
++                                );
++                    }
++                }
++            }
++        }
++    }
++
++    public float getScrollScale(RemoteTargetHandle rth) {
++        int childCount = Math.min(mPageScrolls.length, getChildCount());
++        for (int i = 0; i < childCount; i++) {
++            View child = getChildAt(i);
++            if (!(child instanceof TaskView && !showAsGrid())) continue;
++            TaskView tv = (TaskView) child;
++            TransformParams params = rth.getTransformParams();
++            RemoteAnimationTargets targets = params.getTargetSet();
++            for (int id : tv.getTaskIds()) {
++                if (targets != null && targets.findTask(id) != null) {
++                    return getPagedOrientationHandler().getPrimaryValue(
++                                tv.getScaleX(),
++                                tv.getScaleY()
++                           );
++                }
++            }
+         }
++        return 1f;
+     }
+ 
+     /**

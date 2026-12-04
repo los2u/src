@@ -1,0 +1,48 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Oliver Scott <olivercscott@gmail.com>
+Date: Thu, 26 Dec 2024 18:16:51 -0500
+Subject: [PATCH] Support dark mode for default theme
+
+Theme.DeviceDefault.System is the default theme in Android. Fully support dark theme by inheriting Theme.DeviceDefault.DayNight in dark mode
+
+Issue: calyxos#2891
+Change-Id: I1b8a81a0cf1ced6ea33faa5371aea2c6511bdd17
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+
+diff --git a/core/java/android/content/res/Resources.java b/core/java/android/content/res/Resources.java
+index 872ce307568e6915350145b3d8e6dff464bd0f5b..9ab458a90f7d4d1e02eb2bf85c4b0a30e9e783fd 100644
+--- a/core/java/android/content/res/Resources.java
++++ b/core/java/android/content/res/Resources.java
+@@ -215,7 +215,7 @@ public class Resources {
+                 com.android.internal.R.style.Theme,
+                 com.android.internal.R.style.Theme_Holo,
+                 com.android.internal.R.style.Theme_DeviceDefault,
+-                com.android.internal.R.style.Theme_DeviceDefault_Light_DarkActionBar);
++                com.android.internal.R.style.Theme_DeviceDefault_System);
+     }
+ 
+     /** @hide */
+diff --git a/core/res/AndroidManifest.xml b/core/res/AndroidManifest.xml
+index 01fa5737a0a732331104fda44ed6f04e641dfc7c..b797f1ba7ca4b2b96612faa3b94a7cce15683f5a 100644
+--- a/core/res/AndroidManifest.xml
++++ b/core/res/AndroidManifest.xml
+@@ -8850,7 +8850,7 @@
+                  android:killAfterRestore="false"
+                  android:icon="@drawable/ic_launcher_android"
+                  android:supportsRtl="true"
+-                 android:theme="@style/Theme.DeviceDefault.Light.DarkActionBar"
++                 android:theme="@style/Theme.DeviceDefault.System"
+                  android:defaultToDeviceProtectedStorage="true"
+                  android:forceQueryable="true"
+                  android:directBootAware="true">
+diff --git a/core/res/res/values-night/themes_device_defaults.xml b/core/res/res/values-night/themes_device_defaults.xml
+index 7cfdba7a65bee02601a70f00c107fc0560118aa9..88e474853bd0e606cc7eab072c194a77e4e6e6fe 100644
+--- a/core/res/res/values-night/themes_device_defaults.xml
++++ b/core/res/res/values-night/themes_device_defaults.xml
+@@ -104,4 +104,6 @@ easier.
+     <style name="Theme.DeviceDefault.AutofillHalfScreenDialogList" parent="Theme.DeviceDefault.DayNight">
+         <item name="colorForeground">@android:color/white</item>
+     </style>
++
++    <style name="Theme.DeviceDefault.System" parent="Theme.DeviceDefault.DayNight" />
+ </resources>

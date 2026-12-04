@@ -1,0 +1,28 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Lucchetto <lucchetto.tie@live.com>
+Date: Sun, 6 Jul 2025 01:30:46 +0800
+Subject: [PATCH] SystemUI: More rounded corners
+
+Change-Id: I0f6cd12b833035ab5dafd4ea1e27b1ed72efdd73
+
+diff --git a/packages/SystemUI/res/drawable/rounded_ripple.xml b/packages/SystemUI/res/drawable/rounded_ripple.xml
+index d9ed8233d8865056889ef9f5a8b57fc448c11da7..9485d4ee1a3df677e0e1bf55da422fc7f4b05463 100644
+--- a/packages/SystemUI/res/drawable/rounded_ripple.xml
++++ b/packages/SystemUI/res/drawable/rounded_ripple.xml
+@@ -18,13 +18,13 @@
+     <item android:id="@android:id/mask">
+         <shape xmlns:android="http://schemas.android.com/apk/res/android">
+             <solid android:color="#FFFFFFFF"/>
+-            <corners android:radius="8dp"/>
++            <corners android:radius="?android:attr/dialogCornerRadius"/>
+         </shape>
+     </item>
+     <item android:id="@android:id/background">
+         <shape android:shape="rectangle">
+             <solid android:color="?android:attr/colorBackgroundFloating"/>
+-            <corners android:radius="8dp"/>
++            <corners android:radius="?android:attr/dialogCornerRadius"/>
+         </shape>
+     </item>
+ </ripple>
+\ No newline at end of file

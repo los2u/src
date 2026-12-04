@@ -1,0 +1,41 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: spezi77 <spezi7713@gmx.net>
+Date: Tue, 24 Aug 2021 17:39:13 +0200
+Subject: [PATCH] PowerUI: Mute logcat spam.
+
+https://katb.in/kat9848
+
+I'm not 100% sure, but I believe that this was the reason for a SystemUI hang,
+which was responsible for the fact that the screen could not be switched on
+for several seconds and just remained black.
+
+Change-Id: I6ba156b35da4fe5725e5c69119967096e3a586cd
+
+diff --git a/packages/SystemUI/src/com/android/systemui/power/PowerUI.java b/packages/SystemUI/src/com/android/systemui/power/PowerUI.java
+index 861a7ce282affdb323d929bab94fc1ece36379bf..c73f99d05bc5f7db1106a2d40ef5d929a35578fe 100644
+--- a/packages/SystemUI/src/com/android/systemui/power/PowerUI.java
++++ b/packages/SystemUI/src/com/android/systemui/power/PowerUI.java
+@@ -74,7 +74,7 @@ public class PowerUI implements
+         CommandQueue.Callbacks {
+ 
+     static final String TAG = "PowerUI";
+-    static final boolean DEBUG = Log.isLoggable(TAG, Log.DEBUG);
++    static final boolean DEBUG = false;
+     private static final long TEMPERATURE_INTERVAL = 30 * DateUtils.SECOND_IN_MILLIS;
+     private static final long TEMPERATURE_LOGGING_INTERVAL = DateUtils.HOUR_IN_MILLIS;
+     private static final int MAX_RECENT_TEMPS = 125; // TEMPERATURE_LOGGING_INTERVAL plus a buffer
+@@ -482,9 +482,11 @@ public class PowerUI implements
+     boolean shouldShowHybridWarning(BatteryStateSnapshot snapshot) {
+         if (snapshot.getPlugged()
+                 || snapshot.getBatteryStatus() == BatteryManager.BATTERY_STATUS_UNKNOWN) {
+-            Slog.d(TAG, "can't show warning due to - plugged: " + snapshot.getPlugged()
+-                    + " status unknown: "
+-                    + (snapshot.getBatteryStatus() == BatteryManager.BATTERY_STATUS_UNKNOWN));
++            if (DEBUG) {
++                Slog.d(TAG, "can't show warning due to - plugged: " + snapshot.getPlugged()
++                        + " status unknown: "
++                        + (snapshot.getBatteryStatus() == BatteryManager.BATTERY_STATUS_UNKNOWN));
++            }
+             return false;
+         }
+ 

@@ -1,0 +1,40 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Shuangxi Xiang <xiangshuangxi@xiaomi.corp-partner.google.com>
+Date: Sat, 2 Aug 2025 00:39:43 -0700
+Subject: [PATCH] Fix NPE problem in notifyReparentedSurfaces
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+crash log:
+det：java.lang.NullPointerException: Attempt to read from field 'java.lang.Object android.view.SurfaceControl.mLock' on a null object reference in method 'java.lang.Object android.view.SurfaceControl.-$$Nest$fgetmLock(android.view.SurfaceControl)'
+at android.view.SurfaceControl.-$$Nest$fgetmLock(Unknown Source:0)
+at android.view.SurfaceControl$Transaction.notifyReparentedSurfaces(SurfaceControl.java:3673)
+at android.view.SurfaceControl$Transaction.apply(SurfaceControl.java:3633)
+at android.view.SurfaceControl$Transaction.apply(SurfaceControl.java:3628)
+at android.view.SurfaceControl$Transaction.apply(SurfaceControl.java:3578)
+at com.android.server.wm.MiuiStatusBarController$1.onUpdate(MiuiStatusBarController.java:618)
+at miuix.animation.listener.ListenerNotifier$UpdateNotifier.doNotify(SourceFile:1)
+at miuix.animation.listener.ListenerNotifier.notifyListenerSet(SourceFile:4)
+at miuix.animation.listener.ListenerNotifier.notify(SourceFile:3)
+
+Signed-off-by:
+Shuangxi Xiang <xiangshuangxi@xiaomi.corp-partner.google.com>
+
+Change-Id: If43fa7e9a7bd1e7b25a31eb0648beaddbc9b4ce9
+
+diff --git a/core/java/android/view/SurfaceControl.java b/core/java/android/view/SurfaceControl.java
+index dd9a95e58bd1c7488ae97953bc439f7d69406315..1aacb3d6678755959c239fa60da75d78e4763fd8 100644
+--- a/core/java/android/view/SurfaceControl.java
++++ b/core/java/android/view/SurfaceControl.java
+@@ -3182,6 +3182,10 @@ public final class SurfaceControl implements Parcelable {
+             final int reparentCount = mReparentedSurfaces.size();
+             for (int i = reparentCount - 1; i >= 0; i--) {
+                 final SurfaceControl child = mReparentedSurfaces.keyAt(i);
++                if (child == null) {
++                    mReparentedSurfaces.removeAt(i);
++                    continue;
++                }
+                 synchronized (child.mLock) {
+                     final int listenerCount = (child.mReparentListeners != null)
+                             ? child.mReparentListeners.size() : 0;

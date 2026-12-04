@@ -1,0 +1,161 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: hoffc <quic_hoffc@quicinc.com>
+Date: Tue, 24 Dec 2024 12:52:31 +0800
+Subject: [PATCH] Fix sim status details not updated after sim hotswap
+
+Telephony callback may be removed in onPause during sim hotswap, but they are not re-registered in onResume for sub info still null.
+
+Listen sub info change and re-register telephony callback when need.
+
+Test: function test pass and SimStatusDialogControllerTest unit test pass.
+
+Google: 3431560
+Change-Id: I17e60c9e3441fc593107048494f830408c37ae61
+Bug: 384643359
+
+diff --git a/src/com/android/settings/deviceinfo/simstatus/SimStatusDialogController.java b/src/com/android/settings/deviceinfo/simstatus/SimStatusDialogController.java
+index b5ee1d88108e5b9d05bfcda889deddb5b10795dc..75ab3538e79f73ac7e32609000bd32fc445eca69 100644
+--- a/src/com/android/settings/deviceinfo/simstatus/SimStatusDialogController.java
++++ b/src/com/android/settings/deviceinfo/simstatus/SimStatusDialogController.java
+@@ -104,7 +104,15 @@ public class SimStatusDialogController implements DefaultLifecycleObserver {
+             new OnSubscriptionsChangedListener() {
+                 @Override
+                 public void onSubscriptionsChanged() {
++                    SubscriptionInfo oldSubInfo = mSubscriptionInfo;
+                     mSubscriptionInfo = getPhoneSubscriptionInfo(mSlotIndex);
++                    if (oldSubInfo != null && mSubscriptionInfo == null) {
++                        updateDataState(TelephonyManager.DATA_UNKNOWN);
++                    }
++                    if (isNeedReregisterTelephonyCallback(oldSubInfo, mSubscriptionInfo)) {
++                        unregisterTelephonyCallback();
++                        registerTelephonyCallback();
++                    }
+                     updateSubscriptionStatus();
+                 }
+             };
+@@ -123,7 +131,6 @@ public class SimStatusDialogController implements DefaultLifecycleObserver {
+     private final Context mContext;
+ 
+     private boolean mShowLatestAreaInfo;
+-    private boolean mIsRegisteredListener = false;
+ 
+     private final BroadcastReceiver mAreaInfoReceiver = new BroadcastReceiver() {
+         @Override
+@@ -183,6 +190,10 @@ public class SimStatusDialogController implements DefaultLifecycleObserver {
+         mSubscriptionInfo = getPhoneSubscriptionInfo(slotId);
+ 
+         mTelephonyManager = mContext.getSystemService(TelephonyManager.class);
++        if (mSubscriptionInfo != null) {
++            mTelephonyManager = mContext.getSystemService(TelephonyManager.class)
++                    .createForSubscriptionId(mSubscriptionInfo.getSubscriptionId());
++        }
+         mCarrierConfigManager = mContext.getSystemService(CarrierConfigManager.class);
+         mEuiccManager = mContext.getSystemService(EuiccManager.class);
+         mSubscriptionManager = mContext.getSystemService(SubscriptionManager.class);
+@@ -203,9 +214,6 @@ public class SimStatusDialogController implements DefaultLifecycleObserver {
+         if (mSubscriptionInfo == null) {
+             return;
+         }
+-        mTelephonyManager =
+-            getTelephonyManager().createForSubscriptionId(mSubscriptionInfo.getSubscriptionId());
+-        mTelephonyCallback = new SimStatusDialogTelephonyCallback();
+         updateLatestAreaInfo();
+         updateSubscriptionStatus();
+     }
+@@ -242,13 +250,7 @@ public class SimStatusDialogController implements DefaultLifecycleObserver {
+      */
+     @Override
+     public void onResume(@NonNull LifecycleOwner owner) {
+-        if (mSubscriptionInfo == null) {
+-            return;
+-        }
+-        mTelephonyManager = getTelephonyManager().createForSubscriptionId(
+-                mSubscriptionInfo.getSubscriptionId());
+-        getTelephonyManager()
+-                .registerTelephonyCallback(mContext.getMainExecutor(), mTelephonyCallback);
++        registerTelephonyCallback();
+         mSubscriptionManager.addOnSubscriptionsChangedListener(
+                 mContext.getMainExecutor(), mOnSubscriptionsChangedListener);
+         collectSimStatusDialogInfo(owner);
+@@ -259,8 +261,6 @@ public class SimStatusDialogController implements DefaultLifecycleObserver {
+                     new IntentFilter(CellBroadcastIntents.ACTION_AREA_INFO_UPDATED),
+                     Context.RECEIVER_EXPORTED/*UNAUDITED*/);
+         }
+-
+-        mIsRegisteredListener = true;
+     }
+ 
+     /**
+@@ -268,22 +268,9 @@ public class SimStatusDialogController implements DefaultLifecycleObserver {
+      */
+     @Override
+     public void onPause(@NonNull LifecycleOwner owner) {
+-        if (mSubscriptionInfo == null) {
+-            if (mIsRegisteredListener) {
+-                mSubscriptionManager.removeOnSubscriptionsChangedListener(
+-                        mOnSubscriptionsChangedListener);
+-                getTelephonyManager().unregisterTelephonyCallback(mTelephonyCallback);
+-                if (mShowLatestAreaInfo) {
+-                    mContext.unregisterReceiver(mAreaInfoReceiver);
+-                }
+-                mIsRegisteredListener = false;
+-            }
+-            return;
+-        }
+-
+-        mSubscriptionManager.removeOnSubscriptionsChangedListener(mOnSubscriptionsChangedListener);
+-        getTelephonyManager().unregisterTelephonyCallback(mTelephonyCallback);
+-
++        mSubscriptionManager.removeOnSubscriptionsChangedListener(
++                mOnSubscriptionsChangedListener);
++        unregisterTelephonyCallback();
+         if (mShowLatestAreaInfo) {
+             mContext.unregisterReceiver(mAreaInfoReceiver);
+         }
+@@ -555,6 +542,46 @@ public class SimStatusDialogController implements DefaultLifecycleObserver {
+         return SubscriptionManager.from(mContext).getActiveSubscriptionInfoForSimSlotIndex(slotId);
+     }
+ 
++    private void registerTelephonyCallback() {
++        if (mTelephonyCallback != null || mSubscriptionInfo == null) {
++            return;
++        }
++
++        mTelephonyCallback = new SimStatusDialogTelephonyCallback();
++        mTelephonyManager = mContext.getSystemService(TelephonyManager.class)
++                .createForSubscriptionId(mSubscriptionInfo.getSubscriptionId());
++        mTelephonyManager.registerTelephonyCallback(
++                mContext.getMainExecutor(), mTelephonyCallback);
++    }
++
++    private void unregisterTelephonyCallback() {
++        if (mTelephonyCallback == null) {
++            return;
++        }
++
++        getTelephonyManager().unregisterTelephonyCallback(mTelephonyCallback);
++        mTelephonyCallback = null;
++    }
++
++    private boolean isNeedReregisterTelephonyCallback(SubscriptionInfo oldSubInfo,
++                                             SubscriptionInfo newSubInfo) {
++        if (newSubInfo == null) {
++            return false;
++        }
++
++        if (oldSubInfo == null) {
++            return true;
++        }
++
++        int oldSubId = oldSubInfo.getSubscriptionId();
++        int newSubId = newSubInfo.getSubscriptionId();
++        if (oldSubId != newSubId) {
++            return true;
++        } else {
++            return false;
++        }
++    }
++
+     @VisibleForTesting
+     class SimStatusDialogTelephonyCallback extends TelephonyCallback implements
+             TelephonyCallback.DataConnectionStateListener,

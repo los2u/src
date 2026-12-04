@@ -1,0 +1,54 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Adithya R <gh0strider.2k18.reborn@gmail.com>
+Date: Thu, 6 Oct 2022 17:51:11 +0530
+Subject: [PATCH] Launcher3: Improve search bar header protection
+
+@neobuddy89:
+When app label in app drawer is disabled, there is an overlap.
+
+Before: https://imgur.com/H2eQGer
+After: https://imgur.com/4YqAN4Z
+
+Change-Id: Ibcb9b8d682453f3402235ac223e5e5cb222da4e4
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+Signed-off-by: Mohammad Hasan Keramat J <ikeramat@protonmail.com>
+Signed-off-by: SahilSonar <sss.sonar2003@gmail.com>
+Signed-off-by: Saalim Quadri <danascape@gmail.com>
+
+diff --git a/res/values/dimens.xml b/res/values/dimens.xml
+index 026cb2286dc6fdf251e36c21ebefe3691cbd97be..ccb0892c7fe1b17ea437045000a809c3d41f8e79 100644
+--- a/res/values/dimens.xml
++++ b/res/values/dimens.xml
+@@ -105,12 +105,12 @@
+ 
+     <!-- All Apps -->
+     <dimen name="all_apps_starting_vertical_translate">300dp</dimen>
+-    <dimen name="all_apps_search_bar_field_height">48dp</dimen>
++    <dimen name="all_apps_search_bar_field_height">52dp</dimen>
+     <!-- all_apps_search_bar_field_height / 2 -->
+-    <dimen name="all_apps_search_bar_content_overlap">24dp</dimen>
++    <dimen name="all_apps_search_bar_content_overlap">26dp</dimen>
+     <!-- affects padding above apps lists when tabs and floating header rows are not visible -->
+     <!-- (always affects padding above search results) -->
+-    <dimen name="all_apps_search_bar_bottom_padding">24dp</dimen>
++    <dimen name="all_apps_search_bar_bottom_padding">42dp</dimen>
+     <!-- margin adjustment for layout relative to bottom of search container -->
+     <!-- if the search container is obscuring things, try adjusting this -->
+     <dimen name="all_apps_search_bar_bottom_adjustment">-6dp</dimen>
+@@ -120,14 +120,14 @@
+     <dimen name="all_apps_header_pill_corner_radius">12dp</dimen>
+     <dimen name="all_apps_header_tab_height">48dp</dimen>
+     <dimen name="all_apps_tabs_indicator_height">2dp</dimen>
+-    <dimen name="all_apps_header_top_margin">33dp</dimen>
++    <dimen name="all_apps_header_top_margin">48dp</dimen>
+     <dimen name="all_apps_header_top_padding">36dp</dimen>
+     <!-- Additional top padding to add when Floating Searchbar is enabled. -->
+     <dimen name="all_apps_additional_top_padding_floating_search">16dp</dimen>
+     <!-- influences header protection drawn height below personal/work tabs -->
+     <!-- if app icons are appearing above the protection rectangle, or if they are shifted below
+          it and cropped at the top, try adjusting this -->
+-    <dimen name="all_apps_header_bottom_padding">10dp</dimen>
++    <dimen name="all_apps_header_bottom_padding">12dp</dimen>
+     <dimen name="all_apps_header_top_adjustment">6dp</dimen>
+     <dimen name="all_apps_header_bottom_adjustment">4dp</dimen>
+     <dimen name="all_apps_work_profile_tab_footer_top_padding">16dp</dimen>

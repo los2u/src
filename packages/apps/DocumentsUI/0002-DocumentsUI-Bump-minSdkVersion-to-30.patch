@@ -1,0 +1,20 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: flawedworld <flawedworld@flawed.world>
+Date: Sat, 5 Feb 2022 16:38:12 +0000
+Subject: [PATCH] DocumentsUI: Bump minSdkVersion to 30
+
+Change-Id: Ie9c5d0c57f005b69ed4b8c437371b446dbefe09b
+
+diff --git a/AndroidManifest.xml b/AndroidManifest.xml
+index 222e6e9762f57b9e27160de72d998ebfaf0f1e11..f538a2da105d871262b5b3b994a0b1cf408cbe88 100644
+--- a/AndroidManifest.xml
++++ b/AndroidManifest.xml
+@@ -19,7 +19,7 @@
+ <manifest xmlns:android="http://schemas.android.com/apk/res/android"
+         package="com.android.documentsui">
+ 
+-    <uses-sdk android:minSdkVersion="29"/>
++    <uses-sdk android:minSdkVersion="30"/>
+ 
+     <uses-permission android:name="android.permission.MANAGE_DOCUMENTS" />
+     <uses-permission android:name="android.permission.REMOVE_TASKS" />

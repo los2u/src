@@ -1,0 +1,186 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: someone5678 <59456192+someone5678@users.noreply.github.com>
+Date: Wed, 26 Feb 2025 08:21:54 +0000
+Subject: [PATCH] base: Add support for hide applist [1/2]
+
+* Based on commit "Hide hidden apps from all apps except system"
+* Hide user selected apps from applist
+* The applist includes system apps (including overlays), and user apps
+
+Ref:
+https://review.calyxos.org/c/CalyxOS/platform_frameworks_base/+/16571
+TheParasiteProject/frameworks_base@6c41a0f
+https://github.com/LineageOS/android_lineage-sdk/blob/lineage-16.0/sdk/src/java/org/lineageos/internal/applications/LongScreen.java
+yaap/frameworks_base@232260f
+
+Change-Id: If6c94fd345c488edab11927c4f567bc2171f69b2
+Signed-off-by: someone5678 <59456192+someone5678@users.noreply.github.com>
+Signed-off-by: Saikrishna1504 <saikrishna26918@gmail.com>
+Signed-off-by: fukiame <fukiame@proton.me>
+
+diff --git a/core/java/android/provider/Settings.java b/core/java/android/provider/Settings.java
+index 2700c5af0c163f9713ce8446c0ce3d6e01147064..82fab222a1a3db8b01dbc04ec8530a266a425b42 100644
+--- a/core/java/android/provider/Settings.java
++++ b/core/java/android/provider/Settings.java
+@@ -12837,6 +12837,13 @@ public final class Settings {
+          */
+         public static final String ADAPTIVE_CHARGING_ENABLED = "adaptive_charging_enabled";
+ 
++        /**
++         * Control which apps to hide from other user apps.
++         * @hide
++         */
++        @Readable
++        public static final String HIDE_APPLIST = "hide_applist";
++
+         /**
+          * Whether battery saver is currently set to different schedule mode.
+          *
+diff --git a/core/java/com/android/internal/util/ltu/HideAppListUtils.java b/core/java/com/android/internal/util/ltu/HideAppListUtils.java
+new file mode 100644
+index 0000000000000000000000000000000000000000..557252291651b4cb92a8f660b9e6423f349facf3
+--- /dev/null
++++ b/core/java/com/android/internal/util/ltu/HideAppListUtils.java
+@@ -0,0 +1,115 @@
++package com.android.internal.util.ltu;
++
++import android.content.ContentResolver;
++import android.content.Context;
++import android.os.SystemProperties;
++import android.provider.Settings;
++
++import java.util.Arrays;
++import java.util.HashSet;
++import java.util.Set;
++
++public class HideAppListUtils {
++    enum Action {
++        ADD,
++        REMOVE,
++        SET
++    }
++
++    private static boolean isBootCompleted() {
++        return SystemProperties.getBoolean("sys.boot_completed", false);
++    }
++
++    public static boolean shouldHideAppList(Context context, String packageName) {
++        return shouldHideAppList(context.getContentResolver(), packageName);
++    }
++
++    public static boolean shouldHideAppList(ContentResolver cr, String packageName) {
++        if (cr == null || packageName == null || !isBootCompleted()) {
++            return false;
++        }
++
++        Set<String> apps = getApps(cr);
++        if (apps.isEmpty()) {
++            return false;
++        }
++
++        return apps.contains(packageName);
++    }
++
++    public static Set<String> getApps(Context context) {
++        if (context == null) {
++            return new HashSet<>();
++        }
++
++        return getApps(context.getContentResolver());
++    }
++
++    public static Set<String> getApps(ContentResolver cr) {
++        if (cr == null) {
++            return new HashSet<>();
++        }
++
++        String apps = "";
++        try {
++            apps = Settings.Secure.getString(cr, Settings.Secure.HIDE_APPLIST);
++        } catch (IllegalStateException e) {
++            return new HashSet<>();
++        }
++        if (apps != null && !apps.isEmpty() && !apps.equals(",")) {
++            return new HashSet<>(Arrays.asList(apps.split(",")));
++        }
++
++        return new HashSet<>();
++    }
++
++    private static void putAppsForUser(
++            Context context, String packageName, int userId, Action action) {
++        if (context == null || userId < 0) {
++            return;
++        }
++
++        final Set<String> apps = getApps(context);
++        switch (action) {
++            case ADD:
++                apps.add(packageName);
++                break;
++            case REMOVE:
++                apps.remove(packageName);
++                break;
++            case SET:
++                // Don't change
++                break;
++        }
++
++        Settings.Secure.putStringForUser(
++                context.getContentResolver(),
++                Settings.Secure.HIDE_APPLIST,
++                String.join(",", apps),
++                userId);
++    }
++
++    public void addApp(Context mContext, String packageName, int userId) {
++        if (mContext == null || packageName == null || userId < 0) {
++            return;
++        }
++
++        putAppsForUser(mContext, packageName, userId, Action.ADD);
++    }
++
++    public void removeApp(Context mContext, String packageName, int userId) {
++        if (mContext == null || packageName == null || userId < 0) {
++            return;
++        }
++
++        putAppsForUser(mContext, packageName, userId, Action.REMOVE);
++    }
++
++    public void setApps(Context mContext, int userId) {
++        if (mContext == null || userId < 0) {
++            return;
++        }
++
++        putAppsForUser(mContext, null, userId, Action.SET);
++    }
++}
+diff --git a/packages/SettingsProvider/src/android/provider/settings/validators/SecureSettingsValidators.java b/packages/SettingsProvider/src/android/provider/settings/validators/SecureSettingsValidators.java
+index ab43959584149fba8a2b3b156fbaf2933302c7dc..30cc2cd6b69e80bb8c71c066f2406f3dd9f32804 100644
+--- a/packages/SettingsProvider/src/android/provider/settings/validators/SecureSettingsValidators.java
++++ b/packages/SettingsProvider/src/android/provider/settings/validators/SecureSettingsValidators.java
+@@ -453,5 +453,6 @@ public class SecureSettingsValidators {
+                 new InclusiveIntegerRangeValidator(0, 1));
+         VALIDATORS.put(Secure.ADVANCED_PROTECTION_MODE, BOOLEAN_VALIDATOR);
+         VALIDATORS.put(Secure.HIDE_DEVELOPER_STATUS, ANY_STRING_VALIDATOR);
++        VALIDATORS.put(Secure.HIDE_APPLIST, ANY_STRING_VALIDATOR);
+     }
+ }
+diff --git a/services/core/java/com/android/server/pm/ComputerEngine.java b/services/core/java/com/android/server/pm/ComputerEngine.java
+index 71fd1c54ba8313a4fd141e185a63e3bca7bf058f..cadfe80faf9677d4ad8af85134a96368b4ddd7ea 100644
+--- a/services/core/java/com/android/server/pm/ComputerEngine.java
++++ b/services/core/java/com/android/server/pm/ComputerEngine.java
+@@ -2614,6 +2614,11 @@ public class ComputerEngine implements Computer {
+         if (ps.getUserStateOrDefault(userId).isHidden()) {
+             return true;
+         }
++        // if the target is included in Settings.Secure.HIDE_APPLIST, do filter
++        if (com.android.internal.util.ltu.HideAppListUtils.shouldHideAppList(
++                mContext, packageName)) {
++            return true;
++        }
+ 
+         return false;
+     }

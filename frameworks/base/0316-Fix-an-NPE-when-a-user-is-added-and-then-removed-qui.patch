@@ -1,0 +1,80 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Paul Hu <paulhu@google.com>
+Date: Wed, 11 Dec 2024 06:05:19 +0000
+Subject: [PATCH] Fix an NPE when a user is added and then removed quickly
+
+If a user is added and then removed quickly, the user id in
+user-added intent received by the VPN to retrieve UserInfo might
+return null. Using this invalid UserInfo for checks can cause an
+NPE. Therefore, add a null check for the retrieved UserInfo
+before using it.
+
+Bug: 382602272
+Test: atest FrameworksVpnTests
+Change-Id: I14091d6728bf7e8cfaefdff7d1687a391bd0663f
+
+diff --git a/services/core/java/com/android/server/connectivity/Vpn.java b/services/core/java/com/android/server/connectivity/Vpn.java
+index b519a85c1d85fff11f5611cf9123ebfce17cc949..aa985907071fb3e3d57d5ff5d0ad6a785b8b8db4 100644
+--- a/services/core/java/com/android/server/connectivity/Vpn.java
++++ b/services/core/java/com/android/server/connectivity/Vpn.java
+@@ -1964,6 +1964,10 @@ public class Vpn {
+     public void onUserAdded(int userId) {
+         // If the user is restricted tie them to the parent user's VPN
+         UserInfo user = mUserManager.getUserInfo(userId);
++        if (user == null) {
++            Log.e(TAG, "Can not retrieve UserInfo for userId=" + userId);
++            return;
++        }
+         if (user.isRestricted() && user.restrictedProfileParentId == mUserId) {
+             synchronized(Vpn.this) {
+                 final Set<Range<Integer>> existingRanges = mNetworkCapabilities.getUids();
+@@ -1993,6 +1997,14 @@ public class Vpn {
+     public void onUserRemoved(int userId) {
+         // clean up if restricted
+         UserInfo user = mUserManager.getUserInfo(userId);
++        // TODO: Retrieving UserInfo upon receiving the USER_REMOVED intent is not guaranteed.
++        //  This could prevent the removal of associated ranges. To ensure proper range removal,
++        //  store the user info when adding ranges. This allows using the user ID in the
++        //  USER_REMOVED intent to handle the removal process.
++        if (user == null) {
++            Log.e(TAG, "Can not retrieve UserInfo for userId=" + userId);
++            return;
++        }
+         if (user.isRestricted() && user.restrictedProfileParentId == mUserId) {
+             synchronized(Vpn.this) {
+                 final Set<Range<Integer>> existingRanges = mNetworkCapabilities.getUids();
+diff --git a/services/tests/VpnTests/java/com/android/server/connectivity/VpnTest.java b/services/tests/VpnTests/java/com/android/server/connectivity/VpnTest.java
+index c692bf6d4d89804e826e892684b26ab3e22a3d1c..a38ecc8523b19fce704afa3929ade8cea96e8222 100644
+--- a/services/tests/VpnTests/java/com/android/server/connectivity/VpnTest.java
++++ b/services/tests/VpnTests/java/com/android/server/connectivity/VpnTest.java
+@@ -917,6 +917,30 @@ public class VpnTest extends VpnTestBase {
+         RESTRICTED_PROFILE_A.partial = false;
+     }
+ 
++    @Test
++    public void testOnUserAddedAndRemoved_nullUserInfo() throws Exception {
++        final Vpn vpn = createVpn(PRIMARY_USER.id);
++        final Set<Range<Integer>> initialRange = rangeSet(PRIMARY_USER_RANGE);
++        // Note since mVpnProfile is a Ikev2VpnProfile, this starts an IkeV2VpnRunner.
++        startLegacyVpn(vpn, mVpnProfile);
++        // Set an initial Uid range and mock the network agent
++        vpn.mNetworkCapabilities.setUids(initialRange);
++        vpn.mNetworkAgent = mMockNetworkAgent;
++
++        // Add the restricted user and then remove it immediately. So the getUserInfo() will return
++        // null for the given restricted user id.
++        setMockedUsers(PRIMARY_USER, RESTRICTED_PROFILE_A);
++        doReturn(null).when(mUserManager).getUserInfo(RESTRICTED_PROFILE_A.id);
++        vpn.onUserAdded(RESTRICTED_PROFILE_A.id);
++        // Expect no range change to the NetworkCapabilities.
++        assertEquals(initialRange, vpn.mNetworkCapabilities.getUids());
++
++        // Remove the restricted user
++        vpn.onUserRemoved(RESTRICTED_PROFILE_A.id);
++        // Expect no range change to the NetworkCapabilities.
++        assertEquals(initialRange, vpn.mNetworkCapabilities.getUids());
++    }
++
+     @Test
+     public void testPrepare_throwSecurityExceptionWhenGivenPackageDoesNotBelongToTheCaller()
+             throws Exception {

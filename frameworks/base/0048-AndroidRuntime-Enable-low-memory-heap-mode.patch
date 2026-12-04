@@ -1,0 +1,22 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: rmp22 <195054967+rmp22@users.noreply.github.com>
+Date: Fri, 9 May 2025 17:52:01 +0800
+Subject: [PATCH] AndroidRuntime: Enable low memory heap mode
+
+Change-Id: I72ce41d6a67e81211cc7e42f060a29c19a052f55
+
+diff --git a/core/jni/AndroidRuntime.cpp b/core/jni/AndroidRuntime.cpp
+index 78d69f0714e087203822a59f28174d5ca8bdc95f..b731160686c650d052dcd0408564213c69b5e71e 100644
+--- a/core/jni/AndroidRuntime.cpp
++++ b/core/jni/AndroidRuntime.cpp
+@@ -913,10 +913,7 @@ int AndroidRuntime::startVm(JavaVM** pJavaVM, JNIEnv** pEnv, bool zygote, bool p
+     parseRuntimeOption("dalvik.vm.ps-inline-cache-threshold", profileInlineCacheThresholdOptsBuf,
+             "-Xps-inline-cache-threshold:");
+ 
+-    property_get("ro.config.low_ram", propBuf, "");
+-    if (strcmp(propBuf, "true") == 0) {
+       addOption("-XX:LowMemoryMode");
+-    }
+ 
+     /*
+      * Garbage-collection related options.

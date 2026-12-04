@@ -1,0 +1,40 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Jun Wang <quic_junwan@quicinc.com>
+Date: Fri, 9 May 2025 16:47:05 +0800
+Subject: [PATCH] AbsListView: Optimize AbsListView to reduce click operation
+ latency
+
+Separate performClick from delayed message. Then we can do
+performClick in advance of PRESSED_STATE_DURATION(64ms) delay.
+This will benefit for click operation latency. The delayed
+message is still used to clear pressed status.
+
+Change-Id: I95eb72c5362a1838ab16ee8211120aee8cd548e5
+CRs-Fixed: 3503330
+
+diff --git a/core/java/android/widget/AbsListView.java b/core/java/android/widget/AbsListView.java
+index c2e82a2f0547d3aa8d35fab40f552f162f4987ed..3a22e4b43fa0bf3ddf6e0cc5fe62ecac8462dfa5 100644
+--- a/core/java/android/widget/AbsListView.java
++++ b/core/java/android/widget/AbsListView.java
+@@ -4252,6 +4252,10 @@ public abstract class AbsListView extends AdapterView<ListAdapter> implements Te
+                                     }
+                                     mSelector.setHotspot(x, ev.getY());
+                                 }
++                                if (!mDataChanged && !mIsDetaching
++                                        && isAttachedToWindow()) {
++                                    performClick.run();
++                                }
+                                 if (mTouchModeReset != null) {
+                                     removeCallbacks(mTouchModeReset);
+                                 }
+@@ -4262,10 +4266,6 @@ public abstract class AbsListView extends AdapterView<ListAdapter> implements Te
+                                         mTouchMode = TOUCH_MODE_REST;
+                                         child.setPressed(false);
+                                         setPressed(false);
+-                                        if (!mDataChanged && !mIsDetaching
+-                                                && isAttachedToWindow()) {
+-                                            performClick.run();
+-                                        }
+                                     }
+                                 };
+                                 postDelayed(mTouchModeReset,

@@ -1,0 +1,34 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: PainKiller3 <ninadpatil100@gmail.com>
+Date: Thu, 30 Dec 2021 11:18:46 +0530
+Subject: [PATCH] EasterEgg: neko/Cat: Mark FLAG_IMMUTABLE PendingIntent with
+ FLAG_MUTABLE
+
+* Fixes device control crash when interacting with cat control
+
+stacktrace: java.lang.RuntimeException: java.lang.IllegalArgumentException: 0|com.android.egg|1|com.android.egg.neko:allcats|10100 Not posted. PendingIntents attached to bubbles must be mutable
+	at android.app.job.JobServiceEngine$JobHandler.handleMessage(JobServiceEngine.java:109)
+	at android.os.Handler.dispatchMessage(Handler.java:106)
+	at android.os.Looper.loopOnce(Looper.java:201)
+	at android.os.Looper.loop(Looper.java:288)
+	at android.app.ActivityThread.main(ActivityThread.java:7837)
+	at java.lang.reflect.Method.invoke(Native Method)
+	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:548)
+	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:1003)
+
+Change-Id: I1e755ce8a38cfefb1474bbfefd307767a436e9d0
+Signed-off-by: PainKiller3 <ninadpatil100@gmail.com>
+
+diff --git a/packages/EasterEgg/src/com/android/egg/neko/Cat.java b/packages/EasterEgg/src/com/android/egg/neko/Cat.java
+index bf09bc7959af5c155bc092c67f72ffd4eea4990e..af84202a9d65c40650af950d2226fbf26742047a 100644
+--- a/packages/EasterEgg/src/com/android/egg/neko/Cat.java
++++ b/packages/EasterEgg/src/com/android/egg/neko/Cat.java
+@@ -273,7 +273,7 @@ public class Cat extends Drawable {
+                 .setCategory(Notification.CATEGORY_STATUS)
+                 .setContentText(getName())
+                 .setContentIntent(
+-                        PendingIntent.getActivity(context, 0, intent, PendingIntent.FLAG_IMMUTABLE))
++                        PendingIntent.getActivity(context, 0, intent, PendingIntent.FLAG_MUTABLE))
+                 .setAutoCancel(true)
+                 .setStyle(new Notification.MessagingStyle(createPerson())
+                         .addMessage(mFirstMessage, System.currentTimeMillis(), createPerson())

@@ -1,0 +1,103 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Marko Man <darkobas@gmail.com>
+Date: Wed, 4 Dec 2019 12:13:19 +0100
+Subject: [PATCH] sepolicy: Allow system app to access sysfs_leds
+
+Change-Id: If43c55d2cce0e6a82b492952400d3b93a4fb4e40
+
+diff --git a/prebuilts/api/202404/private/coredomain.te b/prebuilts/api/202404/private/coredomain.te
+index 5442ea3646f0fa14e7bbd5b88cd4d8383de04f85..b7dcb2f4532b95deff1a0a21faf1faed68dccbc0 100644
+--- a/prebuilts/api/202404/private/coredomain.te
++++ b/prebuilts/api/202404/private/coredomain.te
+@@ -43,6 +43,7 @@ neverallow {
+     -apexd
+     -ueventd
+     -vold
++    -system_app
+ } sysfs_leds:file *;
+ ')
+ 
+diff --git a/prebuilts/api/29.0/private/coredomain.te b/prebuilts/api/29.0/private/coredomain.te
+index 419d9fe76e30b2cf85fb2576bb001686c0fa7963..001d74a302b0e9dbf0d9cc8cbd20f7e294395f56 100644
+--- a/prebuilts/api/29.0/private/coredomain.te
++++ b/prebuilts/api/29.0/private/coredomain.te
+@@ -11,6 +11,7 @@ neverallow {
+     # generic access to sysfs_type
+     -ueventd
+     -vold
++    -system_app
+ } sysfs_leds:file *;
+ ')
+ 
+diff --git a/prebuilts/api/30.0/private/coredomain.te b/prebuilts/api/30.0/private/coredomain.te
+index f13d98a1d208840449a0cca6212fbedf8970d9a2..b70e0132303cefce68f7222064e4cbcfffd841d1 100644
+--- a/prebuilts/api/30.0/private/coredomain.te
++++ b/prebuilts/api/30.0/private/coredomain.te
+@@ -11,6 +11,7 @@ neverallow {
+     # generic access to sysfs_type
+     -ueventd
+     -vold
++    -system_app
+ } sysfs_leds:file *;
+ ')
+ 
+diff --git a/prebuilts/api/31.0/private/coredomain.te b/prebuilts/api/31.0/private/coredomain.te
+index b7f4f5d18e29dca739bf64eaa74c7959fb11a6d0..5ac2fc237650e527eadcdaae71b339cf15de9a52 100644
+--- a/prebuilts/api/31.0/private/coredomain.te
++++ b/prebuilts/api/31.0/private/coredomain.te
+@@ -39,6 +39,7 @@ neverallow {
+     # generic access to sysfs_type
+     -ueventd
+     -vold
++    -system_app
+ } sysfs_leds:file *;
+ ')
+ 
+diff --git a/prebuilts/api/32.0/private/coredomain.te b/prebuilts/api/32.0/private/coredomain.te
+index b7f4f5d18e29dca739bf64eaa74c7959fb11a6d0..5ac2fc237650e527eadcdaae71b339cf15de9a52 100644
+--- a/prebuilts/api/32.0/private/coredomain.te
++++ b/prebuilts/api/32.0/private/coredomain.te
+@@ -39,6 +39,7 @@ neverallow {
+     # generic access to sysfs_type
+     -ueventd
+     -vold
++    -system_app
+ } sysfs_leds:file *;
+ ')
+ 
+diff --git a/prebuilts/api/33.0/private/coredomain.te b/prebuilts/api/33.0/private/coredomain.te
+index e4c9a5218c5be87d1abaa8846e2b00b8aa66b3d0..3e83ae13365b161f2388d7c94d7d9c3b56d088a0 100644
+--- a/prebuilts/api/33.0/private/coredomain.te
++++ b/prebuilts/api/33.0/private/coredomain.te
+@@ -40,6 +40,7 @@ neverallow {
+     -apexd
+     -ueventd
+     -vold
++    -system_app
+ } sysfs_leds:file *;
+ ')
+ 
+diff --git a/prebuilts/api/34.0/private/coredomain.te b/prebuilts/api/34.0/private/coredomain.te
+index 83930a50a804a56a3c7dc10fcae4d85f41ffdc25..a6e1208649ec90075c3937f6c32e1fb37a1e49b3 100644
+--- a/prebuilts/api/34.0/private/coredomain.te
++++ b/prebuilts/api/34.0/private/coredomain.te
+@@ -42,6 +42,7 @@ neverallow {
+     -apexd
+     -ueventd
+     -vold
++    -system_app
+ } sysfs_leds:file *;
+ ')
+ 
+diff --git a/private/coredomain.te b/private/coredomain.te
+index 23ad43a03774c5b8d33eabe10c9d12c8828670a7..ead1be2750f3e0347561037a4abd5e58988826c4 100644
+--- a/private/coredomain.te
++++ b/private/coredomain.te
+@@ -43,6 +43,7 @@ neverallow {
+     -apexd
+     -ueventd
+     -vold
++    -system_app
+ } sysfs_leds:file *;
+ ')
+ 

@@ -1,0 +1,22 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Danny Lin <danny@kdrag0n.dev>
+Date: Sun, 14 Aug 2022 10:42:54 +0800
+Subject: [PATCH] Settings: Use default letter spacing for category titles
+
+This allows Inter Dynamic Metrics to take effect.
+
+Change-Id: I587d2b94bba73e3c6f85b421e655a3285da6c01b
+
+diff --git a/res/values/styles.xml b/res/values/styles.xml
+index 5bcb805aeafa4e9f603b70d6ecf4b70624d42f74..8d449c29ef2d2a8eb567f111cc96bcbaea386434 100644
+--- a/res/values/styles.xml
++++ b/res/values/styles.xml
+@@ -221,8 +221,6 @@
+            parent="@*android:style/TextAppearance.DeviceDefault.Body2">
+         <item name="android:textAllCaps">true</item>
+         <item name="android:textSize">11sp</item>
+-        <!-- 0.8 Spacing, 0.8/11 = 0.072727273 -->
+-        <item name="android:letterSpacing">0.072727273</item>
+     </style>
+ 
+     <style name="TextAppearance.SuggestionTitle"

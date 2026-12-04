@@ -1,0 +1,33 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Adithya R <gh0strider.2k18.reborn@gmail.com>
+Date: Fri, 23 Dec 2022 23:16:25 +0530
+Subject: [PATCH] SystemUI: Remove existing icon group if its overriding
+
+Avoid crashes like
+E AndroidRuntime: java.lang.ClassCastException: com.android.systemui.statusbar.StatusBarBluetoothView cannot be cast to com.android.systemui.statusbar.StatusBarIconView
+
+Change-Id: I8306205be42f1bc1ab5e7be790ccedae9f42111c
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+
+diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/phone/ui/StatusBarIconControllerImpl.java b/packages/SystemUI/src/com/android/systemui/statusbar/phone/ui/StatusBarIconControllerImpl.java
+index e7d0786e3fce25ea6af023528fdccdab0ede5868..88d3f4d3c60e06ac0f94d8e8eef6ea0e27fc4ae7 100644
+--- a/packages/SystemUI/src/com/android/systemui/statusbar/phone/ui/StatusBarIconControllerImpl.java
++++ b/packages/SystemUI/src/com/android/systemui/statusbar/phone/ui/StatusBarIconControllerImpl.java
+@@ -133,12 +133,11 @@ public class StatusBarIconControllerImpl implements Tunable,
+     /** */
+     @Override
+     public void addIconGroup(IconManager group) {
+-        for (IconManager existingIconManager : mIconGroups) {
+-            if (existingIconManager.mGroup == group.mGroup) {
+-                Log.e(TAG, "Adding new IconManager for the same ViewGroup. This could cause "
+-                        + "unexpected results.");
+-            }
+-        }
++        // Remove existing icon group if present
++        mIconGroups.stream()
++                .filter(i -> i.mGroup == group.mGroup)
++                .findFirst()
++                .ifPresent(i -> removeIconGroup(i));
+ 
+         group.setController(this);
+         group.reloadDimens();

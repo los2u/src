@@ -1,0 +1,1404 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Pranav Vashi <neobuddy89@gmail.com>
+Date: Sun, 28 Aug 2022 14:25:01 +0530
+Subject: [PATCH] SystemUI: Add QS tile layout settings [1/2]
+
+This was originally based on work by maxwen for OmniRom
+Ref:
+https://github.com/omnirom/android_frameworks_base_old/commit/ad6124ad13a3c04f1b7d5d136c054b2e0062b9dd
+https://github.com/omnirom/android_frameworks_base_old/commit/b4d26258e3cc301aac9492a316fc5fd196aa1c8e
+
+However, the same has been refined over years and completely changed. Below is the change history.
+
+Squashed:
+    From: maxwen <max.weninger@gmail.com>
+    Date: Thu, 23 Dec 2021 00:12:37 +0100
+    Subject: SystemUI: Add QS columns and tile feature
+
+    [1/2] SystemUI: qs columns count settings
+
+    and vertical qs tile layout settings (and resource config)
+
+    Change-Id: I5b519ad62d17fec16400229264c66cbbde2a2031
+
+    SystemUI: qs: dont use fixed 4 columns for landscape calculation
+
+    Change-Id: I7d0b0ee93b33a2f89503f3acdaa017cf482a87c3
+
+    SystemUI: use default dialogCornerRadius for qs customize title
+
+    just use the same as everywhere else in qs customize
+
+    Change-Id: I1ddd502376c89245f821dba3c869cbc258ea3e13
+
+    SystemUI: add resource quick_settings_num_columns_landscape
+
+    this is a little sneaky trick cause we want a way
+    to access the landscape default resource config
+
+    TODO if anyone know how to access a config specific
+    resource value in code please tell me
+
+    obviously this means that whenever the landscape resource
+    value is changed this value must be changed too
+
+    Change-Id: I24250e0df42790cafe826d7019ab2638217345c9
+
+    [1/2] SystemUI: qs hide label setting
+
+    Change-Id: Icf697b7251aed37a77630cdca906a9912f1d8ea2
+
+    From: minarypenguin <alexfinhart@gmail.com>
+    Date: Mon, 20 Jun 2022 04:51:23 +0800
+    Subject: SystemUI: Fix qs tile vertical layout scrolling
+
+    * singleLine forces scrollHorizontally, which doesnt go along with gravity="center"
+
+    From: strwbrry143 <alexfinhart@gmail.com>
+    Date: Sun, 7 Aug 2022 21:36:39 +0800
+    Subject: SystemUI: Tune QS tile dimensions
+
+    From: timjosten <timjosten@gmail.com>
+    Date: Sun, 21 Aug 2022 07:40:03 +0000
+    Subject: SystemUI: Improve vertical QS tile layout & animation
+
+    From: Pranav Vashi <neobuddy89@gmail.com>
+    Date: Sun, 28 Aug 2022 14:25:01 +0530
+    Subject: SystemUI: Update and fix QS tile layout settings
+
+    * Do not let every tom, dick and harry set max columns.
+    * On config changes and settings update, check if dynamic row and columns update.
+    * Update resources in tile layout when orientation changes to get proper tiles in landscape.
+    * Request layout changes whenever column update happens.
+    * Be smart in calculating how many max tiles should Quick QS show depending on no. of columns.
+    * Clean up init in QSTileViewImpl
+
+    From: minaripenguin <minaripenguin@users.noreply.github.com>
+    Date: Mon, 27 Nov 2023 10:27:12 +0800
+    Subject: SystemUI: Tune QS Panel bottom padding
+
+    Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+
+    From: Pranav Vashi <neobuddy89@gmail.com>
+    Date: Sun, 10 Dec 2023 08:35:49 +0530
+    Subject: SystemUI: Allow setting quick QS rows [1/2]
+
+    Change-Id: Ia658d04403ed5d47759c0372b862b34e3898507a
+    Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+
+    From: Pranav Vashi <neobuddy89@gmail.com>
+    Date: Thu, 21 Dec 2023 21:58:36 +0530
+    Subject: SystemUI: Do not marquee QS label text
+
+    Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+
+    From: Pranav Vashi <neobuddy89@gmail.com>
+    Date: Tue, 9 Apr 2024 19:30:00 +0530
+    Subject: SystemUI: Clean up for Tile layout
+
+    Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+
+    From: Pranav Vashi <neobuddy89@gmail.com>
+    Date: Sun, 18 Aug 2024 20:23:22 +0530
+    Subject: SystemUI: Allow setting QS rows [1/2]
+
+    * Extend our implementation of setting Quick QS rows.
+    * Add a check to ensure QS rows is always equal or greater than QQS rows to avoid janky animation.
+
+    Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+
+    From: Pranav Vashi <neobuddy89@gmail.com>
+    Date: Thu, 22 Aug 2024 00:12:19 +0530
+    Subject: SystemUI: Remove unnecessary updates for QS tiles layout
+
+    * These were added for QS tile columns & rows customisation. Customization works without these.
+      Appararently updateResources() in TileLayout is enough. We do not need requestLayout() again.
+
+    Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+
+Change-Id: I5900af574681958bba46c20e85ed342c3283cabd
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+
+diff --git a/core/java/android/provider/Settings.java b/core/java/android/provider/Settings.java
+index 9f9df2e3f6ea0645f888ec54a7c3fbc6cf58bc14..c64fb9d61a242af3eb4837301d556e8aa9d8fe4d 100644
+--- a/core/java/android/provider/Settings.java
++++ b/core/java/android/provider/Settings.java
+@@ -6817,6 +6817,46 @@ public final class Settings {
+         @Deprecated
+         public static final String SETTINGS_CLASSNAME = Secure.SETTINGS_CLASSNAME;
+ 
++        /**
++         * @hide
++         */
++        public static final String QS_TILE_VERTICAL_LAYOUT = "qs_tile_vertical_layout";
++
++        /**
++         * @hide
++         */
++        public static final String QS_TILE_LABEL_HIDE = "qs_tile_label_hide";
++
++        /**
++         * @hide
++         */
++        public static final String QS_LAYOUT_COLUMNS_LANDSCAPE = "qs_layout_columns_landscape";
++
++        /**
++         * @hide
++         */
++        public static final String QS_LAYOUT_COLUMNS = "qs_layout_columns";
++
++        /**
++         * @hide
++         */
++        public static final String QS_LAYOUT_ROWS_LANDSCAPE = "qs_layout_rows_landscape";
++
++        /**
++         * @hide
++         */
++        public static final String QS_LAYOUT_ROWS = "qs_layout_rows";
++
++        /**
++         * @hide
++         */
++        public static final String QQS_LAYOUT_ROWS_LANDSCAPE = "qqs_layout_rows_landscape";
++
++        /**
++         * @hide
++         */
++        public static final String QQS_LAYOUT_ROWS = "qqs_layout_rows";
++
+         /**
+          * @deprecated Use {@link android.provider.Settings.Global#USB_MASS_STORAGE_ENABLED} instead
+          */
+diff --git a/packages/SystemUI/res/layout/qs_tile_label_vertical.xml b/packages/SystemUI/res/layout/qs_tile_label_vertical.xml
+new file mode 100644
+index 0000000000000000000000000000000000000000..58b4bbfdd837bda309093868afd331456cba6c9a
+--- /dev/null
++++ b/packages/SystemUI/res/layout/qs_tile_label_vertical.xml
+@@ -0,0 +1,58 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++    Copyright (C) 2021 The Android Open Source Project
++
++    Licensed under the Apache License, Version 2.0 (the "License");
++    you may not use this file except in compliance with the License.
++    You may obtain a copy of the License at
++
++    http://www.apache.org/licenses/LICENSE-2.0
++
++    Unless required by applicable law or agreed to in writing, software
++    distributed under the License is distributed on an "AS IS" BASIS,
++    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++    See the License for the specific language governing permissions and
++    limitations under the License.
++-->
++<com.android.systemui.qs.tileimpl.IgnorableChildLinearLayout
++    xmlns:android="http://schemas.android.com/apk/res/android"
++    android:layout_width="match_parent"
++    android:layout_height="wrap_content"
++    android:clipChildren="false"
++    android:clipToPadding="false"
++    android:orientation="vertical"
++    android:layout_margin="0dp"
++    android:focusable="false"
++    android:importantForAccessibility="no"
++    android:layout_gravity="center_horizontal">
++
++    <com.android.systemui.util.DelayableMarqueeTextView
++        android:id="@+id/tile_label"
++        android:layout_width="match_parent"
++        android:layout_height="wrap_content"
++        android:paddingTop="1dp"
++        android:gravity="center_horizontal"
++        android:textDirection="locale"
++        android:ellipsize="marquee"
++        android:marqueeRepeatLimit="1"
++        android:singleLine="true"
++        android:focusable="false"
++        android:importantForAccessibility="no"
++        android:textAppearance="@style/TextAppearance.QS.TileLabel"/>
++
++    <com.android.systemui.util.DelayableMarqueeTextView
++        android:id="@+id/app_label"
++        android:layout_width="match_parent"
++        android:layout_height="wrap_content"
++        android:gravity="center_horizontal"
++        android:textDirection="locale"
++        android:ellipsize="marquee"
++        android:marqueeRepeatLimit="1"
++        android:singleLine="true"
++        android:visibility="gone"
++        android:focusable="false"
++        android:importantForAccessibility="no"
++        android:textAppearance="@style/TextAppearance.QS.TileLabel.Secondary"
++        android:textColor="?attr/onShadeInactive"/>
++
++</com.android.systemui.qs.tileimpl.IgnorableChildLinearLayout>
+diff --git a/packages/SystemUI/res/values-land/config.xml b/packages/SystemUI/res/values-land/config.xml
+index 5d5b95546d0dd96d2500983a476b1674627dad8d..8d83a4611ccb5f752733ff70dfd1730a5adf33c1 100644
+--- a/packages/SystemUI/res/values-land/config.xml
++++ b/packages/SystemUI/res/values-land/config.xml
+@@ -21,7 +21,7 @@
+      for different hardware and product builds. -->
+ <resources>
+     <!-- The maximum number of rows in the QuickSettings -->
+-    <integer name="quick_settings_max_rows">2</integer>
++    <integer name="quick_settings_max_rows">1</integer>
+ 
+     <integer name="quick_settings_num_columns">4</integer>
+ 
+diff --git a/packages/SystemUI/res/values/config.xml b/packages/SystemUI/res/values/config.xml
+index d573a5c4a86ce470130fbd88ccbf35d152b71f74..f78dc4e5634a23f8e04f90445f364ae4774aa21f 100644
+--- a/packages/SystemUI/res/values/config.xml
++++ b/packages/SystemUI/res/values/config.xml
+@@ -68,7 +68,7 @@
+     <integer name="quick_settings_num_columns">2</integer>
+ 
+     <!-- The number of rows in the QuickSettings -->
+-    <integer name="quick_settings_max_rows">4</integer>
++    <integer name="quick_settings_max_rows">1</integer>
+ 
+     <!-- The number of rows in the paginated grid QuickSettings -->
+     <integer name="quick_settings_paginated_grid_num_rows">4</integer>
+diff --git a/packages/SystemUI/res/values/dimens.xml b/packages/SystemUI/res/values/dimens.xml
+index 1ee3285d3831f7b63d745920e0bb93ad55738a72..dcf4df571b3e6439b2a680f09cbdfb748eb70913 100644
+--- a/packages/SystemUI/res/values/dimens.xml
++++ b/packages/SystemUI/res/values/dimens.xml
+@@ -677,7 +677,7 @@
+     <!-- The size of the gesture span needed to activate the "pull" notification expansion -->
+     <dimen name="pull_span_min">25dp</dimen>
+ 
+-    <dimen name="qs_corner_radius">28dp</dimen>
++    <dimen name="qs_corner_radius">32dp</dimen>
+     <dimen name="qs_tile_height">80dp</dimen>
+     <dimen name="qs_tile_margin_horizontal">8dp</dimen>
+     <dimen name="qs_tile_margin_vertical">@dimen/qs_tile_margin_horizontal</dimen>
+@@ -685,7 +685,7 @@
+     <dimen name="qs_brightness_margin_top">8dp</dimen>
+     <dimen name="qs_brightness_margin_bottom">16dp</dimen>
+     <dimen name="qqs_layout_margin_top">16dp</dimen>
+-    <dimen name="qqs_layout_padding_bottom">24dp</dimen>
++    <dimen name="qqs_layout_padding_bottom">12dp</dimen>
+     <item name="qqs_expand_clock_scale" format="float" type="dimen">2.57</item>
+ 
+     <!-- Most of the time it should be the same as notification_side_paddings as it's vertically
+@@ -709,7 +709,7 @@
+     <dimen name="qs_side_view_size">28dp</dimen>
+     <dimen name="qs_label_container_margin">10dp</dimen>
+     <dimen name="qs_quick_tile_size">60dp</dimen>
+-    <dimen name="qs_tile_padding">12dp</dimen>
++    <dimen name="qs_tile_padding">8dp</dimen>
+     <dimen name="qs_tile_start_padding">16dp</dimen>
+     <dimen name="qs_drawable_end_margin">4dp</dimen>
+     <dimen name="qs_page_indicator_width">16dp</dimen>
+diff --git a/packages/SystemUI/res/values/styles.xml b/packages/SystemUI/res/values/styles.xml
+index dda204a9596dc9dc8c78bb0160180dc128de2f47..18d4a0004495f7705902139cfb4d2c0b7b9f5aac 100644
+--- a/packages/SystemUI/res/values/styles.xml
++++ b/packages/SystemUI/res/values/styles.xml
+@@ -141,7 +141,7 @@
+     <style name="TextAppearance.QS.TileLabel">
+         <item name="android:textSize">@dimen/qs_tile_text_size</item>
+         <item name="android:letterSpacing">0.01</item>
+-        <item name="android:lineHeight">20sp</item>
++        <item name="android:lineHeight">16sp</item>
+         <item name="android:fontFamily">@*android:string/config_bodyFontFamilyMedium</item>
+     </style>
+ 
+diff --git a/packages/SystemUI/src/com/android/systemui/qs/PagedTileLayout.java b/packages/SystemUI/src/com/android/systemui/qs/PagedTileLayout.java
+index 85dad176df1955a88e7cc717c506333022667620..1793281787fa55602d4efc845727875bf44d7788 100644
+--- a/packages/SystemUI/src/com/android/systemui/qs/PagedTileLayout.java
++++ b/packages/SystemUI/src/com/android/systemui/qs/PagedTileLayout.java
+@@ -37,6 +37,7 @@ import com.android.systemui.plugins.qs.QSTile;
+ import com.android.systemui.qs.PageIndicator.PageScrollActionListener.Direction;
+ import com.android.systemui.qs.QSPanel.QSTileLayout;
+ import com.android.systemui.qs.QSPanelControllerBase.TileRecord;
++import com.android.systemui.qs.TileUtils;
+ import com.android.systemui.qs.logging.QSLogger;
+ import com.android.systemui.res.R;
+ 
+@@ -512,7 +513,7 @@ public class PagedTileLayout extends ViewPager implements QSTileLayout {
+ 
+     @Override
+     public boolean setMinRows(int minRows) {
+-        mMinRows = minRows;
++        mMinRows = Math.min(minRows, TileUtils.getQSRowsCount(getContext()));
+         boolean changed = false;
+         for (int i = 0; i < mPages.size(); i++) {
+             if (mPages.get(i).setMinRows(minRows)) {
+@@ -530,10 +531,10 @@ public class PagedTileLayout extends ViewPager implements QSTileLayout {
+ 
+     @Override
+     public boolean setMaxColumns(int maxColumns) {
+-        mMaxColumns = maxColumns;
++        mMaxColumns = Math.max(maxColumns, TileUtils.getQSColumnsCount(getContext()));
+         boolean changed = false;
+         for (int i = 0; i < mPages.size(); i++) {
+-            if (mPages.get(i).setMaxColumns(maxColumns)) {
++            if (mPages.get(i).setMaxColumns(mMaxColumns)) {
+                 changed = true;
+                 forceTilesRedistribution("maxColumns in pages changed");
+             }
+@@ -645,6 +646,30 @@ public class PagedTileLayout extends ViewPager implements QSTileLayout {
+         return mPages.get(0).mRecords.size();
+     }
+ 
++    @Override
++    public int getResourceColumns() {
++        if (mPages.size() == 0)
++            return TileUtils.getQSColumnsCount(getContext());
++        TileLayout currentPage = mPages.get(getCurrentPageNumber());
++        return currentPage.getResourceColumns();
++    }
++
++    @Override
++    public int getResourceRows() {
++        if (mPages.size() == 0)
++            return TileUtils.getQSRowsCount(getContext());
++        TileLayout currentPage = mPages.get(getCurrentPageNumber());
++        return currentPage.getResourceRows();
++    }
++
++    @Override
++    public void updateSettings() {
++        for (int i = 0; i < mPages.size(); i++) {
++            mPages.get(i).updateSettings();
++        }
++        mDistributeTiles = true;
++    }
++
+     public void startTileReveal(Set<String> tilesToReveal, final Runnable postAnimation) {
+         if (shouldNotRunAnimation(tilesToReveal)) {
+             return;
+diff --git a/packages/SystemUI/src/com/android/systemui/qs/QSPanel.java b/packages/SystemUI/src/com/android/systemui/qs/QSPanel.java
+index caeb1490d198dff80d709dc8e98bfe9fcd664c31..c3578213895e097b476949d94247a8537f24ad9c 100644
+--- a/packages/SystemUI/src/com/android/systemui/qs/QSPanel.java
++++ b/packages/SystemUI/src/com/android/systemui/qs/QSPanel.java
+@@ -25,6 +25,7 @@ import android.content.res.Configuration;
+ import android.content.res.Resources;
+ import android.graphics.Rect;
+ import android.os.Bundle;
++import android.provider.Settings;
+ import android.util.ArrayMap;
+ import android.util.AttributeSet;
+ import android.util.Log;
+@@ -63,6 +64,22 @@ public class QSPanel extends LinearLayout implements TunerService.Tunable {
+             "lineagesecure:" + LineageSettings.Secure.QS_SHOW_BRIGHTNESS_SLIDER;
+     public static final String QS_BRIGHTNESS_SLIDER_POSITION =
+             "lineagesecure:" + LineageSettings.Secure.QS_BRIGHTNESS_SLIDER_POSITION;
++    public static final String QS_TILE_VERTICAL_LAYOUT =
++            "system:" + Settings.System.QS_TILE_VERTICAL_LAYOUT;
++    public static final String QS_TILE_LABEL_HIDE =
++            "system:" + Settings.System.QS_TILE_LABEL_HIDE;
++    public static final String QS_LAYOUT_COLUMNS =
++            "system:" + Settings.System.QS_LAYOUT_COLUMNS;
++    public static final String QS_LAYOUT_COLUMNS_LANDSCAPE =
++            "system:" + Settings.System.QS_LAYOUT_COLUMNS_LANDSCAPE;
++    public static final String QQS_LAYOUT_ROWS =
++            "system:" + Settings.System.QQS_LAYOUT_ROWS;
++    public static final String QQS_LAYOUT_ROWS_LANDSCAPE =
++            "system:" + Settings.System.QQS_LAYOUT_ROWS_LANDSCAPE;
++    public static final String QS_LAYOUT_ROWS =
++            "system:" + Settings.System.QS_LAYOUT_ROWS;
++    public static final String QS_LAYOUT_ROWS_LANDSCAPE =
++            "system:" + Settings.System.QS_LAYOUT_ROWS_LANDSCAPE;
+ 
+     protected final Context mContext;
+     private final int mMediaTopMargin;
+@@ -399,6 +416,14 @@ public class QSPanel extends LinearLayout implements TunerService.Tunable {
+                             TunerService.parseIntegerSwitch(newValue, true) ? View.VISIBLE : View.GONE);
+                 }
+                 break;
++            case QS_LAYOUT_COLUMNS:
++            case QS_LAYOUT_COLUMNS_LANDSCAPE:
++            case QS_LAYOUT_ROWS:
++            case QS_LAYOUT_ROWS_LANDSCAPE:
++            case QQS_LAYOUT_ROWS:
++            case QQS_LAYOUT_ROWS_LANDSCAPE:
++                needsDynamicRowsAndColumns();
++                break;
+             default:
+                 break;
+          }
+@@ -480,6 +505,7 @@ public class QSPanel extends LinearLayout implements TunerService.Tunable {
+         }
+         mOnConfigurationChangedListeners.forEach(
+                 listener -> listener.onConfigurationChange(newConfig));
++        needsDynamicRowsAndColumns();
+     }
+ 
+     final boolean hadConfigurationChangeWhileDetached() {
+@@ -524,8 +550,14 @@ public class QSPanel extends LinearLayout implements TunerService.Tunable {
+         return false;
+     }
+ 
+-    private boolean needsDynamicRowsAndColumns() {
+-        return !SceneContainerFlag.isEnabled();
++    public void needsDynamicRowsAndColumns() {
++        if (mTileLayout != null) {
++            boolean rowUpdate = mTileLayout.setMinRows(mTileLayout.getResourceRows());
++            boolean colUpdate = mTileLayout.setMaxColumns(mTileLayout.getResourceColumns());
++            if (rowUpdate || colUpdate) {
++                mTileLayout.updateSettings();
++            }
++        }
+     }
+ 
+     private void switchAllContentToParent(ViewGroup parent, QSTileLayout newLayout) {
+@@ -732,8 +764,9 @@ public class QSPanel extends LinearLayout implements TunerService.Tunable {
+                 mBrightnessRunnable.run();
+             }
+             reAttachMediaHost(mediaHostView, horizontal);
+-            if (needsDynamicRowsAndColumns()) {
+-                setColumnRowLayout(horizontal);
++            needsDynamicRowsAndColumns();
++            if (SceneContainerFlag.isEnabled()) {
++                placeTileLayoutForScene(horizontal);
+             }
+             updateMargins(mediaHostView);
+             if (mHorizontalLinearLayout != null) {
+@@ -742,12 +775,6 @@ public class QSPanel extends LinearLayout implements TunerService.Tunable {
+         }
+     }
+ 
+-    void setColumnRowLayout(boolean withMedia) {
+-        mTileLayout.setMinRows(withMedia ? 2 : 1);
+-        mTileLayout.setMaxColumns(withMedia ? 2 : 4);
+-        placeTileLayoutForScene(withMedia);
+-    }
+-
+     protected void placeTileLayoutForScene(boolean withMedia) {
+         // The tile layout should be reparented if horizontal and we are using media. If not
+         // using media, the parent should always be this.
+@@ -915,6 +942,12 @@ public class QSPanel extends LinearLayout implements TunerService.Tunable {
+         int getNumVisibleTiles();
+ 
+         default void setLogger(QSLogger qsLogger) { }
++
++        int getResourceColumns();
++
++        int getResourceRows();
++
++        void updateSettings();
+     }
+ 
+     interface OnConfigurationChangedListener {
+diff --git a/packages/SystemUI/src/com/android/systemui/qs/QSPanelController.java b/packages/SystemUI/src/com/android/systemui/qs/QSPanelController.java
+index 051fb403cbc0535587bac6ea4e8cb0379e3ca113..4b236896751178c14e1676b20ad494cf5af9862d 100644
+--- a/packages/SystemUI/src/com/android/systemui/qs/QSPanelController.java
++++ b/packages/SystemUI/src/com/android/systemui/qs/QSPanelController.java
+@@ -105,7 +105,7 @@ public class QSPanelController extends QSPanelControllerBase<QSPanel>
+             TunerService tunerService) {
+         super(view, qsHost, qsCustomizerController, usingMediaPlayer, mediaHost,
+                 metricsLogger, uiEventLogger, qsLogger, dumpManager, splitShadeStateController,
+-                longPRessEffectProvider);
++                longPRessEffectProvider, tunerService);
+         mQsCustomizerController = qsCustomizerController;
+         mQsTileRevealControllerFactory = qsTileRevealControllerFactory;
+         mFalsingManager = falsingManager;
+@@ -148,6 +148,10 @@ public class QSPanelController extends QSPanelControllerBase<QSPanel>
+         mTunerService.addTunable(mView, QSPanel.QS_SHOW_AUTO_BRIGHTNESS);
+         mTunerService.addTunable(mView, QSPanel.QS_SHOW_BRIGHTNESS_SLIDER);
+         mTunerService.addTunable(mView, QSPanel.QS_BRIGHTNESS_SLIDER_POSITION);
++        mTunerService.addTunable(mView, QSPanel.QS_LAYOUT_COLUMNS);
++        mTunerService.addTunable(mView, QSPanel.QS_LAYOUT_COLUMNS_LANDSCAPE);
++        mTunerService.addTunable(mView, QSPanel.QS_LAYOUT_ROWS);
++        mTunerService.addTunable(mView, QSPanel.QS_LAYOUT_ROWS_LANDSCAPE);
+ 
+         mView.setBrightnessRunnable(() -> {
+             mView.updateResources();
+diff --git a/packages/SystemUI/src/com/android/systemui/qs/QSPanelControllerBase.java b/packages/SystemUI/src/com/android/systemui/qs/QSPanelControllerBase.java
+index afb852ae824c919bdd76bb7208cf49d18fc54b83..9572b8706393fe9c0a7e0d2622c78ecdaefe9f32 100644
+--- a/packages/SystemUI/src/com/android/systemui/qs/QSPanelControllerBase.java
++++ b/packages/SystemUI/src/com/android/systemui/qs/QSPanelControllerBase.java
+@@ -43,6 +43,7 @@ import com.android.systemui.qs.logging.QSLogger;
+ import com.android.systemui.qs.tileimpl.QSTileViewImpl;
+ import com.android.systemui.scene.shared.flag.SceneContainerFlag;
+ import com.android.systemui.statusbar.policy.SplitShadeStateController;
++import com.android.systemui.tuner.TunerService;
+ import com.android.systemui.util.ViewController;
+ import com.android.systemui.util.animation.DisappearParameters;
+ import com.android.systemui.util.kotlin.JavaAdapterKt;
+@@ -70,7 +71,8 @@ import javax.inject.Provider;
+  * @param <T> Type of QSPanel.
+  */
+ public abstract class QSPanelControllerBase<T extends QSPanel> extends ViewController<T>
+-        implements Dumpable{
++        implements Dumpable, TunerService.Tunable {
++
+     private static final String TAG = "QSPanelControllerBase";
+     protected final QSHost mHost;
+     private final QSCustomizerController mQsCustomizerController;
+@@ -80,6 +82,7 @@ public abstract class QSPanelControllerBase<T extends QSPanel> extends ViewContr
+     private final UiEventLogger mUiEventLogger;
+     protected final QSLogger mQSLogger;
+     private final DumpManager mDumpManager;
++    private final TunerService mTunerService;
+     protected final ArrayList<TileRecord> mRecords = new ArrayList<>();
+     protected boolean mShouldUseSplitNotificationShade;
+ 
+@@ -103,6 +106,8 @@ public abstract class QSPanelControllerBase<T extends QSPanel> extends ViewContr
+ 
+     private boolean mMediaVisibleFromInteractor;
+ 
++    private boolean mForceUpdate;
++
+     private final Consumer<Boolean> mMediaOrRecommendationVisibleConsumer = mediaVisible -> {
+         mMediaVisibleFromInteractor = mediaVisible;
+         setLayoutForMediaInScene();
+@@ -174,7 +179,8 @@ public abstract class QSPanelControllerBase<T extends QSPanel> extends ViewContr
+             QSLogger qsLogger,
+             DumpManager dumpManager,
+             SplitShadeStateController splitShadeStateController,
+-            Provider<QSLongPressEffect> longPressEffectProvider
++            Provider<QSLongPressEffect> longPressEffectProvider,
++            TunerService tunerService
+     ) {
+         super(view);
+         mHost = host;
+@@ -189,6 +195,7 @@ public abstract class QSPanelControllerBase<T extends QSPanel> extends ViewContr
+         mShouldUseSplitNotificationShade =
+                 mSplitShadeStateController.shouldUseSplitNotificationShade(getResources());
+         mLongPressEffectProvider = longPressEffectProvider;
++        mTunerService = tunerService;
+     }
+ 
+     @Override
+@@ -255,6 +262,15 @@ public abstract class QSPanelControllerBase<T extends QSPanel> extends ViewContr
+         }
+         switchTileLayout(true);
+ 
++        mTunerService.addTunable(this, QSPanel.QS_TILE_VERTICAL_LAYOUT);
++        mTunerService.addTunable(this, QSPanel.QS_TILE_LABEL_HIDE);
++        mTunerService.addTunable(this, QSPanel.QS_LAYOUT_COLUMNS);
++        mTunerService.addTunable(this, QSPanel.QS_LAYOUT_COLUMNS_LANDSCAPE);
++        mTunerService.addTunable(this, QSPanel.QS_LAYOUT_ROWS);
++        mTunerService.addTunable(this, QSPanel.QS_LAYOUT_ROWS_LANDSCAPE);
++        mTunerService.addTunable(this, QSPanel.QQS_LAYOUT_ROWS);
++        mTunerService.addTunable(this, QSPanel.QQS_LAYOUT_ROWS_LANDSCAPE);
++
+         mDumpManager.registerDumpable(mView.getDumpableTag(), this);
+ 
+         setListening(mLastListening);
+@@ -272,6 +288,8 @@ public abstract class QSPanelControllerBase<T extends QSPanel> extends ViewContr
+ 
+     @Override
+     protected void onViewDetached() {
++        mTunerService.removeTunable(this);
++
+         mQSLogger.logOnViewDetached(mLastOrientation, mView.getDumpableTag());
+         mView.removeOnConfigurationChangedListener(mOnConfigurationChangedListener);
+ 
+@@ -302,7 +320,7 @@ public abstract class QSPanelControllerBase<T extends QSPanel> extends ViewContr
+         if (!collapsedView && mQsTileRevealController != null) {
+             mQsTileRevealController.updateRevealedTiles(tiles);
+         }
+-        boolean shouldChangeAll = false;
++        boolean shouldChangeAll = mForceUpdate;
+         // If the new tiles are a prefix of the old tiles, we delete the extra tiles (from the old).
+         // If not (even if they share a prefix) we remove all and add all the new ones.
+         if (tiles.size() <= mRecords.size()) {
+@@ -492,7 +510,8 @@ public abstract class QSPanelControllerBase<T extends QSPanel> extends ViewContr
+ 
+     private void setLayoutForMediaInScene() {
+         boolean withMedia = shouldUseHorizontalInScene();
+-        mView.setColumnRowLayout(withMedia);
++        mView.needsDynamicRowsAndColumns();
++        mView.placeTileLayoutForScene(withMedia);
+     }
+ 
+     /**
+@@ -620,6 +639,31 @@ public abstract class QSPanelControllerBase<T extends QSPanel> extends ViewContr
+         mView.setShouldMoveMediaOnExpansion(!isOnSplitShadeLockscreen);
+     }
+ 
++    @Override
++    public void onTuningChanged(String key, String newValue) {
++        switch (key) {
++            case QSPanel.QS_TILE_VERTICAL_LAYOUT:
++            case QSPanel.QS_TILE_LABEL_HIDE:
++            case QSPanel.QS_LAYOUT_COLUMNS:
++            case QSPanel.QS_LAYOUT_COLUMNS_LANDSCAPE:
++            case QSPanel.QS_LAYOUT_ROWS:
++            case QSPanel.QS_LAYOUT_ROWS_LANDSCAPE:
++            case QSPanel.QQS_LAYOUT_ROWS:
++            case QSPanel.QQS_LAYOUT_ROWS_LANDSCAPE:
++                if (mView.getTileLayout() != null) {
++                    mView.getTileLayout().updateSettings();
++                    mForceUpdate = true;
++                    getContext().getMainExecutor().execute(() -> {
++                        setTiles();
++                        mForceUpdate = false;
++                    });
++                }
++                break;
++            default:
++                break;
++        }
++    }
++
+     /** */
+     public static final class TileRecord {
+         public TileRecord(QSTile tile, com.android.systemui.plugins.qs.QSTileView tileView) {
+diff --git a/packages/SystemUI/src/com/android/systemui/qs/QuickQSPanel.java b/packages/SystemUI/src/com/android/systemui/qs/QuickQSPanel.java
+index f87d0bc80539f9b597ae5af506c35e49c5ffd98a..84541dde7d765163db65c474001e984a40d39b75 100644
+--- a/packages/SystemUI/src/com/android/systemui/qs/QuickQSPanel.java
++++ b/packages/SystemUI/src/com/android/systemui/qs/QuickQSPanel.java
+@@ -26,6 +26,7 @@ import android.widget.LinearLayout;
+ import com.android.internal.logging.UiEventLogger;
+ import com.android.systemui.FontSizeUtils;
+ import com.android.systemui.plugins.qs.QSTile;
++import com.android.systemui.qs.TileUtils;
+ import com.android.systemui.res.R;
+ import com.android.systemui.tuner.TunerService;
+ 
+@@ -43,7 +44,7 @@ public class QuickQSPanel extends QSPanel implements TunerService.Tunable {
+ 
+     public QuickQSPanel(Context context, AttributeSet attrs) {
+         super(context, attrs);
+-        mMaxTiles = getResources().getInteger(R.integer.quick_qs_panel_max_tiles);
++        setMaxTiles();
+     }
+ 
+     @Override
+@@ -109,8 +110,24 @@ public class QuickQSPanel extends QSPanel implements TunerService.Tunable {
+         return !mExpanded;
+     }
+ 
+-    public void setMaxTiles(int maxTiles) {
+-        mMaxTiles = maxTiles;
++    @Override
++    protected void onConfigurationChanged(Configuration newConfig) {
++        setMaxTiles();
++        super.onConfigurationChanged(newConfig);
++    }
++
++    public void setMaxTiles() {
++        int columns = TileUtils.getQSColumnsCount(mContext);
++        int maxTiles = columns * TileUtils.getQQSRowsCount(mContext);
++
++        while (maxTiles > columns && (maxTiles % columns != 0)) {
++            maxTiles--;
++        }
++
++        if (mMaxTiles != maxTiles) {
++            mMaxTiles = maxTiles;
++            requestLayout();
++        }
+     }
+ 
+     @Override
+@@ -121,6 +138,13 @@ public class QuickQSPanel extends QSPanel implements TunerService.Tunable {
+                         TunerService.parseInteger(newValue, 1) > 1;
+                 super.onTuningChanged(key, value ? newValue : "0");
+                 break;
++            case QS_LAYOUT_COLUMNS:
++            case QS_LAYOUT_COLUMNS_LANDSCAPE:
++            case QQS_LAYOUT_ROWS:
++            case QQS_LAYOUT_ROWS_LANDSCAPE:
++                setMaxTiles();
++                super.onTuningChanged(key, newValue);
++                break;
+             default:
+                 super.onTuningChanged(key, newValue);
+                 break;
+@@ -128,6 +152,7 @@ public class QuickQSPanel extends QSPanel implements TunerService.Tunable {
+     }
+ 
+     public int getNumQuickTiles() {
++        setMaxTiles();
+         return mMaxTiles;
+     }
+ 
+@@ -205,14 +230,13 @@ public class QuickQSPanel extends QSPanel implements TunerService.Tunable {
+             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT,
+                     LayoutParams.WRAP_CONTENT);
+             setLayoutParams(lp);
+-            setMaxColumns(4);
+         }
+ 
+         @Override
+         public boolean updateResources() {
+             mResourceCellHeightResId = R.dimen.qs_quick_tile_size;
+             boolean b = super.updateResources();
+-            mMaxAllowedRows = getResources().getInteger(R.integer.quick_qs_panel_max_rows);
++            mMaxAllowedRows = getResourceRows();
+             return b;
+         }
+ 
+@@ -226,12 +250,6 @@ public class QuickQSPanel extends QSPanel implements TunerService.Tunable {
+             mEstimatedCellHeight = mTempTextView.getMeasuredHeight() + padding * 2;
+         }
+ 
+-        @Override
+-        protected void onConfigurationChanged(Configuration newConfig) {
+-            super.onConfigurationChanged(newConfig);
+-            updateResources();
+-        }
+-
+         @Override
+         protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+             // Make sure to always use the correct number of rows. As it's determined by the
+@@ -277,5 +295,10 @@ public class QuickQSPanel extends QSPanel implements TunerService.Tunable {
+             setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_AUTO);
+             mLastSelected = selected;
+         }
++
++        @Override
++        public int getResourceRows() {
++            return TileUtils.getQQSRowsCount(mContext);
++        }
+     }
+ }
+diff --git a/packages/SystemUI/src/com/android/systemui/qs/QuickQSPanelController.java b/packages/SystemUI/src/com/android/systemui/qs/QuickQSPanelController.java
+index 469e1590aa45b0d9a7c9fdb51942076474633113..77d61307698b8a5cad6e644e7c8f7c00e91c2910 100644
+--- a/packages/SystemUI/src/com/android/systemui/qs/QuickQSPanelController.java
++++ b/packages/SystemUI/src/com/android/systemui/qs/QuickQSPanelController.java
+@@ -89,7 +89,7 @@ public class QuickQSPanelController extends QSPanelControllerBase<QuickQSPanel>
+     ) {
+         super(view, qsHost, qsCustomizerController, usingMediaPlayer, mediaHost, metricsLogger,
+                 uiEventLogger, qsLogger, dumpManager, splitShadeStateController,
+-                longPressEffectProvider);
++                longPressEffectProvider, tunerService);
+         mUsingCollapsedLandscapeMediaProvider = usingCollapsedLandscapeMediaProvider;
+         mMediaCarouselInteractor = mediaCarouselInteractor;
+         mTunerService = tunerService;
+@@ -142,6 +142,10 @@ public class QuickQSPanelController extends QSPanelControllerBase<QuickQSPanel>
+         mTunerService.addTunable(mView, QSPanel.QS_SHOW_AUTO_BRIGHTNESS);
+         mTunerService.addTunable(mView, QSPanel.QS_SHOW_BRIGHTNESS_SLIDER);
+         mTunerService.addTunable(mView, QSPanel.QS_BRIGHTNESS_SLIDER_POSITION);
++        mTunerService.addTunable(mView, QSPanel.QS_LAYOUT_COLUMNS);
++        mTunerService.addTunable(mView, QSPanel.QS_LAYOUT_COLUMNS_LANDSCAPE);
++        mTunerService.addTunable(mView, QSPanel.QQS_LAYOUT_ROWS);
++        mTunerService.addTunable(mView, QSPanel.QQS_LAYOUT_ROWS_LANDSCAPE);
+ 
+         mView.setBrightnessRunnable(() -> {
+             mView.updateResources();
+@@ -184,11 +188,6 @@ public class QuickQSPanelController extends QSPanelControllerBase<QuickQSPanel>
+         }
+     }
+ 
+-    private void setMaxTiles(int parseNumTiles) {
+-        mView.setMaxTiles(parseNumTiles);
+-        setTiles();
+-    }
+-
+     @Override
+     public void refreshAllTiles() {
+         mBrightnessController.checkRestrictionAndSetEnabled();
+@@ -197,9 +196,10 @@ public class QuickQSPanelController extends QSPanelControllerBase<QuickQSPanel>
+ 
+     @Override
+     protected void onConfigurationChanged() {
+-        int newMaxTiles = getResources().getInteger(R.integer.quick_qs_panel_max_tiles);
+-        if (newMaxTiles != mView.getNumQuickTiles()) {
+-            setMaxTiles(newMaxTiles);
++        mView.updateResources();
++        setTiles();
++        if (mView.isListening()) {
++            refreshAllTiles();
+         }
+         if (!SceneContainerFlag.isEnabled()) {
+             updateMediaExpansion();
+@@ -208,10 +208,11 @@ public class QuickQSPanelController extends QSPanelControllerBase<QuickQSPanel>
+ 
+     @Override
+     public void setTiles() {
++        int numQuickTiles = mView.getNumQuickTiles();
+         List<QSTile> tiles = new ArrayList<>();
+         for (QSTile tile : mHost.getTiles()) {
+             tiles.add(tile);
+-            if (tiles.size() == mView.getNumQuickTiles()) {
++            if (tiles.size() == numQuickTiles) {
+                 break;
+             }
+         }
+diff --git a/packages/SystemUI/src/com/android/systemui/qs/SideLabelTileLayout.kt b/packages/SystemUI/src/com/android/systemui/qs/SideLabelTileLayout.kt
+index 777faeacadd87acba14061ce9e106801915203e9..58b97d2544569ec62587d772b0b5086e83ea5358 100644
+--- a/packages/SystemUI/src/com/android/systemui/qs/SideLabelTileLayout.kt
++++ b/packages/SystemUI/src/com/android/systemui/qs/SideLabelTileLayout.kt
+@@ -32,20 +32,7 @@ open class SideLabelTileLayout(
+ 
+     override fun updateResources(): Boolean {
+         return super.updateResources().also {
+-            // TODO (b/293252410) remove condition here when flag is launched
+-            //  Instead update quick_settings_max_rows resource to be the same as
+-            //  small_land_lockscreen_quick_settings_max_rows whenever is_small_screen_landscape is
+-            //  true. Then, only use quick_settings_max_rows resource.
+-            val useSmallLandscapeLockscreenResources =
+-                    isSmallLandscapeLockscreenEnabled &&
+-                    mContext.resources.getBoolean(R.bool.is_small_screen_landscape)
+-
+-            mMaxAllowedRows = if (useSmallLandscapeLockscreenResources) {
+-                context.resources.getInteger(
+-                        R.integer.small_land_lockscreen_quick_settings_max_rows)
+-                } else {
+-                    context.resources.getInteger(R.integer.quick_settings_max_rows)
+-                }
++            mMaxAllowedRows = getResourceRows()
+         }
+     }
+ 
+diff --git a/packages/SystemUI/src/com/android/systemui/qs/TileLayout.java b/packages/SystemUI/src/com/android/systemui/qs/TileLayout.java
+index ef44e5fb8757e4e5fe2e7675dc480540062db85d..ef066e4a247f31530353783ff12f068b05a2242a 100644
+--- a/packages/SystemUI/src/com/android/systemui/qs/TileLayout.java
++++ b/packages/SystemUI/src/com/android/systemui/qs/TileLayout.java
+@@ -3,6 +3,7 @@ package com.android.systemui.qs;
+ import static com.android.systemui.util.Utils.useQsMediaPlayer;
+ 
+ import android.content.Context;
++import android.content.res.Configuration;
+ import android.content.res.Resources;
+ import android.provider.Settings;
+ import android.util.AttributeSet;
+@@ -20,6 +21,7 @@ import com.android.systemui.flags.Flags;
+ import com.android.systemui.flags.RefactorFlag;
+ import com.android.systemui.qs.QSPanel.QSTileLayout;
+ import com.android.systemui.qs.QSPanelControllerBase.TileRecord;
++import com.android.systemui.qs.TileUtils;
+ import com.android.systemui.qs.tileimpl.HeightOverrideable;
+ import com.android.systemui.qs.tileimpl.QSTileViewImplKt;
+ import com.android.systemui.res.R;
+@@ -51,7 +53,6 @@ public class TileLayout extends ViewGroup implements QSTileLayout {
+     private final boolean mLessRows;
+     private int mMinRows = 1;
+     private int mMaxColumns = NO_MAX_COLUMNS;
+-    protected int mResourceColumns;
+     private float mSquishinessFraction = 1f;
+     protected int mLastTileBottom;
+     protected TextView mTempTextView;
+@@ -70,6 +71,12 @@ public class TileLayout extends ViewGroup implements QSTileLayout {
+         updateResources();
+     }
+ 
++    @Override
++    protected void onConfigurationChanged(Configuration newConfig) {
++        super.onConfigurationChanged(newConfig);
++        updateResources();
++    }
++
+     @Override
+     public int getOffsetTop(TileRecord tile) {
+         return getTop();
+@@ -89,7 +96,8 @@ public class TileLayout extends ViewGroup implements QSTileLayout {
+     }
+ 
+     @Override
+-    public boolean setMinRows(int minRows) {
++    public boolean setMinRows(int rows) {
++        int minRows = Math.min(getResourceRows(), rows);
+         if (mMinRows != minRows) {
+             mMinRows = minRows;
+             updateResources();
+@@ -106,8 +114,12 @@ public class TileLayout extends ViewGroup implements QSTileLayout {
+ 
+     @Override
+     public boolean setMaxColumns(int maxColumns) {
+-        mMaxColumns = maxColumns;
+-        return updateColumns();
++        if (mMaxColumns != maxColumns) {
++            mMaxColumns = maxColumns;
++            updateResources();
++            return true;
++        }
++        return false;
+     }
+ 
+     @VisibleForTesting
+@@ -148,29 +160,18 @@ public class TileLayout extends ViewGroup implements QSTileLayout {
+ 
+     public boolean updateResources() {
+         Resources res = getResources();
+-        int columns = useSmallLandscapeLockscreenResources()
+-                ? res.getInteger(R.integer.small_land_lockscreen_quick_settings_num_columns)
+-                : res.getInteger(R.integer.quick_settings_num_columns);
+-        mResourceColumns = Math.max(1, columns);
+         mResourceCellHeight = res.getDimensionPixelSize(mResourceCellHeightResId);
+         mCellMarginHorizontal = res.getDimensionPixelSize(R.dimen.qs_tile_margin_horizontal);
+         mSidePadding = useSidePadding() ? mCellMarginHorizontal / 2 : 0;
+         mCellMarginVertical= res.getDimensionPixelSize(R.dimen.qs_tile_margin_vertical);
+-        int rows = useSmallLandscapeLockscreenResources()
+-                ? res.getInteger(R.integer.small_land_lockscreen_quick_settings_max_rows)
+-                : res.getInteger(R.integer.quick_settings_max_rows);
+-        mMaxAllowedRows = Math.max(1, rows);
++        mMaxAllowedRows = getResourceRows();
+         if (mLessRows) {
+             mMaxAllowedRows = Math.max(mMinRows, mMaxAllowedRows - 1);
+         }
+         // update estimated cell height under current font scaling
+-        mTempTextView.dispatchConfigurationChanged(mContext.getResources().getConfiguration());
++        mTempTextView.dispatchConfigurationChanged(res.getConfiguration());
+         estimateCellHeight();
+-        if (updateColumns()) {
+-            requestLayout();
+-            return true;
+-        }
+-        return false;
++        return updateColumns();
+     }
+ 
+     // TODO (b/293252410) remove condition here when flag is launched
+@@ -188,10 +189,14 @@ public class TileLayout extends ViewGroup implements QSTileLayout {
+         return true;
+     }
+ 
+-    private boolean updateColumns() {
++    public boolean updateColumns() {
+         int oldColumns = mColumns;
+-        mColumns = Math.min(mResourceColumns, mMaxColumns);
+-        return oldColumns != mColumns;
++        mColumns = Math.min(getResourceColumns(), mMaxColumns);
++        if (oldColumns != mColumns) {
++            requestLayout();
++            return true;
++        }
++        return false;
+     }
+ 
+     @Override
+@@ -270,6 +275,9 @@ public class TileLayout extends ViewGroup implements QSTileLayout {
+     }
+ 
+     protected int getCellHeight() {
++        if (TileUtils.getQSTileLabelHide(mContext)) {
++            return getResources().getDimensionPixelSize(R.dimen.qs_quick_tile_size);
++        }
+         // Compare estimated height with resource height and return the larger one.
+         // If estimated height > resource height, it means the resource height is not enough
+         // for the tile content under current font scaling. Therefore, we need to use the estimated
+@@ -377,4 +385,19 @@ public class TileLayout extends ViewGroup implements QSTileLayout {
+         info.setCollectionInfo(
+                 new AccessibilityNodeInfo.CollectionInfo(mRecords.size(), 1, false));
+     }
++
++    public int getResourceColumns() {
++        return TileUtils.getQSColumnsCount(mContext);
++    }
++
++    public int getResourceRows() {
++        return TileUtils.getQSRowsCount(mContext);
++    }
++
++    @Override
++    public void updateSettings() {
++        updateResources();
++        updateMaxRows(10000, mRecords.size());
++        requestLayout();
++    }
+ }
+diff --git a/packages/SystemUI/src/com/android/systemui/qs/TileUtils.java b/packages/SystemUI/src/com/android/systemui/qs/TileUtils.java
+new file mode 100644
+index 0000000000000000000000000000000000000000..ae29b7e6e66379b74059bfa5677611c2aa0675f4
+--- /dev/null
++++ b/packages/SystemUI/src/com/android/systemui/qs/TileUtils.java
+@@ -0,0 +1,109 @@
++/*
++* Copyright (C) 2022-2025 crDroid Android Project
++*
++* This program is free software: you can redistribute it and/or modify
++* it under the terms of the GNU General Public License as published by
++* the Free Software Foundation, either version 2 of the License, or
++* (at your option) any later version.
++*
++* This program is distributed in the hope that it will be useful,
++* but WITHOUT ANY WARRANTY; without even the implied warranty of
++* MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
++* GNU General Public License for more details.
++*
++* You should have received a copy of the GNU General Public License
++* along with this program. If not, see <http://www.gnu.org/licenses/>.
++*
++*/
++package com.android.systemui.qs;
++
++import android.content.Context;
++import android.content.res.Configuration;
++import android.content.res.Resources;
++import android.os.UserHandle;
++import android.provider.Settings;
++
++import com.android.systemui.res.R;
++import com.android.systemui.flags.Flags;
++import com.android.systemui.flags.RefactorFlag;
++
++public class TileUtils {
++
++    private static boolean useSmallLandscapeLockscreenResources(Resources res) {
++        return RefactorFlag.forView(Flags.LOCKSCREEN_ENABLE_LANDSCAPE).isEnabled()
++                && res.getBoolean(R.bool.is_small_screen_landscape);
++    }
++
++    public static int getQSColumnsCount(Context context) {
++        Resources res = context.getResources();
++        int columns = useSmallLandscapeLockscreenResources(res)
++                ? res.getInteger(R.integer.small_land_lockscreen_quick_settings_num_columns)
++                : res.getInteger(R.integer.quick_settings_num_columns);
++        return getQSColumnsCount(context, columns);
++    }
++
++    private static int getQSColumnsCount(Context context, int resourceCount) {
++        final int QS_COLUMNS_MIN = 2;
++        final Resources res = context.getResources();
++        int value = QS_COLUMNS_MIN;
++        if (res.getConfiguration().orientation == Configuration.ORIENTATION_PORTRAIT) {
++            value = Settings.System.getIntForUser(
++                    context.getContentResolver(), Settings.System.QS_LAYOUT_COLUMNS,
++                    resourceCount, UserHandle.USER_CURRENT);
++        } else {
++            value = Settings.System.getIntForUser(
++                    context.getContentResolver(), Settings.System.QS_LAYOUT_COLUMNS_LANDSCAPE,
++                    resourceCount, UserHandle.USER_CURRENT);
++        }
++        return Math.max(QS_COLUMNS_MIN, value);
++    }
++
++    public static int getQSRowsCount(Context context) {
++        final int QS_ROWS_MIN = 1;
++        int value = QS_ROWS_MIN;
++        int valueQQS = QS_ROWS_MIN;
++        if (context.getResources().getConfiguration().orientation == Configuration.ORIENTATION_PORTRAIT) {
++            value = Settings.System.getIntForUser(
++                    context.getContentResolver(), Settings.System.QS_LAYOUT_ROWS,
++                    4, UserHandle.USER_CURRENT);
++            valueQQS = Settings.System.getIntForUser(
++                    context.getContentResolver(), Settings.System.QQS_LAYOUT_ROWS,
++                    2, UserHandle.USER_CURRENT);
++        } else {
++            value = Settings.System.getIntForUser(
++                    context.getContentResolver(), Settings.System.QS_LAYOUT_ROWS_LANDSCAPE,
++                    2, UserHandle.USER_CURRENT);
++            valueQQS = Settings.System.getIntForUser(
++                    context.getContentResolver(), Settings.System.QQS_LAYOUT_ROWS_LANDSCAPE,
++                    1, UserHandle.USER_CURRENT);
++        }
++        return Math.max(value, valueQQS);
++    }
++
++    public static int getQQSRowsCount(Context context) {
++        final int QS_ROWS_MIN = 1;
++        int value = QS_ROWS_MIN;
++        if (context.getResources().getConfiguration().orientation == Configuration.ORIENTATION_PORTRAIT) {
++            value = Settings.System.getIntForUser(
++                    context.getContentResolver(), Settings.System.QQS_LAYOUT_ROWS,
++                    2, UserHandle.USER_CURRENT);
++        } else {
++            value = Settings.System.getIntForUser(
++                    context.getContentResolver(), Settings.System.QQS_LAYOUT_ROWS_LANDSCAPE,
++                    1, UserHandle.USER_CURRENT);
++        }
++        return Math.max(QS_ROWS_MIN, value);
++    }
++
++    public static boolean getQSTileLabelHide(Context context) {
++        return Settings.System.getIntForUser(context.getContentResolver(),
++                Settings.System.QS_TILE_LABEL_HIDE,
++                0, UserHandle.USER_CURRENT) != 0;
++    }
++
++    public static boolean getQSTileVerticalLayout(Context context) {
++        return Settings.System.getIntForUser(context.getContentResolver(),
++                Settings.System.QS_TILE_VERTICAL_LAYOUT,
++                0, UserHandle.USER_CURRENT) != 0;
++    }
++}
+diff --git a/packages/SystemUI/src/com/android/systemui/qs/customize/QSCustomizerController.java b/packages/SystemUI/src/com/android/systemui/qs/customize/QSCustomizerController.java
+index c606ce422d9acfcba579edb18449198ed4145bc5..133226d9e01b7ad3fbc53e0c3257a67161fe67ef 100644
+--- a/packages/SystemUI/src/com/android/systemui/qs/customize/QSCustomizerController.java
++++ b/packages/SystemUI/src/com/android/systemui/qs/customize/QSCustomizerController.java
+@@ -22,6 +22,7 @@ import static com.android.systemui.qs.customize.QSCustomizer.MENU_RESET;
+ import android.content.res.Configuration;
+ import android.graphics.Rect;
+ import android.os.Bundle;
++import android.provider.Settings;
+ import android.view.MenuItem;
+ import android.view.View;
+ import android.widget.TextView;
+@@ -48,6 +49,7 @@ import com.android.systemui.statusbar.phone.LightBarController;
+ import com.android.systemui.statusbar.policy.ConfigurationController;
+ import com.android.systemui.statusbar.policy.ConfigurationController.ConfigurationListener;
+ import com.android.systemui.statusbar.policy.KeyguardStateController;
++import com.android.systemui.tuner.TunerService;
+ import com.android.systemui.util.ViewController;
+ 
+ import java.util.ArrayList;
+@@ -57,7 +59,14 @@ import javax.inject.Inject;
+ 
+ /** {@link ViewController} for {@link QSCustomizer}. */
+ @QSScope
+-public class QSCustomizerController extends ViewController<QSCustomizer> {
++public class QSCustomizerController extends ViewController<QSCustomizer>
++        implements TunerService.Tunable {
++
++    private static final String QS_LAYOUT_COLUMNS =
++            "system:" + Settings.System.QS_LAYOUT_COLUMNS;
++    private static final String QS_LAYOUT_COLUMNS_LANDSCAPE =
++            "system:" + Settings.System.QS_LAYOUT_COLUMNS_LANDSCAPE;
++
+     private final TileQueryHelper mTileQueryHelper;
+     private final QSHost mQsHost;
+     private final TileAdapter mTileAdapter;
+@@ -67,6 +76,7 @@ public class QSCustomizerController extends ViewController<QSCustomizer> {
+     private final ConfigurationController mConfigurationController;
+     private final UiEventLogger mUiEventLogger;
+     private final Toolbar mToolbar;
++    private final TunerService mTunerService;
+ 
+     private final OnMenuItemClickListener mOnMenuItemClickListener = new OnMenuItemClickListener() {
+         @Override
+@@ -95,12 +105,7 @@ public class QSCustomizerController extends ViewController<QSCustomizer> {
+         public void onConfigChanged(Configuration newConfig) {
+             mView.updateNavBackDrop(newConfig, mLightBarController);
+             mView.updateResources();
+-            if (mTileAdapter.updateNumColumns()) {
+-                RecyclerView.LayoutManager lm = mView.getRecyclerView().getLayoutManager();
+-                if (lm instanceof GridLayoutManager) {
+-                    ((GridLayoutManager) lm).setSpanCount(mTileAdapter.getNumColumns());
+-                }
+-            }
++            updateColumns();
+         }
+     };
+ 
+@@ -109,7 +114,7 @@ public class QSCustomizerController extends ViewController<QSCustomizer> {
+             QSHost qsHost, TileAdapter tileAdapter, ScreenLifecycle screenLifecycle,
+             KeyguardStateController keyguardStateController, LightBarController lightBarController,
+             @ShadeDisplayAware ConfigurationController configurationController,
+-            UiEventLogger uiEventLogger) {
++            UiEventLogger uiEventLogger, TunerService tunerService) {
+         super(view);
+         mTileQueryHelper = tileQueryHelper;
+         mQsHost = qsHost;
+@@ -122,6 +127,7 @@ public class QSCustomizerController extends ViewController<QSCustomizer> {
+         view.setSceneContainerEnabled(SceneContainerFlag.isEnabled());
+ 
+         mToolbar = mView.findViewById(com.android.internal.R.id.action_bar);
++        mTunerService = tunerService;
+     }
+ 
+     public void applyBottomNavBarSizeToRecyclerViewPadding(int padding) {
+@@ -171,15 +177,39 @@ public class QSCustomizerController extends ViewController<QSCustomizer> {
+ 
+         mToolbar.setOnMenuItemClickListener(mOnMenuItemClickListener);
+         mToolbar.setNavigationOnClickListener(v -> hide());
++
++        mTunerService.addTunable(this, QS_LAYOUT_COLUMNS);
++        mTunerService.addTunable(this, QS_LAYOUT_COLUMNS_LANDSCAPE);
+     }
+ 
+     @Override
+     protected void onViewDetached() {
++        mTunerService.removeTunable(this);
+         mTileQueryHelper.setListener(null);
+         mToolbar.setOnMenuItemClickListener(null);
+         mConfigurationController.removeCallback(mConfigurationListener);
+     }
+ 
++    @Override
++    public void onTuningChanged(String key, String newValue) {
++        switch (key) {
++            case QS_LAYOUT_COLUMNS:
++            case QS_LAYOUT_COLUMNS_LANDSCAPE:
++                updateColumns();
++                break;
++            default:
++                break;
++         }
++    }
++
++    private void updateColumns() {
++        if (mTileAdapter.updateNumColumns()) {
++            RecyclerView.LayoutManager lm = mView.getRecyclerView().getLayoutManager();
++            if (lm instanceof GridLayoutManager) {
++                ((GridLayoutManager) lm).setSpanCount(mTileAdapter.getNumColumns());
++            }
++        }
++    }
+ 
+     private void reset() {
+         mTileAdapter.resetTileSpecs(QSHost.getDefaultSpecs(getContext().getResources()));
+diff --git a/packages/SystemUI/src/com/android/systemui/qs/customize/TileAdapter.java b/packages/SystemUI/src/com/android/systemui/qs/customize/TileAdapter.java
+index 1c171f2be2773502a3c766d36ae5c47555eb164f..88d34175aeb9ae342ec7e8855ae6f18392fc2848 100644
+--- a/packages/SystemUI/src/com/android/systemui/qs/customize/TileAdapter.java
++++ b/packages/SystemUI/src/com/android/systemui/qs/customize/TileAdapter.java
+@@ -54,6 +54,7 @@ import com.android.systemui.flags.Flags;
+ import com.android.systemui.qs.QSEditEvent;
+ import com.android.systemui.qs.QSHost;
+ import com.android.systemui.qs.TileLayout;
++import com.android.systemui.qs.TileUtils;
+ import com.android.systemui.qs.customize.TileAdapter.Holder;
+ import com.android.systemui.qs.customize.TileQueryHelper.TileInfo;
+ import com.android.systemui.qs.customize.TileQueryHelper.TileStateListener;
+@@ -89,8 +90,6 @@ public class TileAdapter extends RecyclerView.Adapter<Holder> implements TileSta
+     private static final int ACTION_ADD = 1;
+     private static final int ACTION_MOVE = 2;
+ 
+-    private static final int NUM_COLUMNS_ID = R.integer.quick_settings_num_columns;
+-
+     private final Context mContext;
+ 
+     private final Handler mHandler = new Handler();
+@@ -124,7 +123,6 @@ public class TileAdapter extends RecyclerView.Adapter<Holder> implements TileSta
+ 
+     private TextView mTempTextView;
+     private int mMinTileViewHeight;
+-    private final boolean mIsSmallLandscapeLockscreenEnabled;
+ 
+     @Inject
+     public TileAdapter(
+@@ -139,12 +137,7 @@ public class TileAdapter extends RecyclerView.Adapter<Holder> implements TileSta
+         mDecoration = new TileItemDecoration(context);
+         mMarginDecoration = new MarginTileDecoration();
+         mMinNumTiles = context.getResources().getInteger(R.integer.quick_settings_min_num_tiles);
+-        mIsSmallLandscapeLockscreenEnabled =
+-                featureFlags.isEnabled(Flags.LOCKSCREEN_ENABLE_LANDSCAPE);
+-        mNumColumns = useSmallLandscapeLockscreenResources()
+-                ? context.getResources().getInteger(
+-                        R.integer.small_land_lockscreen_quick_settings_num_columns)
+-                : context.getResources().getInteger(NUM_COLUMNS_ID);
++        mNumColumns = TileUtils.getQSColumnsCount(context);
+         mAccessibilityDelegate = new TileAdapterDelegate();
+         mSizeLookup.setSpanIndexCacheEnabled(true);
+         mTempTextView = new TextView(context);
+@@ -167,10 +160,7 @@ public class TileAdapter extends RecyclerView.Adapter<Holder> implements TileSta
+      * @return {@code true} if the number of columns changed, {@code false} otherwise
+      */
+     public boolean updateNumColumns() {
+-        int numColumns = useSmallLandscapeLockscreenResources()
+-                ? mContext.getResources().getInteger(
+-                        R.integer.small_land_lockscreen_quick_settings_num_columns)
+-                : mContext.getResources().getInteger(NUM_COLUMNS_ID);
++        int numColumns = TileUtils.getQSColumnsCount(mContext);
+         if (numColumns != mNumColumns) {
+             mNumColumns = numColumns;
+             return true;
+@@ -179,17 +169,6 @@ public class TileAdapter extends RecyclerView.Adapter<Holder> implements TileSta
+         }
+     }
+ 
+-    // TODO (b/293252410) remove condition here when flag is launched
+-    //  Instead update quick_settings_num_columns and quick_settings_max_rows to be the same as
+-    //  the small_land_lockscreen_quick_settings_num_columns or
+-    //  small_land_lockscreen_quick_settings_max_rows respectively whenever
+-    //  is_small_screen_landscape is true.
+-    //  Then, only use quick_settings_num_columns and quick_settings_max_rows.
+-    private boolean useSmallLandscapeLockscreenResources() {
+-        return mIsSmallLandscapeLockscreenEnabled
+-                && mContext.getResources().getBoolean(R.bool.is_small_screen_landscape);
+-    }
+-
+     public int getNumColumns() {
+         return mNumColumns;
+     }
+diff --git a/packages/SystemUI/src/com/android/systemui/qs/tileimpl/QSTileViewImpl.kt b/packages/SystemUI/src/com/android/systemui/qs/tileimpl/QSTileViewImpl.kt
+index 995ee7faffeb18e286885c58f078cad67bbd8274..b3fb3a6e0a16abe0efd04d4c96a38975706f0e7f 100644
+--- a/packages/SystemUI/src/com/android/systemui/qs/tileimpl/QSTileViewImpl.kt
++++ b/packages/SystemUI/src/com/android/systemui/qs/tileimpl/QSTileViewImpl.kt
+@@ -68,6 +68,7 @@ import com.android.systemui.plugins.qs.QSIconView
+ import com.android.systemui.plugins.qs.QSTile
+ import com.android.systemui.plugins.qs.QSTile.AdapterState
+ import com.android.systemui.plugins.qs.QSTileView
++import com.android.systemui.qs.TileUtils
+ import com.android.systemui.qs.logging.QSLogger
+ import com.android.systemui.qs.tileimpl.QSIconViewImpl.QS_ANIM_LENGTH
+ import com.android.systemui.res.R
+@@ -194,6 +195,9 @@ constructor(
+     private var lastDisabledByPolicy = false
+ 
+     private val locInScreen = IntArray(2)
++    private var vertical = false
++    private var labelHide = false
++    private var forceHideCheveron = false
+ 
+     /** Visuo-haptic long-press effects */
+     private var longPressEffectAnimator: ValueAnimator? = null
+@@ -219,8 +223,9 @@ constructor(
+             )
+         }
+         setId(generateViewId())
+-        orientation = LinearLayout.HORIZONTAL
+-        gravity = Gravity.CENTER_VERTICAL or Gravity.START
++        labelHide = TileUtils.getQSTileLabelHide(context)
++        vertical = labelHide || TileUtils.getQSTileVerticalLayout(context)
++        forceHideCheveron = vertical || labelHide
+         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_YES
+         clipChildren = false
+         clipToPadding = false
+@@ -228,15 +233,12 @@ constructor(
+         background = createTileBackground()
+         setColor(getBackgroundColorForState(QSTile.State.DEFAULT_STATE))
+ 
+-        val padding = resources.getDimensionPixelSize(R.dimen.qs_tile_padding)
+-        val startPadding = resources.getDimensionPixelSize(R.dimen.qs_tile_start_padding)
+-        setPaddingRelative(startPadding, padding, padding, padding)
+-
+         val iconSize = resources.getDimensionPixelSize(R.dimen.qs_icon_size)
+         addView(icon, LayoutParams(iconSize, iconSize))
+ 
+         createAndAddLabels()
+         createAndAddSideView()
++        updateResources()
+     }
+ 
+     override fun onConfigurationChanged(newConfig: Configuration?) {
+@@ -269,11 +271,21 @@ constructor(
+             width = iconSize
+         }
+ 
++        labelHide = TileUtils.getQSTileLabelHide(context)
++        vertical = labelHide || TileUtils.getQSTileVerticalLayout(context)
++        if (vertical) {
++            orientation = LinearLayout.VERTICAL
++            gravity = Gravity.CENTER_HORIZONTAL or Gravity.CENTER_VERTICAL
++        } else {
++            orientation = LinearLayout.HORIZONTAL
++            gravity = Gravity.CENTER_VERTICAL or Gravity.START
++        }
++
+         val padding = resources.getDimensionPixelSize(R.dimen.qs_tile_padding)
+-        val startPadding = resources.getDimensionPixelSize(R.dimen.qs_tile_start_padding)
++        val startPadding = if (vertical) padding else resources.getDimensionPixelSize(R.dimen.qs_tile_start_padding)
+         setPaddingRelative(startPadding, padding, padding, padding)
+ 
+-        val labelMargin = resources.getDimensionPixelSize(R.dimen.qs_label_container_margin)
++        val labelMargin = if (vertical) 0 else resources.getDimensionPixelSize(R.dimen.qs_label_container_margin)
+         (labelContainer.layoutParams as MarginLayoutParams).apply { marginStart = labelMargin }
+ 
+         (sideView.layoutParams as MarginLayoutParams).apply { marginStart = labelMargin }
+@@ -295,7 +307,8 @@ constructor(
+ 
+     private fun createAndAddLabels() {
+         labelContainer =
+-            LayoutInflater.from(context).inflate(R.layout.qs_tile_label, this, false)
++            LayoutInflater.from(context)
++                .inflate(if (vertical) R.layout.qs_tile_label_vertical else R.layout.qs_tile_label,this, false)
+                 as IgnorableChildLinearLayout
+         label = labelContainer.requireViewById(R.id.tile_label)
+         secondaryLabel = labelContainer.requireViewById(R.id.app_label)
+@@ -318,7 +331,8 @@ constructor(
+             secondaryLabel.apply { typeface = Typeface.create("gsf-label-medium", Typeface.NORMAL) }
+         }
+ 
+-        addView(labelContainer)
++        if (!labelHide)
++            addView(labelContainer)
+     }
+ 
+     private fun createAndAddSideView() {
+@@ -400,7 +414,8 @@ constructor(
+         // is too short.
+         val constrainedSquishiness = constrainSquishiness(squishinessFraction)
+         bottom = top + (actualHeight * constrainedSquishiness).toInt()
+-        scrollY = (actualHeight - height) / 2
++        scrollY = (actualHeight - height) / if (vertical) 7 else 2
++        label.alpha = if (!vertical) 1.0f else Math.pow(squishinessFraction.toDouble(), 7.0).toFloat()
+         maybeUpdateLongPressEffectHeight(actualHeight.toFloat())
+     }
+ 
+@@ -840,7 +855,7 @@ constructor(
+             customDrawableView.setImageDrawable(state.sideViewCustomDrawable)
+             customDrawableView.visibility = VISIBLE
+             chevronView.visibility = GONE
+-        } else if (state !is AdapterState || state.forceExpandIcon) {
++        } else if ((state !is AdapterState || state.forceExpandIcon) && !forceHideCheveron) {
+             customDrawableView.setImageDrawable(null)
+             customDrawableView.visibility = GONE
+             chevronView.visibility = VISIBLE

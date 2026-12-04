@@ -1,0 +1,23 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: SagarMakhar <sagarmakhar@gmail.com>
+Date: Sun, 8 Nov 2020 14:11:28 +0000
+Subject: [PATCH] firmware_version: Make kernel version clickable
+
+- so that it expands and shows full kernel version
+
+Signed-off-by: SagarMakhar <sagarmakhar@gmail.com>
+Change-Id: Ic08ec7a1db62a521e434cac5188aad2d35a4825d
+Signed-off-by: SagarMakhar <sagarmakhar@gmail.com>
+
+diff --git a/res/xml/firmware_version.xml b/res/xml/firmware_version.xml
+index 4eb25fd578626a6371e1ff7e3a69ba306c4e0aed..7afe45cc8a0e1b4117e4128a68fc813bdc74555b 100644
+--- a/res/xml/firmware_version.xml
++++ b/res/xml/firmware_version.xml
+@@ -77,7 +77,6 @@
+         android:key="kernel_version"
+         android:title="@string/kernel_version"
+         android:summary="@string/summary_placeholder"
+-        android:selectable="false"
+         settings:enableCopying="true"
+         settings:controller="com.android.settings.deviceinfo.firmwareversion.KernelVersionPreferenceController"/>
+ 

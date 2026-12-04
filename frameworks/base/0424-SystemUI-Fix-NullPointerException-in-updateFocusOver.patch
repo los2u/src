@@ -1,0 +1,66 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Alvin Francis <nivlafx@gmail.com>
+Date: Fri, 13 Dec 2024 00:19:22 -0400
+Subject: [PATCH] SystemUI: Fix NullPointerException in updateFocusOverlayRadii
+ for missing drawable layer
+
+Log
+
+12-13 00:05:50.403  2156  2156 E AndroidRuntime: FATAL EXCEPTION: main
+12-13 00:05:50.403  2156  2156 E AndroidRuntime: Process: com.android.systemui, PID: 2156
+12-13 00:05:50.403  2156  2156 E AndroidRuntime: java.lang.NullPointerException: Attempt to invoke virtual method 'void android.graphics.drawable.GradientDrawable.setCornerRadii(float[])' on a null object reference
+12-13 00:05:50.403  2156  2156 E AndroidRuntime: 	at com.android.systemui.statusbar.notification.row.NotificationBackgroundView.updateFocusOverlayRadii(NotificationBackgroundView.java:317)
+12-13 00:05:50.403  2156  2156 E AndroidRuntime: 	at com.android.systemui.statusbar.notification.row.NotificationBackgroundView.updateBackgroundRadii(NotificationBackgroundView.java:302)
+12-13 00:05:50.403  2156  2156 E AndroidRuntime: 	at com.android.systemui.statusbar.notification.row.NotificationBackgroundView.setCustomBackground(NotificationBackgroundView.java:169)
+12-13 00:05:50.403  2156  2156 E AndroidRuntime: 	at com.android.systemui.statusbar.notification.row.NotificationBackgroundView.setCustomBackground(NotificationBackgroundView.java:175)
+12-13 00:05:50.403  2156  2156 E AndroidRuntime: 	at com.android.systemui.statusbar.notification.row.ActivatableNotificationView.initBackground(ActivatableNotificationView.java:180)
+12-13 00:05:50.403  2156  2156 E AndroidRuntime: 	at com.android.systemui.statusbar.notification.row.ExpandableNotificationRow.onDensityOrFontScaleChanged(ExpandableNotificationRow.java:1367)
+12-13 00:05:50.403  2156  2156 E AndroidRuntime: 	at com.android.systemui.statusbar.notification.collection.NotificationEntry.onDensityOrFontScaleChanged(NotificationEntry.java:743)
+12-13 00:05:50.403  2156  2156 E AndroidRuntime: 	at com.android.systemui.statusbar.notification.collection.coordinator.ViewConfigCoordinator.updateNotificationsOnDensityOrFontScaleChanged(ViewConfigCoordinator.kt:147)
+12-13 00:05:50.403  2156  2156 E AndroidRuntime: 	at com.android.systemui.statusbar.notification.collection.coordinator.ViewConfigCoordinator.onDensityOrFontScaleChanged(ViewConfigCoordinator.kt:95)
+12-13 00:05:50.403  2156  2156 E AndroidRuntime: 	at com.android.systemui.statusbar.notification.collection.coordinator.ViewConfigCoordinator.onThemeChanged(ViewConfigCoordinator.kt:118)
+12-13 00:05:50.403  2156  2156 E AndroidRuntime: 	at com.android.systemui.statusbar.phone.ConfigurationControllerImpl.onConfigurationChanged(ConfigurationControllerImpl.kt:141)
+12-13 00:05:50.403  2156  2156 E AndroidRuntime: 	at com.android.systemui.SystemUIApplication.onConfigurationChanged(SystemUIApplication.java:458)
+12-13 00:05:50.403  2156  2156 E AndroidRuntime: 	at android.app.ConfigurationController.performConfigurationChanged(ConfigurationController.java:265)
+12-13 00:05:50.403  2156  2156 E AndroidRuntime: 	at android.app.ConfigurationController.handleConfigurationChangedInner(ConfigurationController.java:239)
+12-13 00:05:50.403  2156  2156 E AndroidRuntime: 	at android.app.ConfigurationController.handleConfigurationChanged(ConfigurationController.java:157)
+12-13 00:05:50.403  2156  2156 E AndroidRuntime: 	at android.app.ConfigurationController.handleConfigurationChanged(ConfigurationController.java:132)
+12-13 00:05:50.403  2156  2156 E AndroidRuntime: 	at android.app.ActivityThread.handleConfigurationChanged(ActivityThread.java:6582)
+12-13 00:05:50.403  2156  2156 E AndroidRuntime: 	at android.app.servertransaction.ConfigurationChangeItem.execute(ConfigurationChangeItem.java:46)
+12-13 00:05:50.403  2156  2156 E AndroidRuntime: 	at android.app.servertransaction.TransactionExecutor.executeNonLifecycleItem(TransactionExecutor.java:174)
+12-13 00:05:50.403  2156  2156 E AndroidRuntime: 	at android.app.servertransaction.TransactionExecutor.executeTransactionItems(TransactionExecutor.java:109)
+12-13 00:05:50.403  2156  2156 E AndroidRuntime: 	at android.app.servertransaction.TransactionExecutor.execute(TransactionExecutor.java:81)
+12-13 00:05:50.403  2156  2156 E AndroidRuntime: 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:2636)
+12-13 00:05:50.403  2156  2156 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:107)
+12-13 00:05:50.403  2156  2156 E AndroidRuntime: 	at android.os.Looper.loopOnce(Looper.java:232)
+12-13 00:05:50.403  2156  2156 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:317)
+12-13 00:05:50.403  2156  2156 E AndroidRuntime: 	at android.app.ActivityThread.main(ActivityThread.java:8705)
+12-13 00:05:50.403  2156  2156 E AndroidRuntime: 	at java.lang.reflect.Method.invoke(Native Method)
+12-13 00:05:50.403  2156  2156 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:580)
+12-13 00:05:50.403  2156  2156 E AndroidRuntime: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:886)
+
+Signed-off-by: Alvin Francis <nivlafx@gmail.com>
+
+diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/notification/row/NotificationBackgroundView.java b/packages/SystemUI/src/com/android/systemui/statusbar/notification/row/NotificationBackgroundView.java
+index 9200f0ac0c347b2c3662208fdef7d338dda59f3e..9838606206187bd5f03710e3ba621e5ce58ed938 100644
+--- a/packages/SystemUI/src/com/android/systemui/statusbar/notification/row/NotificationBackgroundView.java
++++ b/packages/SystemUI/src/com/android/systemui/statusbar/notification/row/NotificationBackgroundView.java
+@@ -29,6 +29,7 @@ import android.graphics.drawable.GradientDrawable;
+ import android.graphics.drawable.LayerDrawable;
+ import android.graphics.drawable.RippleDrawable;
+ import android.util.AttributeSet;
++import android.util.Log;
+ import android.view.View;
+ 
+ import androidx.annotation.NonNull;
+@@ -416,6 +417,10 @@ public class NotificationBackgroundView extends View implements Dumpable,
+         GradientDrawable overlay =
+                 (GradientDrawable) background.findDrawableByLayerId(
+                         R.id.notification_focus_overlay);
++        if (overlay == null) {
++            Log.w("NotificationBackgroundView", "Focus overlay not found in LayerDrawable");
++            return;
++        }
+         for (int i = 0; i < mCornerRadii.length; i++) {
+             // in theory subtracting mFocusOverlayStroke/2 should be enough but notification
+             // background is still peeking a bit from below - probably due to antialiasing or

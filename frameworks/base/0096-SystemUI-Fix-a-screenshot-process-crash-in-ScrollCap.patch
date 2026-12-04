@@ -1,0 +1,20 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Dmitry Muhomor <muhomor.dmitry@gmail.com>
+Date: Fri, 9 May 2025 20:11:52 +0800
+Subject: [PATCH] SystemUI: Fix a screenshot process crash in
+ ScrollCaptureController
+
+
+diff --git a/packages/SystemUI/src/com/android/systemui/screenshot/scroll/ScrollCaptureController.java b/packages/SystemUI/src/com/android/systemui/screenshot/scroll/ScrollCaptureController.java
+index 4a3d8c932e9f96ca9505cf62ded9357a60fa1279..587e9a05a42261e7a434f37215d70bce66041529 100644
+--- a/packages/SystemUI/src/com/android/systemui/screenshot/scroll/ScrollCaptureController.java
++++ b/packages/SystemUI/src/com/android/systemui/screenshot/scroll/ScrollCaptureController.java
+@@ -279,7 +279,7 @@ public class ScrollCaptureController {
+             }
+             mEventLogger.log(ScreenshotEvent.SCREENSHOT_LONG_SCREENSHOT_STARTED, 0, mWindowOwner);
+             requestNextTile(0);
+-        } catch (InterruptedException | ExecutionException e) {
++        } catch (InterruptedException | ExecutionException | CancellationException e) {
+             // Failure to start, propagate to caller
+             Log.e(TAG, "session start failed!");
+             mCaptureCompleter.setException(e);

@@ -1,0 +1,23 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Jiangyou Li <jiangyou.li@unisoc.com>
+Date: Mon, 14 Apr 2025 09:37:28 +0800
+Subject: [PATCH] Fix NPE when IntentFilter doesn't have any data type.
+
+Test: Cts Verifier: Sharesheet component.
+Google: 3584832
+Change-Id: I05bc3929df050dd19a28f672c59b08ac76e25eb1
+
+diff --git a/services/people/java/com/android/server/people/data/DataManager.java b/services/people/java/com/android/server/people/data/DataManager.java
+index db84b6c4a17d0e131669a64688e9026398b14ba5..9d7b9faa40b6466fa0b17f300e34db32f68b9ba0 100644
+--- a/services/people/java/com/android/server/people/data/DataManager.java
++++ b/services/people/java/com/android/server/people/data/DataManager.java
+@@ -504,7 +504,8 @@ public class DataManager {
+             return;
+         }
+         PackageData packageData = userData.getOrCreatePackageData(appTarget.getPackageName());
+-        @Event.EventType int eventType = mimeTypeToShareEventType(intentFilter.getDataType(0));
++        @Event.EventType int eventType = mimeTypeToShareEventType(
++            (intentFilter.countDataTypes() > 0) ? intentFilter.getDataType(0) : null);
+         EventHistoryImpl eventHistory;
+         if (ChooserActivity.LAUNCH_LOCATION_DIRECT_SHARE.equals(event.getLaunchLocation())) {
+             // Direct share event

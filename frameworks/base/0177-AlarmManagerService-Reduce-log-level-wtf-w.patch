@@ -1,0 +1,21 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?=3D=3FUTF-8=3Fq=3FSim=3DC3=3DA3o=3D20Gomes=3D20Viana=3F=3D?=
+ <devel@superboring.dev>
+Date: Thu, 21 Sep 2023 14:34:11 +0800
+Subject: [PATCH] AlarmManagerService: Reduce log level wtf -> w
+
+Change-Id: Ica3d168ef14c3ba6da6a94140847b871b833d369
+
+diff --git a/apex/jobscheduler/service/java/com/android/server/alarm/AlarmManagerService.java b/apex/jobscheduler/service/java/com/android/server/alarm/AlarmManagerService.java
+index ad7304bafdd775c7d10171ccd47ad9b8f2f93c0a..b23a8a913b768df60455349d3dc3bbde1d8c173a 100644
+--- a/apex/jobscheduler/service/java/com/android/server/alarm/AlarmManagerService.java
++++ b/apex/jobscheduler/service/java/com/android/server/alarm/AlarmManagerService.java
+@@ -5532,7 +5532,7 @@ public class AlarmManagerService extends SystemService {
+             }
+         }
+         if (oldCount < decrement) {
+-            Slog.wtf(TAG, "Attempt to decrement existing alarm count " + oldCount + " by "
++            Slog.w(TAG, "Attempt to decrement existing alarm count " + oldCount + " by "
+                     + decrement + " for uid " + uid);
+         }
+     }

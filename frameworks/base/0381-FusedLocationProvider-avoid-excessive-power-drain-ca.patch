@@ -1,0 +1,35 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: rmp22 <195054967+rmp22@users.noreply.github.com>
+Date: Sat, 7 Jun 2025 07:50:27 +0800
+Subject: [PATCH] FusedLocationProvider: avoid excessive power drain caused by
+ GPS
+
+Change-Id: Ia870dac97476d0eaab7db5823ed1541746c8a339
+
+diff --git a/packages/FusedLocation/src/com/android/location/fused/FusedLocationProvider.java b/packages/FusedLocation/src/com/android/location/fused/FusedLocationProvider.java
+index 068074ae1b897f1978c779bf850150e55b2e98d9..349cf9ba503f1a0033f6141dd5e98d189eaa5b24 100644
+--- a/packages/FusedLocation/src/com/android/location/fused/FusedLocationProvider.java
++++ b/packages/FusedLocation/src/com/android/location/fused/FusedLocationProvider.java
+@@ -19,7 +19,7 @@ package com.android.location.fused;
+ import static android.content.Intent.ACTION_USER_SWITCHED;
+ import static android.location.LocationManager.GPS_PROVIDER;
+ import static android.location.LocationManager.NETWORK_PROVIDER;
+-import static android.location.LocationRequest.QUALITY_LOW_POWER;
++import static android.location.LocationRequest.QUALITY_HIGH_ACCURACY;
+ import static android.location.provider.ProviderProperties.ACCURACY_FINE;
+ import static android.location.provider.ProviderProperties.POWER_USAGE_LOW;
+ 
+@@ -163,9 +163,12 @@ public class FusedLocationProvider extends LocationProviderBase {
+         if (!mNlpPresent) {
+             mNlpPresent = mLocationManager.hasProvider(NETWORK_PROVIDER);
+         }
++        
++        boolean isHighAccuracyGpsRequest = mRequest.getQuality() == QUALITY_HIGH_ACCURACY
++                        && mRequest.getIntervalMillis() <= 5000;
+ 
+         long gpsInterval =
+-                mGpsPresent && (!mNlpPresent || mRequest.getQuality() < QUALITY_LOW_POWER)
++                mGpsPresent && isHighAccuracyGpsRequest
+                         ? mRequest.getIntervalMillis() : INTERVAL_DISABLED;
+         long networkInterval = mNlpPresent ? mRequest.getIntervalMillis() : INTERVAL_DISABLED;
+ 

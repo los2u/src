@@ -1,0 +1,30 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: luoxiao <luoxiao@oppo.com>
+Date: Tue, 26 Aug 2025 21:32:20 +0800
+Subject: [PATCH] Fix RuntimeException in appsearch
+
+During user switch test, there is a probability that the UserExecutors
+under certain user is terminated while dispatchChangeNotifications need
+to execute, it throws RejectedExecutionException
+FutureAppSearchSessionImpl.put parames callback did not override the onSystemError method, resulting in a RuntimeException exception.
+
+Bug:441384820
+
+Test: pressure test
+Change-Id: I372999b26227a32a8c29fb768cdbc04421e27429
+
+diff --git a/services/appfunctions/java/com/android/server/appfunctions/FutureAppSearchSessionImpl.java b/services/appfunctions/java/com/android/server/appfunctions/FutureAppSearchSessionImpl.java
+index 87589f51cf1bed8c9faa9249875c0bb977f24749..8487a71ed95c4055da4c0b1c18c7e63b39b87d64 100644
+--- a/services/appfunctions/java/com/android/server/appfunctions/FutureAppSearchSessionImpl.java
++++ b/services/appfunctions/java/com/android/server/appfunctions/FutureAppSearchSessionImpl.java
+@@ -132,7 +132,9 @@ public class FutureAppSearchSessionImpl implements FutureAppSearchSession {
+                                     new AndroidFuture<>();
+ 
+                             session.put(
+-                                    putDocumentsRequest, mExecutor, batchResultFuture::complete);
++                                    putDocumentsRequest,
++                                    mExecutor,
++                                    new BatchResultCallbackAdapter<>(batchResultFuture));
+                             return batchResultFuture;
+                         });
+     }

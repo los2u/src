@@ -1,0 +1,22 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: songlongdaiduong <song.long.dai.duong@gmail.com>
+Date: Wed, 9 Oct 2024 11:52:45 +0800
+Subject: [PATCH] core: Prevent an NPE of DevicePolicyManager object
+
+
+diff --git a/core/java/android/app/ApplicationPackageManager.java b/core/java/android/app/ApplicationPackageManager.java
+index c38a4d524ebc17b5a6f5054d65ba1d4b4dbfd109..39cca1af336cee39176f834de407dab0dd1849b3 100644
+--- a/core/java/android/app/ApplicationPackageManager.java
++++ b/core/java/android/app/ApplicationPackageManager.java
+@@ -2015,6 +2015,11 @@ public class ApplicationPackageManager extends PackageManager {
+             return icon;
+         }
+ 
++        DevicePolicyManager devicePolicyManager = getDevicePolicyManager();
++        if (devicePolicyManager == null) {
++            return icon;
++        }
++
+         final Drawable badgeForeground = getDevicePolicyManager().getResources().getDrawable(
+                 getUpdatableUserIconBadgeId(user),
+                 SOLID_COLORED,

@@ -1,0 +1,26 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Alex Cruz <du.alexcruz@gmail.com>
+Date: Wed, 4 Oct 2017 02:30:55 -0400
+Subject: [PATCH] ZenModeConfig: Increase Zenmode max hour limit from 12 to 24
+
+- Doesn't make sense to limit zenmode to just 12 hours when there's
+24 hours on the clock. I get that someone at Google was looking at it
+like 'we only work 12 hours a day' and that's probably where that came
+from but real people sometimes need their phone quiet for more than 12
+hours in a day.
+
+Change-Id: Ibf4b5ec7412b3b9656622065e28280f42cc57f94
+
+diff --git a/core/java/android/service/notification/ZenModeConfig.java b/core/java/android/service/notification/ZenModeConfig.java
+index 192e9636b611e9f7f822dcf8c5d6bef483672ff4..94934518305e90a91a120cee7e4f4c6793f02e1c 100644
+--- a/core/java/android/service/notification/ZenModeConfig.java
++++ b/core/java/android/service/notification/ZenModeConfig.java
+@@ -831,7 +831,7 @@ public class ZenModeConfig implements Parcelable {
+     }
+ 
+     private static int[] generateMinuteBuckets() {
+-        final int maxHrs = 12;
++        final int maxHrs = 24;
+         final int[] buckets = new int[maxHrs + 3];
+         buckets[0] = 15;
+         buckets[1] = 30;

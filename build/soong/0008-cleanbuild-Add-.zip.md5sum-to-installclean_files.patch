@@ -1,0 +1,19 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Michael Bestas <mkbestas@lineageos.org>
+Date: Wed, 20 Sep 2023 22:10:28 +0800
+Subject: [PATCH] cleanbuild: Add *.zip.md5sum to installclean_files
+
+Change-Id: I9af8579f4acf5043375650ec4f7fadb66c0eb15e
+
+diff --git a/ui/build/cleanbuild.go b/ui/build/cleanbuild.go
+index 62708ab2cf5c962297d1ebb3ae63f09cd3f3749f..e9879d3f555c60b4821d252851f6bd51e35cd03a 100644
+--- a/ui/build/cleanbuild.go
++++ b/ui/build/cleanbuild.go
+@@ -128,6 +128,7 @@ func installClean(ctx Context, config Config) {
+ 		productOut("*.json"),
+ 		productOut("*.zip"),
+ 		productOut("*.zip.sha256sum"),
++		productOut("*.zip.md5sum"),
+ 		productOut("android-info.txt"),
+ 		productOut("misc_info.txt"),
+ 		productOut("apex"),

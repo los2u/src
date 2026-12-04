@@ -1,0 +1,50 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: someone5678 <someone5678@users.noreply.github.com>
+Date: Wed, 5 Jun 2024 16:01:18 +0900
+Subject: [PATCH] SystemUI: Avoid NPE in ClockRegistry
+
+Log:
+06-05 15:49:21.806  3530  3530 E AndroidRuntime: FATAL EXCEPTION: main
+06-05 15:49:21.806  3530  3530 E AndroidRuntime: Process: com.android.systemui, PID: 3530
+06-05 15:49:21.806  3530  3530 E AndroidRuntime: java.lang.NullPointerException: Attempt to invoke interface method 'java.util.List com.android.systemui.plugins.clocks.ClockProvider.getClocks()' on a null object reference
+06-05 15:49:21.806  3530  3530 E AndroidRuntime: 	at com.android.systemui.shared.clocks.ClockRegistry$pluginListener$1.onPluginLoaded(ClockRegistry.kt:223)
+06-05 15:49:21.806  3530  3530 E AndroidRuntime: 	at com.android.systemui.shared.clocks.ClockRegistry$pluginListener$1.onPluginLoaded(ClockRegistry.kt:147)
+06-05 15:49:21.806  3530  3530 E AndroidRuntime: 	at com.android.systemui.shared.plugins.PluginInstance.loadPlugin(PluginInstance.java:166)
+06-05 15:49:21.806  3530  3530 E AndroidRuntime: 	at com.android.systemui.shared.plugins.PluginInstance.onCreate(PluginInstance.java:116)
+06-05 15:49:21.806  3530  3530 E AndroidRuntime: 	at com.android.systemui.shared.plugins.PluginActionManager.onPluginConnected(PluginActionManager.java:213)
+06-05 15:49:21.806  3530  3530 E AndroidRuntime: 	at com.android.systemui.shared.plugins.PluginActionManager.lambda$handleQueryPlugins$6(PluginActionManager.java:279)
+06-05 15:49:21.806  3530  3530 E AndroidRuntime: 	at com.android.systemui.shared.plugins.PluginActionManager.$r8$lambda$3aJVE1yNrdzfP7_csYMIjrdk6Hc(PluginActionManager.java:0)
+06-05 15:49:21.806  3530  3530 E AndroidRuntime: 	at com.android.systemui.shared.plugins.PluginActionManager$$ExternalSyntheticLambda4.run(R8$$SyntheticClass:0)
+06-05 15:49:21.806  3530  3530 E AndroidRuntime: 	at android.os.Handler.handleCallback(Handler.java:959)
+06-05 15:49:21.806  3530  3530 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:100)
+06-05 15:49:21.806  3530  3530 E AndroidRuntime: 	at android.os.Looper.loopOnce(Looper.java:232)
+06-05 15:49:21.806  3530  3530 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:317)
+06-05 15:49:21.806  3530  3530 E AndroidRuntime: 	at android.app.ActivityThread.main(ActivityThread.java:8502)
+06-05 15:49:21.806  3530  3530 E AndroidRuntime: 	at java.lang.reflect.Method.invoke(Native Method)
+06-05 15:49:21.806  3530  3530 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:555)
+06-05 15:49:21.806  3530  3530 E AndroidRuntime: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:878)
+
+Change-Id: I42512041db498a963ed726efd62d748d5d5033d2
+Signed-off-by: someone5678 <someone5678@users.noreply.github.com>
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+
+diff --git a/packages/SystemUI/customization/src/com/android/systemui/shared/clocks/ClockRegistry.kt b/packages/SystemUI/customization/src/com/android/systemui/shared/clocks/ClockRegistry.kt
+index 12b20a53df81a59c50a3694f356ec35b24ec5fac..5f4e7e8ad69cbaf8747abde46365f58f18e753d6 100644
+--- a/packages/SystemUI/customization/src/com/android/systemui/shared/clocks/ClockRegistry.kt
++++ b/packages/SystemUI/customization/src/com/android/systemui/shared/clocks/ClockRegistry.kt
+@@ -186,6 +186,7 @@ open class ClockRegistry(
+                 plugin.initialize(clockBuffers)
+ 
+                 var isClockListChanged = false
++                plugin ?: return
+                 for (clock in plugin.getClocks()) {
+                     val id = clock.clockId
+                     val info =
+@@ -221,6 +222,7 @@ open class ClockRegistry(
+                 plugin: ClockProviderPlugin,
+                 manager: PluginLifecycleManager<ClockProviderPlugin>,
+             ) {
++                plugin ?: return
+                 for (clock in plugin.getClocks()) {
+                     val id = clock.clockId
+                     val info = availableClocks[id]

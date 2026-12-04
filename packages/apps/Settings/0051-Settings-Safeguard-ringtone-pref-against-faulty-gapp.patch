@@ -1,0 +1,29 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Pranav Vashi <neobuddy89@gmail.com>
+Date: Wed, 16 Oct 2024 18:54:14 +0530
+Subject: [PATCH] Settings: Safeguard ringtone pref against faulty gapps
+
+* Gapps which replaces AOSP sound picker and do not overlay config, crashes this preference.
+
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+Signed-off-by: minaripenguin <minaripenguin@users.noreply.github.com>
+
+diff --git a/src/com/android/settings/RingtonePreference.java b/src/com/android/settings/RingtonePreference.java
+index 6b9dad7ffbf9dca6d9180042be271bc50a8fe984..38dbafd4331383777555a4d76cfc7b5ff8b3b48f 100644
+--- a/src/com/android/settings/RingtonePreference.java
++++ b/src/com/android/settings/RingtonePreference.java
+@@ -74,8 +74,12 @@ public class RingtonePreference extends Preference {
+                 true);
+         mShowSilent = a.getBoolean(com.android.internal.R.styleable.RingtonePreference_showSilent,
+                 true);
+-        setIntent(new Intent(RingtoneManager.ACTION_RINGTONE_PICKER)
+-                .setPackage(context.getString(R.string.config_sound_picker_package_name)));
++        String packageName = context.getString(R.string.config_sound_picker_package_name);
++        Intent intent = new Intent(RingtoneManager.ACTION_RINGTONE_PICKER);
++        if (com.android.internal.util.android.Utils.isPackageInstalled(context, packageName)) {
++            intent.setPackage(packageName);
++        }
++        setIntent(intent);
+         setUserId(UserHandle.myUserId());
+         a.recycle();
+     }

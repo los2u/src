@@ -1,0 +1,22 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Adithya R <gh0strider.2k18.reborn@gmail.com>
+Date: Tue, 2 Nov 2021 23:36:14 +0530
+Subject: [PATCH] Launcher3: Use regular body font for app labels
+
+Change-Id: I00e07f23ae944c5986f26080f1a6ebf0898f9726
+
+diff --git a/res/values/styles.xml b/res/values/styles.xml
+index 17ec4c8c428cf075e0dc666e12829c0073e7b218..5c0bd7a17d5852307eb42468b2918e2f179511bc 100644
+--- a/res/values/styles.xml
++++ b/res/values/styles.xml
+@@ -304,7 +304,9 @@
+         <item name="android:importantForAccessibility">no</item>
+     </style>
+ 
+-    <style name="BaseIconRoot" parent="@android:style/TextAppearance.DeviceDefault.DialogWindowTitle"/>
++    <style name="BaseIconRoot" parent="@android:style/TextAppearance.DeviceDefault.DialogWindowTitle">
++        <item name="android:fontFamily">@*android:string/config_bodyFontFamily</item>
++    </style>
+ 
+     <style name="BaseIconUnBounded" parent="BaseIconRoot">
+         <item name="android:layout_width">match_parent</item>

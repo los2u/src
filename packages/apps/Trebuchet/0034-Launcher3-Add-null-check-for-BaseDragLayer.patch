@@ -1,0 +1,109 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: MrSluffy <werdna.jac@gmail.com>
+Date: Tue, 19 Dec 2023 10:34:02 +0800
+Subject: [PATCH] Launcher3: Add null check for BaseDragLayer
+
+neobuddy89: Squash separate fixes.
+
+Fixes:
+
+java.lang.NullPointerException: Attempt to invoke virtual method 'int android.view.View.getScrollX()' on a null object reference
+	at com.android.launcher3.Utilities.mapCoordInSelfToDescendant(Utilities.java:335)
+	at com.android.launcher3.Workspace.updateIsBeingDraggedOnTouchDown(Workspace.java:1236)
+	at com.android.launcher3.PagedView.onInterceptTouchEvent(PagedView.java:1081)
+	at com.android.launcher3.Workspace.onInterceptTouchEvent(Workspace.java:1168)
+	at android.view.ViewGroup.dispatchTouchEvent(ViewGroup.java:2652)
+	at android.view.ViewGroup.dispatchTransformedTouchEvent(ViewGroup.java:3120)
+	at android.view.ViewGroup.dispatchTouchEvent(ViewGroup.java:2744)
+	at com.android.launcher3.views.BaseDragLayer.dispatchTouchEvent(BaseDragLayer.java:303)
+	at com.android.launcher3.dragndrop.DragLayer.dispatchTouchEvent(DragLayer.java:225)
+	at android.view.ViewGroup.dispatchTransformedTouchEvent(ViewGroup.java:3120)
+	at android.view.ViewGroup.dispatchTouchEvent(ViewGroup.java:2744)
+	at android.view.ViewGroup.dispatchTransformedTouchEvent(ViewGroup.java:3120)
+	at android.view.ViewGroup.dispatchTouchEvent(ViewGroup.java:2744)
+	at android.view.ViewGroup.dispatchTransformedTouchEvent(ViewGroup.java:3120)
+	at android.view.ViewGroup.dispatchTouchEvent(ViewGroup.java:2744)
+	at android.view.ViewGroup.dispatchTransformedTouchEvent(ViewGroup.java:3120)
+	at android.view.ViewGroup.dispatchTouchEvent(ViewGroup.java:2744)
+	at com.android.internal.policy.DecorView.superDispatchTouchEvent(DecorView.java:535)
+	at com.android.internal.policy.PhoneWindow.superDispatchTouchEvent(PhoneWindow.java:1925)
+	at android.app.Activity.dispatchTouchEvent(Activity.java:4298)
+	at com.android.launcher3.Launcher.dispatchTouchEvent(Launcher.java:2189)
+	at com.android.internal.policy.DecorView.dispatchTouchEvent(DecorView.java:493)
+	at android.view.View.dispatchPointerEvent(View.java:14884)
+	at android.view.ViewRootImpl$ViewPostImeInputStage.processPointerEvent(ViewRootImpl.java:6595)
+	at android.view.ViewRootImpl$ViewPostImeInputStage.onProcess(ViewRootImpl.java:6396)
+	at android.view.ViewRootImpl$InputStage.deliver(ViewRootImpl.java:5874)
+	at android.view.ViewRootImpl$InputStage.onDeliverToNext(ViewRootImpl.java:5931)
+	at android.view.ViewRootImpl$InputStage.forward(ViewRootImpl.java:5897)
+	at android.view.ViewRootImpl$AsyncInputStage.forward(ViewRootImpl.java:6062)
+	at android.view.ViewRootImpl$InputStage.apply(ViewRootImpl.java:5905)
+	at android.view.ViewRootImpl$AsyncInputStage.apply(ViewRootImpl.java:6119)
+	at android.view.ViewRootImpl$InputStage.deliver(ViewRootImpl.java:5878)
+	at android.view.ViewRootImpl$InputStage.onDeliverToNext(ViewRootImpl.java:5931)
+	at android.view.ViewRootImpl$InputStage.forward(ViewRootImpl.java:5897)
+	at android.view.ViewRootImpl$InputStage.apply(ViewRootImpl.java:5905)
+	at android.view.ViewRootImpl$InputStage.deliver(ViewRootImpl.java:5878)
+	at android.view.ViewRootImpl.deliverInputEvent(ViewRootImpl.java:8891)
+	at android.view.ViewRootImpl.doProcessInputEvents(ViewRootImpl.java:8807)
+	at android.view.ViewRootImpl.enqueueInputEvent(ViewRootImpl.java:8776)
+	at android.view.ViewRootImpl$WindowInputEventReceiver.onInputEvent(ViewRootImpl.java:9027)
+	at android.view.InputEventReceiver.dispatchInputEvent(InputEventReceiver.java:266)
+	at android.os.MessageQueue.nativePollOnce(Native Method)
+	at android.os.MessageQueue.next(MessageQueue.java:342)
+	at android.os.Looper.loopOnce(Looper.java:182)
+	at android.os.Looper.loop(Looper.java:357)
+	at android.app.ActivityThread.main(ActivityThread.java:8089)
+	at java.lang.reflect.Method.invoke(Native Method)
+	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:548)
+	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:1026)
+
+Change-Id: I43ad8db869c28d7a200efb39f649c6efb78e0dce
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+
+diff --git a/src/com/android/launcher3/Utilities.java b/src/com/android/launcher3/Utilities.java
+index 5c34699dd1ad3dbf9b58ef2b961b88e3c3542d76..c3639e28448de9fc4bc3815888ed4e7419f812f7 100644
+--- a/src/com/android/launcher3/Utilities.java
++++ b/src/com/android/launcher3/Utilities.java
+@@ -277,15 +277,17 @@ public final class Utilities {
+     public static void mapCoordInSelfToDescendant(View descendant, View root, float[] coord) {
+         sMatrix.reset();
+         View v = descendant;
+-        while(v != root) {
++        if (v != null) {
++            while (v != root) {
++                sMatrix.postTranslate(-v.getScrollX(), -v.getScrollY());
++                sMatrix.postConcat(v.getMatrix());
++                sMatrix.postTranslate(v.getLeft(), v.getTop());
++                v = (View) v.getParent();
++            }
+             sMatrix.postTranslate(-v.getScrollX(), -v.getScrollY());
+-            sMatrix.postConcat(v.getMatrix());
+-            sMatrix.postTranslate(v.getLeft(), v.getTop());
+-            v = (View) v.getParent();
++            sMatrix.invert(sInverseMatrix);
++            sInverseMatrix.mapPoints(coord);
+         }
+-        sMatrix.postTranslate(-v.getScrollX(), -v.getScrollY());
+-        sMatrix.invert(sInverseMatrix);
+-        sInverseMatrix.mapPoints(coord);
+     }
+ 
+     /**
+diff --git a/src/com/android/launcher3/views/BaseDragLayer.java b/src/com/android/launcher3/views/BaseDragLayer.java
+index ea3fb3fb422520e0d782926176192ce297fc2288..fea96e4a91c2d491aa0f855bc53320a91a5dd4f9 100644
+--- a/src/com/android/launcher3/views/BaseDragLayer.java
++++ b/src/com/android/launcher3/views/BaseDragLayer.java
+@@ -435,8 +435,10 @@ public abstract class BaseDragLayer<T extends Context & ActivityContext>
+     public void mapCoordInSelfToDescendant(View descendant, int[] coord) {
+         mTmpXY[0] = coord[0];
+         mTmpXY[1] = coord[1];
+-        Utilities.mapCoordInSelfToDescendant(descendant, this, mTmpXY);
+-        Utilities.roundArray(mTmpXY, coord);
++        if (descendant != null) {
++            Utilities.mapCoordInSelfToDescendant(descendant, this, mTmpXY);
++            Utilities.roundArray(mTmpXY, coord);
++        }
+     }
+ 
+     public void getViewRectRelativeToSelf(View v, Rect r) {

@@ -1,0 +1,30 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Pranav Vashi <neobuddy89@gmail.com>
+Date: Wed, 26 Nov 2025 03:09:32 +0530
+Subject: [PATCH] SystemUI: TunerServiceImpl: Safe concurrent iteration and
+ modification
+
+Fixes: https://github.com/crdroidandroid/issue_tracker/issues/830
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+
+diff --git a/packages/SystemUI/src/com/android/systemui/tuner/TunerServiceImpl.java b/packages/SystemUI/src/com/android/systemui/tuner/TunerServiceImpl.java
+index afd2b7ad6f422b38241a9dec65ea2c7736c32577..7ac2426371f88dcc367e97a257e86a7c481f39a7 100644
+--- a/packages/SystemUI/src/com/android/systemui/tuner/TunerServiceImpl.java
++++ b/packages/SystemUI/src/com/android/systemui/tuner/TunerServiceImpl.java
+@@ -53,6 +53,7 @@ import dagger.Lazy;
+ import java.util.HashSet;
+ import java.util.Set;
+ import java.util.concurrent.ConcurrentHashMap;
++import java.util.concurrent.CopyOnWriteArraySet;
+ 
+ import javax.inject.Inject;
+ 
+@@ -207,7 +208,7 @@ public class TunerServiceImpl extends TunerService {
+ 
+     private void addTunable(Tunable tunable, String key) {
+         if (!mTunableLookup.containsKey(key)) {
+-            mTunableLookup.put(key, new ArraySet<Tunable>());
++            mTunableLookup.put(key, new CopyOnWriteArraySet<Tunable>());
+         }
+         mTunableLookup.get(key).add(tunable);
+         if (LeakDetector.ENABLED) {

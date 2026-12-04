@@ -1,0 +1,29 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: minaripenguin <minaripenguin@users.noreply.github.com>
+Date: Sun, 17 Nov 2024 19:36:33 +0800
+Subject: [PATCH] InputManagerService: Prevent crash when removing input
+ channel
+
+* fixes random crash when swiping up to recents on landscape:
+
+11-17 18:52:12.547  1420  2897 W BinderNative: java.lang.NullPointerException: connectionToken must not be null
+11-17 18:52:12.547  1420  2897 W BinderNative: 	at java.util.Objects.requireNonNull(Objects.java:232)
+11-17 18:52:12.547  1420  2897 W BinderNative: 	at com.android.server.input.InputManagerService.removeInputChannel(InputManagerService.java:806)
+
+test: reproduce steps in bug report
+
+Signed-off-by: minaripenguin <minaripenguin@users.noreply.github.com>
+
+diff --git a/services/core/java/com/android/server/input/InputManagerService.java b/services/core/java/com/android/server/input/InputManagerService.java
+index aee5e7f52c5f3945cafb248feb73db860dfb7ed8..1e0ad81037c9f03883fe06807c3678b540badbe5 100644
+--- a/services/core/java/com/android/server/input/InputManagerService.java
++++ b/services/core/java/com/android/server/input/InputManagerService.java
+@@ -870,7 +870,7 @@ public class InputManagerService extends IInputManager.Stub
+      * @param connectionToken The input channel to unregister.
+      */
+     public void removeInputChannel(IBinder connectionToken) {
+-        Objects.requireNonNull(connectionToken, "connectionToken must not be null");
++        if (connectionToken == null) return;
+         mNative.removeInputChannel(connectionToken);
+     }
+ 

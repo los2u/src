@@ -1,0 +1,25 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Houxiang Dai <houxiang.dai@mediatek.com>
+Date: Wed, 26 Jan 2022 15:30:51 +0800
+Subject: [PATCH] media: Remove frame-rate noitfy limit in AOSP
+
+Some user seneries need frame-rate notify, such as HDMI
+
+Test:
+HDMI input source frame-rate notify pass
+
+Bug: 216270391
+Change-Id: I8a3628c14e71b3ec1c48a7cffe446ee9a43f6b2d
+
+diff --git a/media/codec2/sfplugin/CCodec.cpp b/media/codec2/sfplugin/CCodec.cpp
+index 72b5a617f71cb59bab640bdfb2b945c15608aa32..978478b5a2895c4aa5856f4c30945bfaded9fcdb 100644
+--- a/media/codec2/sfplugin/CCodec.cpp
++++ b/media/codec2/sfplugin/CCodec.cpp
+@@ -809,7 +809,6 @@ void RevertOutputFormatIfNeeded(
+     // We used to not report changes to these keys to the client.
+     const static std::set<std::string> sIgnoredKeys({
+             KEY_BIT_RATE,
+-            KEY_FRAME_RATE,
+             KEY_MAX_BIT_RATE,
+             KEY_MAX_WIDTH,
+             KEY_MAX_HEIGHT,

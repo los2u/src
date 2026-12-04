@@ -1,0 +1,28 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Dmitry Muhomor <muhomor.dmitry@gmail.com>
+Date: Tue, 18 Mar 2025 17:04:45 +0200
+Subject: [PATCH] SystemUI: improve alignment between keyguard clock and date
+
+
+diff --git a/packages/SystemUI/src/com/android/systemui/keyguard/ui/view/layout/sections/KeyguardSliceViewSection.kt b/packages/SystemUI/src/com/android/systemui/keyguard/ui/view/layout/sections/KeyguardSliceViewSection.kt
+index 3a056a357af723acec9edefe60777edfe141a703..3e06f3f032b5d2b23f93ec8d6d0d47e5920cc630 100644
+--- a/packages/SystemUI/src/com/android/systemui/keyguard/ui/view/layout/sections/KeyguardSliceViewSection.kt
++++ b/packages/SystemUI/src/com/android/systemui/keyguard/ui/view/layout/sections/KeyguardSliceViewSection.kt
+@@ -18,6 +18,7 @@
+ package com.android.systemui.keyguard.ui.view.layout.sections
+ 
+ import android.content.Context
++import android.util.TypedValue
+ import android.view.View
+ import android.view.ViewGroup
+ import androidx.constraintlayout.widget.Barrier
+@@ -59,7 +60,8 @@ constructor(
+                 ConstraintSet.PARENT_ID,
+                 ConstraintSet.START,
+                 context.resources.getDimensionPixelSize(customR.dimen.clock_padding_start) +
+-                    context.resources.getDimensionPixelSize(customR.dimen.status_view_margin_horizontal),
++                    context.resources.getDimensionPixelSize(customR.dimen.status_view_margin_horizontal) +
++                    TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 4f, context.resources.displayMetrics).toInt(),
+             )
+             connect(
+                 R.id.keyguard_slice_view,

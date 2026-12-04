@@ -1,0 +1,26 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Danny Lin <danny@kdrag0n.dev>
+Date: Tue, 5 Oct 2021 20:25:27 -0700
+Subject: [PATCH] Editor: Disable magnifier position animation
+
+In my opinion, this animation serves no purpose because it doesn't
+correspond to any animations in the text selection/handle flow, and is
+barely noticeable in typical text selection cases. In addition, it makes
+the magnifier feel slow/laggy when selecting a large block of text
+quickly.
+
+Change-Id: I5fed9fc06db4491dc2811815741830001d295030
+
+diff --git a/core/java/android/widget/Editor.java b/core/java/android/widget/Editor.java
+index d637c2bbc1f3a404e0e7fdd03edbc8b75b73b002..859dc22eb000f432690bffe898e0ebbc0f92fc95 100644
+--- a/core/java/android/widget/Editor.java
++++ b/core/java/android/widget/Editor.java
+@@ -5005,7 +5005,7 @@ public class Editor {
+          * animation is added to the jump.
+          */
+         private void show(final float x, final float y) {
+-            final boolean startNewAnimation = mMagnifierIsShowing && y != mLastY;
++            final boolean startNewAnimation = false;
+ 
+             if (startNewAnimation) {
+                 if (mAnimator.isRunning()) {

@@ -1,0 +1,27 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Wileen Chiu <wileenc@codeaurora.org>
+Date: Fri, 9 Jul 2021 13:13:52 -0700
+Subject: [PATCH] telephony: Catch IllegalArgumentException for invalid phone
+ id
+
+- CarrierConfigLoader#updateConfigForPhoneId throws
+  an IllegalArgumentException when receiving an update
+  for a phone id that may not no longer be in use
+- Catch the exception instead and log the information
+
+Change-Id: I167a253ae1fc804c408009ba4a6a4bbaa1eba15a
+CRs-Fixed: 2978083
+
+diff --git a/telephony/java/android/telephony/CarrierConfigManager.java b/telephony/java/android/telephony/CarrierConfigManager.java
+index 34e2404f4fb580dcb9d845ce008da54ff74c68ee..da9b11d3091e09372636dbfecb4df1475d5660ab 100644
+--- a/telephony/java/android/telephony/CarrierConfigManager.java
++++ b/telephony/java/android/telephony/CarrierConfigManager.java
+@@ -11962,7 +11962,7 @@ public class CarrierConfigManager {
+                 return;
+             }
+             loader.updateConfigForPhoneId(phoneId, simState);
+-        } catch (RemoteException ex) {
++        } catch (RemoteException | IllegalArgumentException ex) {
+             Rlog.e(TAG, "Error updating config for phoneId=" + phoneId + ": " + ex);
+         }
+     }

@@ -1,0 +1,27 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: mtk11204 <wenxue.zhang@mediatek.com>
+Date: Mon, 11 Oct 2021 15:39:50 +0800
+Subject: [PATCH] media: Don't drop HTTPLiveSource metadata
+
+Don't drop HTTPLiveSource metada accessunit
+
+Bug:
+Test: run CTS -m CtsMediaTestCases -t
+android.media.cts.StreamingMediaPlayerTest#testPlayHlsStreamWithTimedId3
+
+Change-Id: Ie9016deb413759a7f7af2b667596f88695d8f8b8
+
+diff --git a/media/libmediaplayerservice/nuplayer/HTTPLiveSource.cpp b/media/libmediaplayerservice/nuplayer/HTTPLiveSource.cpp
+index 4e71e89864fd0033198428e59e602688115560de..c791fc78beb6742f47eea186d6280fd3d34d7ea8 100644
+--- a/media/libmediaplayerservice/nuplayer/HTTPLiveSource.cpp
++++ b/media/libmediaplayerservice/nuplayer/HTTPLiveSource.cpp
+@@ -273,9 +273,6 @@ void NuPlayer::HTTPLiveSource::pollForRawData(
+             msg->post(delayUs > 0LL ? delayUs : 0LL);
+             return;
+         } else if (fetchType == LiveSession::STREAMTYPE_METADATA) {
+-            if (delayUs < -1000000LL) { // 1 second
+-                continue;
+-            }
+             notify->post();
+             // push all currently available metadata buffers in each invocation of pollForRawData
+             // continue;

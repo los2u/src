@@ -1,0 +1,21 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: rmp22 <195054967+rmp22@users.noreply.github.com>
+Date: Mon, 5 May 2025 14:03:59 +0800
+Subject: [PATCH] NetworkManagementService: fix crash when mUidCleartextPolicy
+ is empty
+
+Change-Id: Ib4d3554968d6b4f3a07083bf8494db9e7668d3e9
+
+diff --git a/services/core/java/com/android/server/net/NetworkManagementService.java b/services/core/java/com/android/server/net/NetworkManagementService.java
+index 74f0d9cf3e39eae5007fce20399d994217ae78b0..0448972fffe7a7d9faa6802a58f0dbcc22f0fd26 100644
+--- a/services/core/java/com/android/server/net/NetworkManagementService.java
++++ b/services/core/java/com/android/server/net/NetworkManagementService.java
+@@ -485,7 +485,7 @@ public class NetworkManagementService extends INetworkManagementService.Stub {
+                 }
+             }
+ 
+-            size = mUidCleartextPolicy.size();
++            size = mUidCleartextPolicy != null ? mUidCleartextPolicy.size() : 0;
+             if (size > 0) {
+                 if (DBG) Slog.d(TAG, "Pushing " + size + " active UID cleartext policies");
+                 final SparseIntArray local = mUidCleartextPolicy;

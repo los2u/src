@@ -1,0 +1,128 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Pranav Vashi <neobuddy89@gmail.com>
+Date: Mon, 17 Mar 2025 21:35:31 +0800
+Subject: [PATCH] Launcher3: Add pref to disable wallpaper scrolling
+
+Ref:
+LawnchairLauncher/lawnchair@a969df9
+
+Change-Id: I4b8e86bcdbe302ba96c1ca9f5d495a37b250049a
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+Signed-off-by: rmp22 <195054967+rmp22@users.noreply.github.com>
+
+diff --git a/res/values/lineage_strings.xml b/res/values/lineage_strings.xml
+index eda1bc7206b0a2f1f66540fdac29d96bd6bfb1b1..db8529dc5820f39534c1d7b66388d1915d714b61 100644
+--- a/res/values/lineage_strings.xml
++++ b/res/values/lineage_strings.xml
+@@ -60,4 +60,8 @@
+     <!-- App suggestions -->
+     <string name="pref_suggestions_title">Suggestions</string>
+     <string name="pref_suggestions_summary">For app drawer &amp; home screen suggestions</string>
++
++    <!-- Wallpaper scrolling -->
++    <string name="allow_wallpaper_scrolling">Wallpaper scrolling</string>
++    <string name="allow_wallpaper_scrolling_summary">Wallpaper scrolling effect for multiple screens</string>
+ </resources>
+diff --git a/res/xml/launcher_preferences.xml b/res/xml/launcher_preferences.xml
+index 9ceec3907585ac9424065f8d9d271db08e27e811..9bcf00ac781e4f716a2f777f31c2fcea352e70dd 100644
+--- a/res/xml/launcher_preferences.xml
++++ b/res/xml/launcher_preferences.xml
+@@ -58,6 +58,13 @@
+         launcher:logIdOn="615"
+         launcher:logIdOff="616" />
+ 
++    <SwitchPreferenceCompat
++         android:key="pref_allow_wallpaper_scrolling"
++         android:title="@string/allow_wallpaper_scrolling"
++         android:summary="@string/allow_wallpaper_scrolling_summary"
++         android:defaultValue="true"
++         launcher:iconSpaceReserved="false" />
++
+     <SwitchPreferenceCompat
+         android:defaultValue="true"
+         android:key="pref_enable_minus_one"
+diff --git a/src/com/android/launcher3/util/WallpaperOffsetInterpolator.java b/src/com/android/launcher3/util/WallpaperOffsetInterpolator.java
+index f8cbe0d8338e45d4980b44efd2d661a135e364b5..477a1010ccdfae8010f36c40878a6a8c141ed778 100644
+--- a/src/com/android/launcher3/util/WallpaperOffsetInterpolator.java
++++ b/src/com/android/launcher3/util/WallpaperOffsetInterpolator.java
+@@ -6,6 +6,7 @@ import static com.android.launcher3.util.Executors.UI_HELPER_EXECUTOR;
+ 
+ import android.app.WallpaperManager;
+ import android.content.Context;
++import android.content.SharedPreferences;
+ import android.os.Handler;
+ import android.os.IBinder;
+ import android.os.Message;
+@@ -16,13 +17,15 @@ import android.view.animation.Interpolator;
+ import androidx.annotation.AnyThread;
+ 
+ import com.android.app.animation.Interpolators;
++import com.android.launcher3.LauncherPrefs;
+ import com.android.launcher3.Utilities;
+ import com.android.launcher3.Workspace;
+ 
+ /**
+  * Utility class to handle wallpaper scrolling along with workspace.
+  */
+-public class WallpaperOffsetInterpolator {
++public class WallpaperOffsetInterpolator implements
++         SharedPreferences.OnSharedPreferenceChangeListener {
+ 
+     private static final int[] sTempInt = new int[2];
+     private static final String TAG = "WPOffsetInterpolator";
+@@ -30,6 +33,8 @@ public class WallpaperOffsetInterpolator {
+ 
+     // Don't use all the wallpaper for parallax until you have at least this many pages
+     private static final int MIN_PARALLAX_PAGE_SPAN = 4;
++    
++    private static final String KEY_WALLPAPER_SCROLLING = "pref_allow_wallpaper_scrolling";
+ 
+     private final SimpleBroadcastReceiver mWallpaperChangeReceiver =
+             new SimpleBroadcastReceiver(UI_HELPER_EXECUTOR, i -> onWallpaperChanged());
+@@ -43,11 +48,16 @@ public class WallpaperOffsetInterpolator {
+ 
+     private boolean mLockedToDefaultPage;
+     private int mNumScreens;
++    
++    private boolean mAllowScrolling;
+ 
+     public WallpaperOffsetInterpolator(Workspace<?> workspace) {
+         mWorkspace = workspace;
+         mIsRtl = Utilities.isRtl(workspace.getResources());
+         mHandler = new OffsetHandler(workspace.getContext());
++        SharedPreferences prefs = LauncherPrefs.getPrefs(workspace.getContext());
++        mAllowScrolling = prefs.getBoolean(KEY_WALLPAPER_SCROLLING, true);
++        prefs.registerOnSharedPreferenceChangeListener(this);
+     }
+ 
+     /**
+@@ -61,6 +71,13 @@ public class WallpaperOffsetInterpolator {
+         return mLockedToDefaultPage;
+     }
+ 
++    @Override
++    public void onSharedPreferenceChanged(SharedPreferences prefs, String key) {
++        if (key.equals(KEY_WALLPAPER_SCROLLING)) {
++            mAllowScrolling = prefs.getBoolean(KEY_WALLPAPER_SCROLLING, true);
++        }
++    }
++
+     /**
+      * Computes the wallpaper offset as an int ratio (out[0] / out[1])
+      *
+@@ -71,7 +88,7 @@ public class WallpaperOffsetInterpolator {
+ 
+         // To match the default wallpaper behavior in the system, we default to either the left
+         // or right edge on initialization
+-        if (mLockedToDefaultPage || numScrollableScreens <= 1) {
++        if (!mAllowScrolling || mLockedToDefaultPage || numScrollableScreens <= 1) {
+             out[0] =  mIsRtl ? 1 : 0;
+             return;
+         }
+@@ -310,4 +327,4 @@ public class WallpaperOffsetInterpolator {
+             }
+         }
+     }
+-}
+\ No newline at end of file
++}

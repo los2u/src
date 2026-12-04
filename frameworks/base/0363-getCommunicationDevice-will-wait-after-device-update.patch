@@ -1,0 +1,21 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: "aosong.kuang" <aosong.kuang@unisoc.com>
+Date: Mon, 14 Apr 2025 10:23:15 +0800
+Subject: [PATCH] getCommunicationDevice() will wait after device update end
+
+Google: 3584311
+Change-Id: I228a546f75127ae9420ed0425eb53fb767589d36
+
+diff --git a/services/core/java/com/android/server/audio/AudioDeviceBroker.java b/services/core/java/com/android/server/audio/AudioDeviceBroker.java
+index a3b20b93ef023d9905da4e4d0801158b4420b78a..66c60b04010d6746e6424061d9a597865ea0f666 100644
+--- a/services/core/java/com/android/server/audio/AudioDeviceBroker.java
++++ b/services/core/java/com/android/server/audio/AudioDeviceBroker.java
+@@ -2059,7 +2059,7 @@ public class AudioDeviceBroker {
+                             Log.e(TAG, "mCommunicationDeviceUpdateCount already 0 in"
+                                     + " MSG_L_SET_COMMUNICATION_DEVICE_FOR_CLIENT");
+                         }
+-                        mCommunicationDeviceLock.notify();
++                        mCommunicationDeviceLock.notifyAll();
+                     }
+                     break;
+ 

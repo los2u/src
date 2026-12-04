@@ -1,0 +1,33 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: fukiame <fukiame@proton.me>
+Date: Sun, 11 Jan 2026 14:00:11 +0700
+Subject: [PATCH] logging: liblog: unconditionally set LOG_NDEBUG
+
+Change-Id: I6788d40b78015585f98f0708785dd5ba2cb6c169
+Signed-off-by: fukiame <fukiame@proton.me>
+
+diff --git a/liblog/include/log/log_main.h b/liblog/include/log/log_main.h
+index 5bbca2a1d2e327dc09633f146d3b68f84a18eedb..9ecac63137b2349fc672ec4ee8cf0b93a32ea4bf 100644
+--- a/liblog/include/log/log_main.h
++++ b/liblog/include/log/log_main.h
+@@ -32,6 +32,7 @@ __BEGIN_DECLS
+  * file) to change that behavior.
+  */
+ 
++#if 0
+ #ifndef LOG_NDEBUG
+ #ifdef NDEBUG
+ #define LOG_NDEBUG 1
+@@ -39,6 +40,12 @@ __BEGIN_DECLS
+ #define LOG_NDEBUG 0
+ #endif
+ #endif
++#else
++#ifdef LOG_NDEBUG
++#undef LOG_NDEBUG
++#endif
++#define LOG_NDEBUG 1
++#endif
+ 
+ /* --------------------------------------------------------------------- */
+ 

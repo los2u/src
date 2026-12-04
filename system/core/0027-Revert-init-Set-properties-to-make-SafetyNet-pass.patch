@@ -1,0 +1,40 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: fukiame <fukiame@proton.me>
+Date: Sun, 22 Nov 2026 22:25:21 +0700
+Subject: [PATCH] Revert "init: Set properties to make SafetyNet pass"
+
+This reverts commit 25d558329f6e49f6b409d227e91b209d60e27c80.
+
+diff --git a/init/property_service.cpp b/init/property_service.cpp
+index ceb579f2692cc22ec1f9f6697ca3ee2400f8efa1..699a26db077b74b123a006020ab12f4bceab3783 100644
+--- a/init/property_service.cpp
++++ b/init/property_service.cpp
+@@ -1420,13 +1420,6 @@ static void ProcessBootconfig() {
+     });
+ }
+ 
+-static void SetSafetyNetProps() {
+-    InitPropertySet("ro.boot.flash.locked", "1");
+-    InitPropertySet("ro.boot.vbmeta.device_state", "locked");
+-    InitPropertySet("ro.boot.verifiedbootstate", "green");
+-    InitPropertySet("ro.boot.veritymode", "enforcing");
+-}
+-
+ void PropertyInit() {
+     selinux_callback cb;
+     cb.func_audit = PropertyAuditCallback;
+@@ -1441,14 +1434,6 @@ void PropertyInit() {
+         LOG(FATAL) << "Failed to load serialized property info file";
+     }
+ 
+-    // Report a valid verified boot chain to make Google SafetyNet integrity
+-    // checks pass. This needs to be done before parsing the kernel cmdline as
+-    // these properties are read-only and will be set to invalid values with
+-    // androidboot cmdline arguments.
+-    if (!IsRecoveryMode()) {
+-        SetSafetyNetProps();
+-    }
+-
+     // If arguments are passed both on the command line and in DT,
+     // properties set in DT always have priority over the command-line ones.
+     ProcessKernelDt();

@@ -1,0 +1,167 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: John Stultz <jstultz@google.com>
+Date: Wed, 21 Feb 2024 11:58:45 +0800
+Subject: [PATCH] libprocessgroup: Remove cpu controller usage in default
+ task_profiles.json
+
+The default init.rc files do not set any sort of cpu.share
+values for the created cpu cgroups (top-app, foreground, system,
+background, etc).
+
+This causes the default configuration to have worse performance
+compared to running everything in the root cgroup.
+
+Additionally, in various situations, we've seen issues with
+mutex inversion with cpu controller usage of cpu.shares. This
+has resulted in shipping devices usually disabling the cpu
+cgroups in their vendor task_profiles.
+
+So, this patch disables the cpu cgroups associated with the
+default task profiles, so everything will run in the root cpu
+cgroup.
+
+Vendors can still override this in their vendor task_profiles,
+but this should help avoid folks seeing poor results with
+the default configuration.
+
+Bug: 318924791
+Change-Id: I4916fced1bda7c208663f3ed71b4c0ab63e24845
+Signed-off-by: John Stultz <jstultz@google.com>
+
+diff --git a/libprocessgroup/profiles/task_profiles.json b/libprocessgroup/profiles/task_profiles.json
+index 28902efe807d6db56c58f6d282dea107e1cc3fa5..c0802159a5148281f82a352669e0f42273b45492 100644
+--- a/libprocessgroup/profiles/task_profiles.json
++++ b/libprocessgroup/profiles/task_profiles.json
+@@ -87,16 +87,6 @@
+   "Profiles": [
+     {
+       "Name": "HighEnergySaving",
+-      "Actions": [
+-        {
+-          "Name": "JoinCgroup",
+-          "Params":
+-          {
+-            "Controller": "cpu",
+-            "Path": "background"
+-          }
+-        }
+-      ]
+     },
+     {
+       "Name": "Frozen",
+@@ -126,42 +116,12 @@
+     },
+     {
+       "Name": "NormalPerformance",
+-      "Actions": [
+-        {
+-          "Name": "JoinCgroup",
+-          "Params":
+-          {
+-            "Controller": "cpu",
+-            "Path": "system"
+-          }
+-        }
+-      ]
+     },
+     {
+       "Name": "ServicePerformance",
+-      "Actions": [
+-        {
+-          "Name": "JoinCgroup",
+-          "Params":
+-          {
+-            "Controller": "cpu",
+-            "Path": "system-background"
+-          }
+-        }
+-      ]
+     },
+     {
+       "Name": "HighPerformance",
+-      "Actions": [
+-        {
+-          "Name": "JoinCgroup",
+-          "Params":
+-          {
+-            "Controller": "cpu",
+-            "Path": "foreground"
+-          }
+-        }
+-      ]
+     },
+     {
+       "Name": "HighPerformanceWI",
+@@ -178,29 +138,9 @@
+     },
+     {
+       "Name": "MaxPerformance",
+-      "Actions": [
+-        {
+-          "Name": "JoinCgroup",
+-          "Params":
+-          {
+-            "Controller": "cpu",
+-            "Path": "top-app"
+-          }
+-        }
+-      ]
+     },
+     {
+       "Name": "RealtimePerformance",
+-      "Actions": [
+-        {
+-          "Name": "JoinCgroup",
+-          "Params":
+-          {
+-            "Controller": "cpu",
+-            "Path": "rt"
+-          }
+-        }
+-      ]
+     },
+     {
+       "Name": "RealTimeInputScheduling",
+@@ -217,42 +157,12 @@
+     },
+     {
+       "Name": "CameraServicePerformance",
+-      "Actions": [
+-        {
+-          "Name": "JoinCgroup",
+-          "Params":
+-          {
+-            "Controller": "cpu",
+-            "Path": "camera-daemon"
+-          }
+-        }
+-      ]
+     },
+     {
+       "Name": "NNApiHALPerformance",
+-      "Actions": [
+-        {
+-          "Name": "JoinCgroup",
+-          "Params":
+-          {
+-            "Controller": "cpu",
+-            "Path": "nnapi-hal"
+-          }
+-        }
+-      ]
+     },
+     {
+       "Name": "Dex2oatPerformance",
+-      "Actions": [
+-        {
+-          "Name": "JoinCgroup",
+-          "Params":
+-          {
+-            "Controller": "cpu",
+-            "Path": "dex2oat"
+-          }
+-        }
+-      ]
+     },
+     {
+       "Name": "CpuPolicySpread",

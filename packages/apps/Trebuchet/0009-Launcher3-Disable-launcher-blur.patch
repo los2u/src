@@ -1,0 +1,41 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: rmp22 <195054967+rmp22@users.noreply.github.com>
+Date: Sat, 5 Apr 2025 01:24:44 +0800
+Subject: [PATCH] Launcher3: Disable launcher blur
+
+Change-Id: I4275513d56cd11c76956e5983913ed32b158a674
+
+diff --git a/quickstep/src/com/android/quickstep/util/BaseDepthController.java b/quickstep/src/com/android/quickstep/util/BaseDepthController.java
+index 5d6bb1d2e6d36d8a1b5c3863b5c16f84711a3b4f..138a7262dcfb52784ee6896665f4f09a2ff33fa2 100644
+--- a/quickstep/src/com/android/quickstep/util/BaseDepthController.java
++++ b/quickstep/src/com/android/quickstep/util/BaseDepthController.java
+@@ -101,7 +101,7 @@ public class BaseDepthController {
+ 
+     public BaseDepthController(Launcher activity) {
+         mLauncher = activity;
+-        mMaxBlurRadius = activity.getResources().getInteger(R.integer.max_depth_blur_radius);
++        mMaxBlurRadius = 0;
+         mWallpaperManager = activity.getSystemService(WallpaperManager.class);
+ 
+         MultiPropertyFactory<BaseDepthController> depthProperty =
+@@ -146,11 +146,9 @@ public class BaseDepthController {
+             return;
+         }
+         if (mSurface == null) {
+-            Log.d(TAG, "mSurface is null and mCurrentBlur is: " + mCurrentBlur);
+             return;
+         }
+         if (!mSurface.isValid()) {
+-            Log.d(TAG, "mSurface is not valid");
+             mWaitingOnSurfaceValidity = true;
+             onInvalidSurface();
+             return;
+@@ -208,8 +206,6 @@ public class BaseDepthController {
+     protected void setSurface(SurfaceControl surface) {
+         if (mSurface != surface || mWaitingOnSurfaceValidity) {
+             mSurface = surface;
+-            Log.d(TAG, "setSurface:\n\tmWaitingOnSurfaceValidity: " + mWaitingOnSurfaceValidity
+-                    + "\n\tmSurface: " + mSurface);
+             applyDepthAndBlur();
+         }
+     }

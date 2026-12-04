@@ -1,0 +1,48 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: shijun tang <shijun.tang@transsion.com>
+Date: Mon, 18 Aug 2025 04:38:43 -0700
+Subject: [PATCH] adjust frame distance to make scrolling smoother.
+
+Root Cause:
+At the end of a scroll gesture, as the velocity drops, the per-frame distance approximation oscillates between 1 px and 0 px, resulting in visible jitter.
+
+Solution:
+During the scroll, if the computed distance for the next frame is 0 px, force it to 1 px to keep the animation continuous to  eliminate jitter.
+
+Bug: 425738878
+
+Test:scroll on the activity of app using ListView, observe whether exist jitter.
+Change-Id: I1dae1283f9cd084db841c5f807376268eedc75b5
+
+diff --git a/core/java/android/widget/OverScroller.java b/core/java/android/widget/OverScroller.java
+index ae7aa301382ee705d0ec80aebbf9ae6f055add71..248a7ee3ca47f5fb72d6bf68af09e74f2bd443df 100644
+--- a/core/java/android/widget/OverScroller.java
++++ b/core/java/android/widget/OverScroller.java
+@@ -540,6 +540,9 @@ public class OverScroller {
+         // Current position
+         private int mCurrentPosition;
+ 
++        // last frame position
++        private int mLastPosition;
++
+         // Final position
+         private int mFinal;
+ 
+@@ -955,7 +958,16 @@ public class OverScroller {
+             }
+ 
+             mCurrentPosition = mStart + (int) Math.round(distance);
+-
++            int deltaDistance = mCurrentPosition - mLastPosition;
++            if (!mFinished && deltaDistance == 0) {
++                int direction = mFinal > mStart ? 1 : -1;
++                mCurrentPosition += direction;
++                if ((direction > 0 && mCurrentPosition > mFinal) ||
++                    (direction < 0 && mCurrentPosition < mFinal)) {
++                    mCurrentPosition = mFinal;
++                }
++            }
++            mLastPosition = mCurrentPosition;
+             return true;
+         }
+     }

@@ -1,0 +1,24 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: xyyx <xyyx@mail.ru>
+Date: Wed, 21 Mar 2018 21:44:10 +0800
+Subject: [PATCH] wifi: Remove country code checking
+
+Always allow 5gHz AP option
+
+Edit: Only remove getCountryCode
+
+Change-Id: I1205c7cec7715c1fac25eb29a311e347855f4d49
+
+diff --git a/src/com/android/settings/wifi/tether/WifiTetherMaximizeCompatibilityPreferenceController.java b/src/com/android/settings/wifi/tether/WifiTetherMaximizeCompatibilityPreferenceController.java
+index 7f386fdeebceba65756f2fc30b3871db2ddce3cf..76c0e50b5640cb599e6e8bf43deb769b9f0c9276 100644
+--- a/src/com/android/settings/wifi/tether/WifiTetherMaximizeCompatibilityPreferenceController.java
++++ b/src/com/android/settings/wifi/tether/WifiTetherMaximizeCompatibilityPreferenceController.java
+@@ -91,7 +91,7 @@ public class WifiTetherMaximizeCompatibilityPreferenceController extends
+         if (mWifiManager == null) {
+             return false;
+         }
+-        if (!mWifiManager.is5GHzBandSupported() || mWifiManager.getCountryCode() == null) {
++        if (!mWifiManager.is5GHzBandSupported()) {
+             return false;
+         }
+         return true;

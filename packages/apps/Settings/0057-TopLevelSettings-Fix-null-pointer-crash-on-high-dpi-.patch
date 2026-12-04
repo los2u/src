@@ -1,0 +1,37 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: minaripenguin <minaripenguin@users.noreply.github.com>
+Date: Tue, 3 Dec 2024 08:37:09 +0800
+Subject: [PATCH] TopLevelSettings: Fix null pointer crash on high dpi devices
+
+* reference issue: https://github.com/RisingTechOSS/issue_tracker/issues/49
+
+cc: mnri
+
+diff --git a/src/com/android/settings/homepage/TopLevelSettings.java b/src/com/android/settings/homepage/TopLevelSettings.java
+index 87e5560c959c3e649b07b7cd37a7f2049f3fe734..5cef7f96f704456cb1dd7a644a69112a56169828 100644
+--- a/src/com/android/settings/homepage/TopLevelSettings.java
++++ b/src/com/android/settings/homepage/TopLevelSettings.java
+@@ -52,6 +52,7 @@ import com.android.settings.overlay.FeatureFactory;
+ import com.android.settings.search.BaseSearchIndexProvider;
+ import com.android.settings.support.SupportPreferenceController;
+ import com.android.settings.widget.HomepagePreference;
++import com.android.settings.widget.HomepagePreferenceLayoutHelper;
+ import com.android.settings.widget.HomepagePreferenceLayoutHelper.HomepagePreferenceLayout;
+ import com.android.settingslib.core.instrumentation.Instrumentable;
+ import com.android.settingslib.drawer.Tile;
+@@ -285,10 +286,11 @@ public class TopLevelSettings extends DashboardFragment implements SplitLayoutLi
+             @Override
+             public void doForEach(Preference preference) {
+                 if (preference instanceof HomepagePreferenceLayout) {
+-                    ((HomepagePreferenceLayout) preference).getHelper()
+-                            .setIconPaddingStart(mIconPaddingStart);
+-                    ((HomepagePreferenceLayout) preference).getHelper()
+-                            .setTextPaddingStart(mTextPaddingStart);
++                    HomepagePreferenceLayoutHelper helper = ((HomepagePreferenceLayout) preference).getHelper();
++                    if (helper != null) {
++                        helper.setIconPaddingStart(mIconPaddingStart);
++                        helper.setTextPaddingStart(mTextPaddingStart);
++                    }
+                 }
+             }
+         });

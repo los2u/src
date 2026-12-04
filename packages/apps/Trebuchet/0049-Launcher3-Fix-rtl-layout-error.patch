@@ -1,0 +1,28 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Leonardo Hvang <hvangchengxi@outlook.com>
+Date: Sat, 23 Jul 2022 01:51:36 +0800
+Subject: [PATCH] Launcher3: Fix rtl layout error
+
+Fix location of AllAppsEduView not center in rtl layout.
+
+Test: manual - swipe up to trigger AllAppsEduView in different situation
+
+Change-Id: I8185148fda34200052fd520d2ca865b81bca270a
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+Signed-off-by: Mohammad Hasan Keramat J <ikeramat@protonmail.com>
+Signed-off-by: SahilSonar <sss.sonar2003@gmail.com>
+Signed-off-by: Saalim Quadri <danascape@gmail.com>
+
+diff --git a/quickstep/src/com/android/quickstep/views/AllAppsEduView.java b/quickstep/src/com/android/quickstep/views/AllAppsEduView.java
+index 121d8ede11ca4ca077db8cc47e1566433b8137f5..b90da50f1fad77cedac31a1afc619e3f056c0b06 100644
+--- a/quickstep/src/com/android/quickstep/views/AllAppsEduView.java
++++ b/quickstep/src/com/android/quickstep/views/AllAppsEduView.java
+@@ -267,7 +267,7 @@ public class AllAppsEduView extends AbstractFloatingView {
+         DeviceProfile grid = launcher.getDeviceProfile();
+         DragLayer.LayoutParams lp = new DragLayer.LayoutParams(mWidthPx, mMaxHeightPx);
+         lp.ignoreInsets = true;
+-        lp.leftMargin = (grid.widthPx - mWidthPx) / 2;
++        lp.setMarginStart((grid.widthPx - mWidthPx) / 2);
+         lp.topMargin = grid.heightPx - grid.hotseatBarSizePx - mMaxHeightPx;
+         setLayoutParams(lp);
+     }

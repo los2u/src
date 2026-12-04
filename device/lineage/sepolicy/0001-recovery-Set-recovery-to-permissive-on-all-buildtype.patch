@@ -1,0 +1,48 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Christian Oder <myself5@carbonrom.org>
+Date: Fri, 11 Jun 2021 14:18:45 +0200
+Subject: [PATCH] recovery: Set recovery to permissive on all buildtypes
+
+This only applies to recovery rules anyways, so lets fix our user builds
+
+Change-Id: Ic69e66d2b0d6ebaecae7793fb819a9f54d93404f
+Signed-off-by: Anushek Prasal <anushekprasal@gmail.com>
+
+diff --git a/common/private/recovery.te b/common/private/recovery.te
+index d0cbebb296e7d8a512d669b802ebe3f67dd26d01..24371ab324ce2eee055e0a446c3bab5e763e5168 100644
+--- a/common/private/recovery.te
++++ b/common/private/recovery.te
+@@ -1,33 +1,3 @@
+ recovery_only(`
+-userdebug_or_eng(`
+ permissive recovery;
+ ')
+-
+-# Custom version
+-get_prop(recovery, custom_version_prop)
+-
+-# Minadbd networking support
+-allow recovery node:tcp_socket node_bind;
+-allow recovery port:tcp_socket name_bind;
+-allow recovery self:tcp_socket { create_socket_perms_no_ioctl listen accept };
+-allow recovery self:vsock_socket { create_socket_perms_no_ioctl listen accept };
+-get_prop(recovery, adbd_config_prop)
+-
+-# Volume manager
+-r_dir_file(recovery, sdcard_type)
+-allow recovery block_device:dir create_dir_perms;
+-allow recovery block_device:blk_file { create unlink rw_file_perms };
+-allow recovery self:capability { mknod fsetid };
+-allow recovery proc_filesystems:file r_file_perms;
+-allow recovery self:netlink_kobject_uevent_socket create_socket_perms_no_ioctl;
+-allow recovery sysfs:file w_file_perms; # writing to /sys/*/uevent during coldboot.
+-allow recovery tmpfs:file link;
+-allow recovery rootfs:dir w_dir_perms;
+-allow recovery rootfs:file { create_file_perms link };
+-allow recovery media_rw_data_file:dir r_dir_perms;
+-allow recovery sysfs_perdev_minors:file r_file_perms;
+-allowxperm recovery block_device:blk_file ioctl { HDIO_GETGEO BLKGETSIZE };
+-
+-# Read fbe encryption info
+-r_dir_file(recovery, unencrypted_data_file)
+-')

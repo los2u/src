@@ -1,0 +1,35 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: minaripenguin <minaripenguin@users.noreply.github.com>
+Date: Sun, 6 Jul 2025 01:35:03 +0800
+Subject: [PATCH] SystemUI: Align the QS carrier text to its gravity bias
+
+* for single sim users/devices with carriers that have short names such as TNT, Jio, Smart.
+  The qs carrier text is centered to its view bounds making the layout a bit awkward especially when using combined signal icons.
+
+Change-Id: Ib3f96ad58df0e3648372fd0dd28112fa72cec1ee
+Signed-off-by: minaripenguin <minaripenguin@users.noreply.github.com>
+
+diff --git a/packages/SystemUI/res/layout/shade_carrier.xml b/packages/SystemUI/res/layout/shade_carrier.xml
+index 0fed393a7ed3b10f22419d0328b48d55715c62d0..502f420ff17b505c0fcb8ba5aa8899501deba904 100644
+--- a/packages/SystemUI/res/layout/shade_carrier.xml
++++ b/packages/SystemUI/res/layout/shade_carrier.xml
+@@ -36,6 +36,7 @@
+         android:textAppearance="@style/TextAppearance.QS.Status.Carriers"
+         android:textDirection="locale"
+         android:marqueeRepeatLimit="marquee_forever"
++        android:textAlignment="viewEnd"
+         android:singleLine="true"
+         android:maxEms="7"/>
+ 
+diff --git a/packages/SystemUI/res/layout/shade_carrier_group.xml b/packages/SystemUI/res/layout/shade_carrier_group.xml
+index 2e8f98cbd190a5b9ac45024e028c36571ece3c4d..8398cda1363ef83e49cd9cbc9a5ca59fa056b442 100644
+--- a/packages/SystemUI/res/layout/shade_carrier_group.xml
++++ b/packages/SystemUI/res/layout/shade_carrier_group.xml
+@@ -34,6 +34,7 @@
+         android:gravity="center_vertical"
+         android:textAppearance="@style/TextAppearance.QS.Status.Carriers.NoCarrierText"
+         android:textDirection="locale"
++        android:textAlignment="viewEnd"
+         android:marqueeRepeatLimit="marquee_forever"
+         android:singleLine="true"
+         android:visibility="gone"/>

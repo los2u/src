@@ -1,0 +1,31 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: beiyifb <beiyi@meta.com>
+Date: Wed, 3 May 2023 16:25:12 -0700
+Subject: [PATCH] BatteryExternalStatsWorker: Fixes a thread safety issue (a
+ time-of-check-time-of-use bug) in BatteryExternalStatsWorker that causes
+ system_server crashes in VROS device
+
+Synchronize BatteryExternalStatsWorker.shutdown(). Without this, a shutdown can sneak in-between the checks to mExecutor.isShutdown() and other
+mExecutor calls, causing the later calls to fail with a RejectedExecutionException instead of having the intended behavior for
+a shutdown mExecutor.
+
+Test: There is no known test case for regression testing. This is a race condition, so any test case would inherently be flaky.
+The correctness of the patch is easily seen by observing the time-of-check-time-of-use issues that arise throughout BatteryExternalStatsWorker.java
+before the patch is applied.
+
+Google: 2576760
+Change-Id: Id690f3451f86ac536b186021ef4fb63827bc863e
+
+diff --git a/services/core/java/com/android/server/power/stats/BatteryExternalStatsWorker.java b/services/core/java/com/android/server/power/stats/BatteryExternalStatsWorker.java
+index f90da644c0cec1c5bbe4109ee60c8262fea7a51e..0cd718018c5473d03ecf3fe03a87fd7610aa6a48 100644
+--- a/services/core/java/com/android/server/power/stats/BatteryExternalStatsWorker.java
++++ b/services/core/java/com/android/server/power/stats/BatteryExternalStatsWorker.java
+@@ -359,7 +359,7 @@ public class BatteryExternalStatsWorker implements BatteryStatsImpl.ExternalStat
+         mHandler.post(runnable);
+     }
+ 
+-    public void shutdown() {
++    public synchronized void shutdown() {
+         mHandler.removeMessages(SYNC_UPDATE);
+         mHandler.removeMessages(SYNC_WAKELOCK_CHANGE);
+         mHandler.removeMessages(SYNC_BATTERY_LEVEL_CHANGE);

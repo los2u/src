@@ -1,0 +1,18 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: fukiame <fukiame@proton.me>
+Date: Thu, 26 Mar 2026 11:27:17 +0700
+Subject: [PATCH] Launcher3: shrink all apps search bar hint size a bit
+
+Signed-off-by: fukiame <fukiame@proton.me>
+
+diff --git a/res/layout/search_container_all_apps.xml b/res/layout/search_container_all_apps.xml
+index a5f1a35e53c33cb3326712e1f70ba692cb530ca4..b8e14ab9dfe3d59b73dd1815c7b31453e0deeded 100644
+--- a/res/layout/search_container_all_apps.xml
++++ b/res/layout/search_container_all_apps.xml
+@@ -38,4 +38,4 @@
+     android:singleLine="true"
+     android:textColor="?android:attr/textColorPrimary"
+     android:textColorHint="?attr/allAppsSearchTextColor"
+-    android:textSize="20sp" />
+\ No newline at end of file
++    android:textSize="16sp" />

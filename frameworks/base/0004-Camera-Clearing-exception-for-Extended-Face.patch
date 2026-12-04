@@ -1,0 +1,27 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Sauhard Pande <sauhardp@codeaurora.org>
+Date: Mon, 28 Aug 2017 10:59:10 +0530
+Subject: [PATCH] Camera: Clearing exception for Extended Face
+
+Issue: For project which dont have ExtendedFace
+Class, exception for class is thrown causing issue.
+
+Fix: Added exception clear.
+
+CRs-Fixed: 2246547
+
+Change-Id: I13b40a92348d4a14412961698612d9ea7e110df0
+
+diff --git a/core/jni/android_hardware_Camera.cpp b/core/jni/android_hardware_Camera.cpp
+index e5d4db9d2b7d16a3dfdc807e22c225cf2d86a457..04e3f44a642be33e7c100653dafca3bb4ef766ea 100644
+--- a/core/jni/android_hardware_Camera.cpp
++++ b/core/jni/android_hardware_Camera.cpp
+@@ -1352,6 +1352,8 @@ int register_android_hardware_Camera(JNIEnv *env)
+     if (NULL != clazz) {
+         fields.face_constructor = env->GetMethodID(clazz, "<init>", "()V");
+         find_fields(env, extendedfacefields_to_find, NELEM(extendedfacefields_to_find));
++    } else {
++        env->ExceptionClear();
+     }
+ 
+     // Register native functions

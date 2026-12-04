@@ -1,0 +1,28 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: yingrenw <yingrenw@codeaurora.org>
+Date: Sat, 10 May 2025 00:55:00 +0800
+Subject: [PATCH] Launcher3: Stability NullPointer issue
+
+Description:
+Compute a child location by recursion, it
+may not have parent view.
+
+When the child doesn't have parent, should
+break the recursive.
+
+Change-Id: I8707712b85c10bf1c1d3860c5b8323aefd455cf2
+CRs-Fixed: 1104931
+
+diff --git a/src/com/android/launcher3/keyboard/ViewGroupFocusHelper.java b/src/com/android/launcher3/keyboard/ViewGroupFocusHelper.java
+index 21d157a41b222ccc904602f7b1a05cc13715d47c..7590828fe6873c4ce83b698cb9361b0fcbc83c2d 100644
+--- a/src/com/android/launcher3/keyboard/ViewGroupFocusHelper.java
++++ b/src/com/android/launcher3/keyboard/ViewGroupFocusHelper.java
+@@ -90,7 +90,7 @@ public class ViewGroupFocusHelper extends FocusIndicatorHelper {
+         }
+ 
+         View parent = (View) child.getParent();
+-        if (parent != mContainer) {
++        if (parent != null && parent != mContainer) {
+             if (parent instanceof PagedView) {
+                 PagedView page = (PagedView) parent;
+                 outRect.left -= page.getScrollForPage(page.indexOfChild(child));

@@ -1,0 +1,25 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Danny Lin <danny@kdrag0n.dev>
+Date: Sat, 3 Oct 2020 20:08:42 -0700
+Subject: [PATCH] AndroidManifest: Launch mobile network settings on main
+ activity stack
+
+The mobile network settings work fine when launched on the main Settings
+activity stack, so we can avoid launching it on a separate stack. This
+makes it use the normal activity transition animation rather than the
+high-motion one that gives the effect of switching to a different app.
+
+Change-Id: I28214b0082f378b4510b06374d54578bb2e4edb5
+
+diff --git a/AndroidManifest.xml b/AndroidManifest.xml
+index 46993871c05f3feb0633b6f7b133e11297319244..86de689ffbfad59de43f4732f8cea77b98fe1f60 100644
+--- a/AndroidManifest.xml
++++ b/AndroidManifest.xml
+@@ -312,7 +312,6 @@
+             android:name=".Settings$MobileNetworkActivity"
+             android:label="@string/network_settings_title"
+             android:configChanges="orientation|screenSize|keyboardHidden"
+-            android:launchMode="singleTop"
+             android:exported="true">
+             <meta-data android:name="com.android.settings.FRAGMENT_CLASS"
+                        android:value="com.android.settings.network.telephony.MobileNetworkSettings"/>

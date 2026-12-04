@@ -1,0 +1,25 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: fukiame <fukiame@proton.me>
+Date: Wed, 18 Nov 2026 01:11:16 +0700
+Subject: [PATCH] config: reenable wallpaper zoom
+
+toggleable in launcher now
+
+partially reverts 24ba0d50f
+
+Change-Id: I2fe82c233c383fea0b447c54149a3d43f99ed056
+Signed-off-by: fukiame <fukiame@proton.me>
+
+diff --git a/core/res/res/values/config.xml b/core/res/res/values/config.xml
+index 0ef988b3f6c2a18bdc5f3ce15f7f477e25961eb8..b45230c7cfb85ae6e9a5e597f5e06f56f042f692 100644
+--- a/core/res/res/values/config.xml
++++ b/core/res/res/values/config.xml
+@@ -6009,7 +6009,7 @@
+     <item name="config_wallpaperMinScale" format="float" type="dimen">1</item>
+ 
+     <!-- The max scale for the wallpaper when it's zoomed in -->
+-    <item name="config_wallpaperMaxScale" format="float" type="dimen">1</item>
++    <item name="config_wallpaperMaxScale" format="float" type="dimen">1.10</item>
+ 
+     <!-- If true, the wallpaper will scale regardless of the value of shouldZoomOutWallpaper() -->
+     <bool name="config_alwaysScaleWallpaper">false</bool>

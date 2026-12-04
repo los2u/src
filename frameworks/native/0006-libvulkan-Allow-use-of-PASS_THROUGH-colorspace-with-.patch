@@ -1,0 +1,29 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Lingfeng Yang <lfy@google.com>
+Date: Fri, 28 Jul 2023 12:00:45 +0800
+Subject: [PATCH] libvulkan: Allow use of PASS_THROUGH colorspace with RGBA8
+
+This CL allows us to specify the pass through color space,
+and as a consequence, HAL_DATASPACE_ARBITRARY, on swapchain creation.
+
+This helps us pass Media encode/decode test cases on ANGLE.
+
+Bug: 237512291
+Bug: b/234703161
+Change-Id: I7aebe80d77fdc454f04489fbc552bad40a922ae3
+Merged-In: I7aebe80d77fdc454f04489fbc552bad40a922ae3
+
+diff --git a/vulkan/libvulkan/swapchain.cpp b/vulkan/libvulkan/swapchain.cpp
+index 09b0a145aff2b8271b01faf02917de996b657c46..0841a1d3e7fa23dfe7271a389adbf7ae47c34d5e 100644
+--- a/vulkan/libvulkan/swapchain.cpp
++++ b/vulkan/libvulkan/swapchain.cpp
+@@ -760,6 +760,9 @@ VkResult GetPhysicalDeviceSurfaceFormatsKHR(VkPhysicalDevice pdev,
+     // We must support R8G8B8A8
+     std::vector<VkSurfaceFormatKHR> all_formats = {
+         {VK_FORMAT_R8G8B8A8_UNORM, VK_COLOR_SPACE_SRGB_NONLINEAR_KHR},
++        // Also allow to use PASS_THROUGH + HAL_DATASPACE_ARBITRARY
++        {VK_FORMAT_R8G8B8A8_UNORM, VK_COLOR_SPACE_PASS_THROUGH_EXT},
++        {VK_FORMAT_R8G8B8A8_SRGB, VK_COLOR_SPACE_PASS_THROUGH_EXT},
+         {VK_FORMAT_R8G8B8A8_SRGB, VK_COLOR_SPACE_SRGB_NONLINEAR_KHR},
+     };
+ 

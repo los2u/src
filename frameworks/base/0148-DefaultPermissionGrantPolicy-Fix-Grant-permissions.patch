@@ -1,0 +1,227 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: 1582130940 <19632674+1582130940@users.noreply.github.com>
+Date: Sat, 10 Apr 2021 12:52:42 +0800
+Subject: [PATCH] DefaultPermissionGrantPolicy: Fix & Grant permissions
+
+* Fix Android 7.0 GApps permisions which were causing F/C
+Alex Naidis <alex.naidis@linux.com>
+
+* Fix permissons for ContactsProvider2
+Kshitij Gupta <kshitijgm@gmail.com>
+
+* Fix Google Calendar FC
+Josh Chasky <jchasky@gmail.com>
+
+* Allow Chromium Sign-in
+spaceman860 <spaceman8583@gmail.com>
+
+* Fix Google Dialer FC due to missing permissions
+Alex Cruz <du.alexcruz@gmail.com>
+
+* Grant Media Scanner access permissions to external storage
+Ali B <abittin@gmail.com>
+
+* Grant Google Sound Picker storage perms
+shagbag913 <sh4gbag913@gmail.com>
+
+* Grant Pixel's Wallpaper app access to SD
+calebcabob <calphonic@gmail.com>
+
+* Grant Google Markup perms
+DennySPB <dennyspb@gmail.com>
+
+* Grant missing Gapps perms
+Stallix <team.evolutionx.rom@gmail.com>
+
+* Fix android setup permissions
+mukesh22584 <mks22584@gmail.com>
+
+* Grant more permissions to remaining gapps
+Anushek Prasal <anushekprasal@gmail.com>
+
+* Grant Personal Safety perms
+Joey Huab <joey@evolution-x.org>
+
+* Fix Chrome sign in
+aswin7469 <aswinas@pixysos.com>
+
+* Grant BIND_WALLPAPER permission to prebuilt wp picker
+ezio84 <brabus84@gmail.com>
+
+* Grant suspend permission to Flipendo
+Adithya R <gh0strider.2k18.reborn@gmail.com>
+
+Co-authored-by: Alex Naidis <alex.naidis@linux.com>
+Co-authored-by: Kshitij Gupta <kshitijgm@gmail.com>
+Co-authored-by: Josh Chasky <jchasky@gmail.com>
+Co-authored-by: spaceman860 <spaceman8583@gmail.com>
+Co-authored-by: Alex Cruz <du.alexcruz@gmail.com>
+Co-authored-by: Ali B <abittin@gmail.com>
+Co-authored-by: shagbag913 <sh4gbag913@gmail.com>
+Co-authored-by: calebcabob <calphonic@gmail.com>
+Co-authored-by: DennySPB <dennyspb@gmail.com>
+Co-authored-by: Stallix <team.evolutionx.rom@gmail.com>
+Co-authored-by: mukesh22584 <mks22584@gmail.com>
+Co-authored-by: Anushek Prasal <anushekprasal@gmail.com>
+Co-authored-by: Joey Huab <joey@evolution-x.org>
+Co-authored-by: aswin7469 <aswinas@pixysos.com>
+Co-authored-by: ezio84 <brabus84@gmail.com>
+Co-authored-by: Adithya R <gh0strider.2k18.reborn@gmail.com>
+
+diff --git a/services/core/java/com/android/server/pm/permission/DefaultPermissionGrantPolicy.java b/services/core/java/com/android/server/pm/permission/DefaultPermissionGrantPolicy.java
+index a7cd2bf3b75ceea0d92c7ce111ffa613e0828ad7..37993cd06b0a26e81342cee29c74c6c09df0746c 100644
+--- a/services/core/java/com/android/server/pm/permission/DefaultPermissionGrantPolicy.java
++++ b/services/core/java/com/android/server/pm/permission/DefaultPermissionGrantPolicy.java
+@@ -251,6 +251,17 @@ final class DefaultPermissionGrantPolicy {
+         NOTIFICATION_PERMISSIONS.add(Manifest.permission.POST_NOTIFICATIONS);
+     }
+ 
++    private static final Set<String> SUSPEND_APP_PERMISSIONS = new ArraySet<>();
++    static {
++        SUSPEND_APP_PERMISSIONS.add(Manifest.permission.SUSPEND_APPS);
++    }
++
++    private static final Set<String> WALLPAPER_PERMISSIONS = new ArraySet<>();
++    static {
++        WALLPAPER_PERMISSIONS.add(Manifest.permission.BIND_WALLPAPER);
++        WALLPAPER_PERMISSIONS.add(Manifest.permission.SET_WALLPAPER_COMPONENT);
++    }
++
+     private static final int MSG_READ_DEFAULT_PERMISSION_EXCEPTIONS = 1;
+ 
+     private static final String ACTION_TRACK = "com.android.fitness.TRACK";
+@@ -955,6 +966,134 @@ final class DefaultPermissionGrantPolicy {
+         String commonServiceAction = "android.adservices.AD_SERVICES_COMMON_SERVICE";
+         grantPermissionsToSystemPackage(pm, getDefaultSystemHandlerServicePackage(pm,
+                         commonServiceAction, userId), userId, NOTIFICATION_PERMISSIONS);
++
++        // Google Chrome
++        grantSystemFixedPermissionsToSystemPackage(pm, "com.android.chrome", userId,
++                CONTACTS_PERMISSIONS, STORAGE_PERMISSIONS);
++
++        // Google Play Store
++        grantSystemFixedPermissionsToSystemPackage(pm, "com.android.vending", userId,
++                CONTACTS_PERMISSIONS, PHONE_PERMISSIONS, ALWAYS_LOCATION_PERMISSIONS, SMS_PERMISSIONS,
++                STORAGE_PERMISSIONS);
++
++        // MediaScanner
++        grantSystemFixedPermissionsToSystemPackage(pm,
++                getDefaultProviderAuthorityPackage("com.android.providers.media.MediaProvider", userId), userId,
++                STORAGE_PERMISSIONS);
++
++        // Google Prebuilt Wallpaper Picker
++        grantSystemFixedPermissionsToSystemPackage(pm, "com.android.wallpaper.livepicker", userId,
++                WALLPAPER_PERMISSIONS);
++
++        // Flipendo
++        grantSystemFixedPermissionsToSystemPackage(pm,
++                getDefaultProviderAuthorityPackage("com.google.android.flipendo", userId), userId,
++                SUSPEND_APP_PERMISSIONS);
++
++        // Google Connectivity Services
++        grantSystemFixedPermissionsToSystemPackage(pm, "com.google.android.apps.gcs", userId,
++                CONTACTS_PERMISSIONS, ALWAYS_LOCATION_PERMISSIONS);
++
++        // Pixel Launcher
++        grantSystemFixedPermissionsToSystemPackage(pm, "com.google.android.apps.nexuslauncher", userId,
++                PHONE_PERMISSIONS, STORAGE_PERMISSIONS);
++
++        // Google Photos
++        grantSystemFixedPermissionsToSystemPackage(pm, "com.google.android.apps.photos", userId,
++                CONTACTS_PERMISSIONS, PHONE_PERMISSIONS, STORAGE_PERMISSIONS, ALWAYS_LOCATION_PERMISSIONS);
++
++        // Google Recorder
++        grantSystemFixedPermissionsToSystemPackage(pm, "com.google.android.apps.recorder", userId,
++                MICROPHONE_PERMISSIONS, ALWAYS_LOCATION_PERMISSIONS);
++
++        // Android Setup
++        grantSystemFixedPermissionsToSystemPackage(pm, "com.google.android.apps.restore", userId,
++                PHONE_PERMISSIONS, CONTACTS_PERMISSIONS, SMS_PERMISSIONS);
++
++        // SafetyHub
++        grantSystemFixedPermissionsToSystemPackage(pm, "com.google.android.apps.safetyhub", userId,
++                SENSORS_PERMISSIONS, CONTACTS_PERMISSIONS, ALWAYS_LOCATION_PERMISSIONS,
++                MICROPHONE_PERMISSIONS, PHONE_PERMISSIONS);
++
++        // Project Fi
++        grantSystemFixedPermissionsToSystemPackage(pm, "com.google.android.apps.tycho", userId,
++                CONTACTS_PERMISSIONS, PHONE_PERMISSIONS, MICROPHONE_PERMISSIONS, ALWAYS_LOCATION_PERMISSIONS,
++                SMS_PERMISSIONS);
++
++        // Google Wallpapers
++        grantSystemFixedPermissionsToSystemPackage(pm, "com.google.android.apps.wallpaper", userId,
++                PHONE_PERMISSIONS, STORAGE_PERMISSIONS);
++
++        // Device Personalization Services
++        grantSystemFixedPermissionsToSystemPackage(pm, "com.google.android.as", userId,
++                CALENDAR_PERMISSIONS, CAMERA_PERMISSIONS, CONTACTS_PERMISSIONS, ALWAYS_LOCATION_PERMISSIONS,
++                MICROPHONE_PERMISSIONS, PHONE_PERMISSIONS, SMS_PERMISSIONS);
++
++        // Google Backup Transport
++        grantSystemFixedPermissionsToSystemPackage(pm, "com.google.android.backuptransport", userId,
++                CONTACTS_PERMISSIONS);
++
++        // Google Calendar
++        grantSystemFixedPermissionsToSystemPackage(pm, "com.google.android.calendar", userId,
++                CALENDAR_PERMISSIONS, CONTACTS_PERMISSIONS, PHONE_PERMISSIONS);
++
++        // Carrier Setup
++        grantSystemFixedPermissionsToSystemPackage(pm, "com.google.android.carriersetup", userId,
++                PHONE_PERMISSIONS, SMS_PERMISSIONS);
++
++        // Google Dialer
++        grantSystemFixedPermissionsToSystemPackage(pm, "com.google.android.dialer", userId,
++                PHONE_PERMISSIONS, CONTACTS_PERMISSIONS, SMS_PERMISSIONS);
++
++        // Google Play Services
++        grantSystemFixedPermissionsToSystemPackage(pm, "com.google.android.gms", userId,
++                SENSORS_PERMISSIONS, CALENDAR_PERMISSIONS, CAMERA_PERMISSIONS, CONTACTS_PERMISSIONS,
++                ALWAYS_LOCATION_PERMISSIONS, MICROPHONE_PERMISSIONS, PHONE_PERMISSIONS, SMS_PERMISSIONS,
++                STORAGE_PERMISSIONS);
++
++        // Persistent Google Play Services
++        grantSystemFixedPermissionsToSystemPackage(pm, "com.google.android.gms.persistent", userId,
++                SENSORS_PERMISSIONS, CALENDAR_PERMISSIONS, CAMERA_PERMISSIONS, CONTACTS_PERMISSIONS,
++                ALWAYS_LOCATION_PERMISSIONS, MICROPHONE_PERMISSIONS, PHONE_PERMISSIONS, SMS_PERMISSIONS,
++                STORAGE_PERMISSIONS);
++
++        // Google App
++        grantSystemFixedPermissionsToSystemPackage(pm, "com.google.android.googlequicksearchbox", userId,
++                CALENDAR_PERMISSIONS, CAMERA_PERMISSIONS, CONTACTS_PERMISSIONS, ALWAYS_LOCATION_PERMISSIONS,
++                MICROPHONE_PERMISSIONS, PHONE_PERMISSIONS, SMS_PERMISSIONS, STORAGE_PERMISSIONS);
++
++        // Google Play Framework
++        grantSystemFixedPermissionsToSystemPackage(pm, "com.google.android.gsf", userId,
++                CONTACTS_PERMISSIONS, PHONE_PERMISSIONS);
++
++        // Google Markup
++        grantSystemFixedPermissionsToSystemPackage(pm, "com.google.android.markup", userId,
++                STORAGE_PERMISSIONS);
++
++        // Settings Services
++        grantSystemFixedPermissionsToSystemPackage(pm, "com.google.android.settings.intelligence", userId,
++                PHONE_PERMISSIONS, ALWAYS_LOCATION_PERMISSIONS);
++
++        // Google Setup Wizard
++        grantSystemFixedPermissionsToSystemPackage(pm, "com.google.android.setupwizard", userId,
++                PHONE_PERMISSIONS, ALWAYS_LOCATION_PERMISSIONS, CAMERA_PERMISSIONS, SMS_PERMISSIONS,
++                STORAGE_PERMISSIONS);
++
++        // Google Sound Picker
++        grantSystemFixedPermissionsToSystemPackage(pm, "com.google.android.soundpicker", userId,
++                STORAGE_PERMISSIONS);
++
++        // Google Contacts Sync
++        grantSystemFixedPermissionsToSystemPackage(pm, "com.google.android.syncadapters.contacts", userId,
++                CONTACTS_PERMISSIONS);
++
++        // Pixel Live Wallpapers
++        grantSystemFixedPermissionsToSystemPackage(pm, "com.google.pixel.livewallpaper", userId,
++                ALWAYS_LOCATION_PERMISSIONS);
++
++        // Chromium Sign-in
++        grantSystemFixedPermissionsToSystemPackage(pm, "org.chromium.chrome", userId,
++                CONTACTS_PERMISSIONS, STORAGE_PERMISSIONS);
+     }
+ 
+     private String getDefaultSystemHandlerActivityPackageForCategory(PackageManagerWrapper pm,

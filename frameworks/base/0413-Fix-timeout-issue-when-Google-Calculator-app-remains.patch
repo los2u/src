@@ -1,0 +1,37 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Zhang Lian <Zhang.lian1@zte.com.cn>
+Date: Fri, 5 Sep 2025 17:46:28 +0800
+Subject: [PATCH] Fix timeout issue when Google Calculator app remains occluded
+ after power key double-click
+
+On a Pixel phone, open com.google.android.calculator and repeatedly
+press the power key twice in a short period of time, the calculator app
+will be shown on the keyguard, then click the power key twice again, we
+will find the screen is dark, caused by KEYGUARD_UNOCCLUDE Transition
+timed out for display not ready
+
+Reproduce the Method:
+
+1. Open com.google.android.calculator
+2. Continue to click the power key twice in a short period of time
+3. When the top app is calculator, click the power key twice again
+
+Test result: UI is dark when powered on
+
+Change-Id: If7461b1c5827a6dc132ef70af38a78f86c3fe7d6
+
+diff --git a/services/core/java/com/android/server/wm/KeyguardController.java b/services/core/java/com/android/server/wm/KeyguardController.java
+index 6091b8334438047019a499a4e87bd709cf601816..b149e7e3eca8e03a1158839d0eda17f3e9a8cc2a 100644
+--- a/services/core/java/com/android/server/wm/KeyguardController.java
++++ b/services/core/java/com/android/server/wm/KeyguardController.java
+@@ -273,7 +273,9 @@ class KeyguardController {
+ 
+     private void setWakeTransitionReady() {
+         if (mWindowManager.mAtmService.getTransitionController().getCollectingTransitionType()
+-                == WindowManager.TRANSIT_WAKE) {
++                == WindowManager.TRANSIT_WAKE
++                || mWindowManager.mAtmService.getTransitionController().getCollectingTransitionType()
++                        == WindowManager.TRANSIT_KEYGUARD_UNOCCLUDE) {
+             mWindowManager.mAtmService.getTransitionController().setReady(
+                     mRootWindowContainer.getDefaultDisplay());
+         }

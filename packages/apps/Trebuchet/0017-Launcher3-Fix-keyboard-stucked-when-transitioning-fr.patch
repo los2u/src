@@ -1,0 +1,22 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: minaripenguin <minaripenguin@users.noreply.github.com>
+Date: Thu, 17 Oct 2024 11:47:24 +0800
+Subject: [PATCH] Launcher3: Fix keyboard stucked when transitioning from
+ search bar to homescreen
+
+test: build, manual
+
+Signed-off-by: minaripenguin <minaripenguin@users.noreply.github.com>
+
+diff --git a/quickstep/src/com/android/launcher3/uioverrides/touchcontrollers/PortraitStatesTouchController.java b/quickstep/src/com/android/launcher3/uioverrides/touchcontrollers/PortraitStatesTouchController.java
+index b56283809124f5e6fcb2597bfd215d99d639b5c8..bf4efd99fac180b1dc79ed2328cd06bf0579bf3a 100644
+--- a/quickstep/src/com/android/launcher3/uioverrides/touchcontrollers/PortraitStatesTouchController.java
++++ b/quickstep/src/com/android/launcher3/uioverrides/touchcontrollers/PortraitStatesTouchController.java
+@@ -189,6 +189,7 @@ public class PortraitStatesTouchController extends AbstractStateChangeTouchContr
+                         mLauncher.getRootView(), Cuj.CUJ_LAUNCHER_OPEN_ALL_APPS, /*tag=*/ "swipe");
+                 InteractionJankMonitorWrapper.begin(
+                         mLauncher.getRootView(), Cuj.CUJ_LAUNCHER_CLOSE_ALL_APPS_SWIPE);
++                mLauncher.hideKeyboard();
+                 break;
+ 
+             case MotionEvent.ACTION_CANCEL:

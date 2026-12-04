@@ -1,0 +1,31 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: buwenjing <buwenjing@xiaomi.com>
+Date: Sat, 8 Mar 2025 15:23:00 +0800
+Subject: [PATCH] Fix animation offset issues in transitions
+
+When the change mode is TRANSIT_CLOSE or TRANSIT_TO_BACK, use startAbsBounds instead of endAbsBounds to compute the animation's real offset.
+
+Bug: 401615072
+Test: Manual test
+
+Change-Id: I97440852fa5b54793cf92bb9a68702848a586212
+Signed-off-by: buwenjing <buwenjing@xiaomi.com>
+
+diff --git a/libs/WindowManager/Shell/src/com/android/wm/shell/transition/DefaultTransitionHandler.java b/libs/WindowManager/Shell/src/com/android/wm/shell/transition/DefaultTransitionHandler.java
+index 4112ed567e6d7cf65955638cfc462ce368124b78..4c0f49b18deb3abe708b6f4fe24f4e595b6ddf21 100644
+--- a/libs/WindowManager/Shell/src/com/android/wm/shell/transition/DefaultTransitionHandler.java
++++ b/libs/WindowManager/Shell/src/com/android/wm/shell/transition/DefaultTransitionHandler.java
+@@ -528,9 +528,11 @@ public class DefaultTransitionHandler implements Transitions.TransitionHandler {
+                 clipRect.offsetTo(0, 0);
+ 
+                 final TransitionInfo.Root animRoot = TransitionUtil.getRootFor(change, info);
++                final Rect absBounds = TransitionUtil.isClosingType(mode)
++                        ? change.getStartAbsBounds() : change.getEndAbsBounds();
+                 final Point animRelOffset = new Point(
+-                        change.getEndAbsBounds().left - animRoot.getOffset().x,
+-                        change.getEndAbsBounds().top - animRoot.getOffset().y);
++                        absBounds.left - animRoot.getOffset().x,
++                        absBounds.top - animRoot.getOffset().y);
+ 
+                 if (change.getActivityComponent() != null) {
+                     // For appcompat letterbox: we intentionally report the task-bounds so that we

@@ -1,0 +1,22 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: rmp22 <195054967+rmp22@users.noreply.github.com>
+Date: Tue, 11 Nov 2025 19:48:34 +0800
+Subject: [PATCH] Runa: Disabling file logging
+
+Change-Id: If64e3eeb5ddd706236d028d4f497f0e835c073b0
+Signed-off-by: Dmitrii <bankersenator@gmail.com>
+Signed-off-by: Ghosuto <clash.raja10@gmail.com>
+
+diff --git a/src/com/android/launcher3/logging/FileLog.java b/src/com/android/launcher3/logging/FileLog.java
+index 924a44062cddead79f656d221e75c3aaef37495f..5188868c90b16fac56d8179c9f8ef0d0359e6886 100644
+--- a/src/com/android/launcher3/logging/FileLog.java
++++ b/src/com/android/launcher3/logging/FileLog.java
+@@ -32,7 +32,7 @@ import java.util.concurrent.TimeUnit;
+  */
+ public final class FileLog {
+ 
+-    protected static final boolean ENABLED = true;
++    protected static final boolean ENABLED = false;
+     private static final String FILE_NAME_PREFIX = "log-";
+     private static final DateFormat DATE_FORMAT =
+             DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT);

@@ -1,0 +1,20 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: fukiame <fukiame@proton.me>
+Date: Mon, 12 Jan 2026 22:36:04 +0700
+Subject: [PATCH] Revert "tmpuse2"
+
+This reverts commit 7f0d4e837c75a15a283204b1063bf061fa164f11.
+
+diff --git a/services/mediametrics/AudioAnalytics.cpp b/services/mediametrics/AudioAnalytics.cpp
+index 51de3c5a39159c48728a18ae6be89b51387af871..85ac491931f126348315230c075c98bc3516ff18 100644
+--- a/services/mediametrics/AudioAnalytics.cpp
++++ b/services/mediametrics/AudioAnalytics.cpp
+@@ -754,7 +754,7 @@ bool AudioAnalytics::reportAudioTrackStatus(
+                 "%s: %s missing %s field",
+                 __func__, AMEDIAMETRICS_KEY_PREFIX_AUDIO_TRACK, AMEDIAMETRICS_PROP_FRAMECOUNT);
+         int32_t sampleRate = 0;
+-        ALOGI_IF(!item->get(AMEDIAMETRICS_PROP_SAMPLERATE, &sampleRate),
++        ALOGD_IF(!item->get(AMEDIAMETRICS_PROP_SAMPLERATE, &sampleRate),
+                 "%s: %s missing %s field",
+                 __func__, AMEDIAMETRICS_KEY_PREFIX_AUDIO_TRACK, AMEDIAMETRICS_PROP_SAMPLERATE);
+         double speed = 0.f;  // default is 1.f

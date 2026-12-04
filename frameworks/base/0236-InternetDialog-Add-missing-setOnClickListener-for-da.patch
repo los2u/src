@@ -1,0 +1,20 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Pranav Vashi <neobuddy89@gmail.com>
+Date: Thu, 14 Dec 2023 12:36:33 +0530
+Subject: [PATCH] InternetDialog: Add missing setOnClickListener for data
+ toggle
+
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+
+diff --git a/packages/SystemUI/src/com/android/systemui/qs/tiles/dialog/InternetDialogDelegate.java b/packages/SystemUI/src/com/android/systemui/qs/tiles/dialog/InternetDialogDelegate.java
+index c11a95ce6e074bafb387a59cf35ca1ab1731d0b0..4af99db52fbdfdf05e792e04ec99dce371579617 100644
+--- a/packages/SystemUI/src/com/android/systemui/qs/tiles/dialog/InternetDialogDelegate.java
++++ b/packages/SystemUI/src/com/android/systemui/qs/tiles/dialog/InternetDialogDelegate.java
+@@ -343,6 +343,7 @@ public class InternetDialogDelegate implements
+         mLifecycleRegistry.setCurrentState(Lifecycle.State.DESTROYED);
+         mMobileNetworkLayout.setOnClickListener(null);
+         mMobileNetworkLayout.setOnLongClickListener(null);
++        mMobileDataToggle.setOnClickListener(null);
+         mConnectedWifListLayout.setOnClickListener(null);
+         if (mSecondaryMobileNetworkLayout != null) {
+             mSecondaryMobileNetworkLayout.setOnClickListener(null);

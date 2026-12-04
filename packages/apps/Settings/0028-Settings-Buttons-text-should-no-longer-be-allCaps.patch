@@ -1,0 +1,25 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: maxwen <max.weninger@gmail.com>
+Date: Wed, 2 Apr 2025 20:21:02 +0800
+Subject: [PATCH] Settings: Buttons text should no longer be allCaps
+
+Change-Id: I60d574c1c0ffc3092148f5f704d75fcad8308d00
+
+diff --git a/res/values/styles.xml b/res/values/styles.xml
+index 8d449c29ef2d2a8eb567f111cc96bcbaea386434..ec0d97d974e820d6059221e4cf5b06dd2c74d553 100644
+--- a/res/values/styles.xml
++++ b/res/values/styles.xml
+@@ -582,11 +582,13 @@
+ 
+     <style name="PanelOptionRoundedOutlinedButton" parent="@android:style/Widget.Material.Button">
+         <item name="android:background">@drawable/volume_dialog_button_background_outline</item>
++        <item name="android:textAllCaps">false</item>
+     </style>
+ 
+     <style name="PanelOptionRoundedSolidButton" parent="@android:style/Widget.Material.Button">
+         <item name="android:textColor">@android:color/system_neutral1_900</item>
+         <item name="android:background">@drawable/volume_dialog_button_background_solid</item>
++        <item name="android:textAllCaps">false</item>
+     </style>
+ 
+     <style name="SetupWizardPartnerResource">

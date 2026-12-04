@@ -1,0 +1,34 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Pranav Vashi <neobuddy89@gmail.com>
+Date: Thu, 2 May 2024 22:34:22 +0530
+Subject: [PATCH] RuntimeInit: Prevent bootloop trying to handle app crash of
+ null service
+
+Log:
+05-02 22:28:27.622  3645  3645 E AndroidRuntime: Error reporting crash
+05-02 22:28:27.622  3645  3645 E AndroidRuntime: java.lang.NullPointerException: Attempt to invoke interface method 'void android.app.IActivityManager.handleApplicationCrash(android.os.IBinder, android.app.ApplicationErrorReport$ParcelableCrashInfo)' on a null object reference
+05-02 22:28:27.622  3645  3645 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$KillApplicationHandler.uncaughtException(RuntimeInit.java:160)
+05-02 22:28:27.622  3645  3645 E AndroidRuntime: 	at java.lang.ThreadGroup.uncaughtException(ThreadGroup.java:1071)
+05-02 22:28:27.622  3645  3645 E AndroidRuntime: 	at java.lang.ThreadGroup.uncaughtException(ThreadGroup.java:1066)
+05-02 22:28:27.622  3645  3645 E AndroidRuntime: 	at java.lang.Thread.dispatchUncaughtException(Thread.java:2306)
+
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+
+diff --git a/core/java/com/android/internal/os/RuntimeInit.java b/core/java/com/android/internal/os/RuntimeInit.java
+index 1709ca78af4be6b1a7b86b2d347a0ba489ac7421..6687228cf57b88759ac7771acd8ab6c13a1d9c40 100644
+--- a/core/java/com/android/internal/os/RuntimeInit.java
++++ b/core/java/com/android/internal/os/RuntimeInit.java
+@@ -167,8 +167,11 @@ public class RuntimeInit {
+                 }
+ 
+                 // Bring up crash dialog, wait for it to be dismissed
+-                ActivityManager.getService().handleApplicationCrash(
+-                        mApplicationObject, new ApplicationErrorReport.ParcelableCrashInfo(e));
++                final IActivityManager am = ActivityManager.getService();
++                if (am != null) {
++                    am.handleApplicationCrash(
++                            mApplicationObject, new ApplicationErrorReport.ParcelableCrashInfo(e));
++                }
+             } catch (Throwable t2) {
+                 if (t2 instanceof DeadObjectException) {
+                     // System process is dead; ignore

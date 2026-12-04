@@ -1,0 +1,23 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: fukiame <fukiame@proton.me>
+Date: Tue, 9 Jun 2026 01:01:57 +0700
+Subject: [PATCH] releasetools: handle backuptool selection properly
+
+--backup is always passed
+
+Signed-off-by: fukiame <fukiame@proton.me>
+
+diff --git a/tools/releasetools/ota_from_target_files.py b/tools/releasetools/ota_from_target_files.py
+index 26a09f8fb11f598a6de5d88438cfd8aa9aca69e9..9b564ad6692702a7b0d6d85192ec96c7fca8ef91 100755
+--- a/tools/releasetools/ota_from_target_files.py
++++ b/tools/releasetools/ota_from_target_files.py
+@@ -1249,7 +1249,8 @@ def main(argv):
+     elif o in ("-2", "--two_step"):
+       OPTIONS.two_step = True
+     elif o == "--backup":
+-      OPTIONS.backuptool = True
++      assert a.lower() in ["true", "false"]
++      OPTIONS.backuptool = a.lower() != "false"
+     elif o == "--include_secondary":
+       OPTIONS.include_secondary = True
+     elif o == "--no_signing":

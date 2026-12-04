@@ -1,0 +1,24 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: rmp22 <195054967+rmp22@users.noreply.github.com>
+Date: Fri, 9 May 2025 23:12:08 +0800
+Subject: [PATCH] JobInfo: Increase periodic job intervals
+
+Change-Id: I7eaed2bd69149aa6078f9700580e85fcd3dee7a9
+
+diff --git a/apex/jobscheduler/framework/java/android/app/job/JobInfo.java b/apex/jobscheduler/framework/java/android/app/job/JobInfo.java
+index cc2d104813e43dbe612628f4326fd10e92e3bdf5..20f2a7e76693beb0314ab54984245908a8369baa 100644
+--- a/apex/jobscheduler/framework/java/android/app/job/JobInfo.java
++++ b/apex/jobscheduler/framework/java/android/app/job/JobInfo.java
+@@ -208,10 +208,10 @@ public class JobInfo implements Parcelable {
+     public static final int BACKOFF_POLICY_EXPONENTIAL = 1;
+ 
+     /* Minimum interval for a periodic job, in milliseconds. */
+-    private static final long MIN_PERIOD_MILLIS = 15 * 60 * 1000L;   // 15 minutes
++    private static final long MIN_PERIOD_MILLIS = 30 * 60 * 1000L;   // 30 minutes
+ 
+     /* Minimum flex for a periodic job, in milliseconds. */
+-    private static final long MIN_FLEX_MILLIS = 5 * 60 * 1000L; // 5 minutes
++    private static final long MIN_FLEX_MILLIS = 10 * 60 * 1000L; // 10 minutes
+ 
+     private static final long MIN_ALLOWED_TIME_WINDOW_MILLIS = MIN_PERIOD_MILLIS;
+ 

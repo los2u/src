@@ -1,0 +1,68 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Pranav Vashi <neobuddy89@gmail.com>
+Date: Thu, 25 Jul 2024 23:51:49 +0530
+Subject: [PATCH] Add null check for ConfigStore in IconHelper
+
+Crash log when transferring files from UFS to MicroSD:
+
+time: 1721921199005
+msg: java.lang.NullPointerException: Attempt to invoke interface method 'boolean com.android.documentsui.ConfigStore.isPrivateSpaceInDocsUIEnabled()' on a null object reference
+stacktrace: java.lang.NullPointerException: Attempt to invoke interface method 'boolean com.android.documentsui.ConfigStore.isPrivateSpaceInDocsUIEnabled()' on a null object reference
+	at com.android.documentsui.dirlist.IconHelper.<init>(IconHelper.java:80)
+	at com.android.documentsui.dirlist.DirectoryFragment.onActivityCreated(DirectoryFragment.java:516)
+	at androidx.fragment.app.Fragment.performActivityCreated(Fragment.java:3157)
+	at androidx.fragment.app.FragmentStateManager.activityCreated(FragmentStateManager.java:631)
+	at androidx.fragment.app.FragmentStateManager.moveToExpectedState(FragmentStateManager.java:281)
+	at androidx.fragment.app.FragmentStore.moveToExpectedState(FragmentStore.java:114)
+	at androidx.fragment.app.FragmentManager.moveToState(FragmentManager.java:1613)
+	at androidx.fragment.app.FragmentManager.dispatchStateChange(FragmentManager.java:3197)
+	at androidx.fragment.app.FragmentManager.dispatchActivityCreated(FragmentManager.java:3115)
+	at androidx.fragment.app.FragmentController.dispatchActivityCreated(FragmentController.java:263)
+	at androidx.fragment.app.FragmentActivity.onStart(FragmentActivity.java:350)
+	at androidx.appcompat.app.AppCompatActivity.onStart(AppCompatActivity.java:251)
+	at android.app.Instrumentation.callActivityOnStart(Instrumentation.java:1707)
+	at android.app.Activity.performStart(Activity.java:9021)
+	at android.app.ActivityThread.handleStartActivity(ActivityThread.java:4018)
+	at android.app.servertransaction.TransactionExecutor.performLifecycleSequence(TransactionExecutor.java:327)
+	at android.app.servertransaction.TransactionExecutor.cycleToPath(TransactionExecutor.java:307)
+	at android.app.servertransaction.TransactionExecutor.executeLifecycleItem(TransactionExecutor.java:279)
+	at android.app.servertransaction.TransactionExecutor.executeTransactionItems(TransactionExecutor.java:150)
+	at android.app.servertransaction.TransactionExecutor.execute(TransactionExecutor.java:93)
+	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:2595)
+	at android.os.Handler.dispatchMessage(Handler.java:107)
+	at android.os.Looper.loopOnce(Looper.java:232)
+	at android.os.Looper.loop(Looper.java:317)
+	at android.app.ActivityThread.main(ActivityThread.java:8594)
+	at java.lang.reflect.Method.invoke(Native Method)
+	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:583)
+	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:878)
+
+Change-Id: Ifa7da8b963616b88796fb148f635c11f451398aa
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+
+diff --git a/src/com/android/documentsui/dirlist/IconHelper.java b/src/com/android/documentsui/dirlist/IconHelper.java
+index 44d1d95d3665f6f13f9041200b76968c0a8f3a95..d64b0d0fae70132498c8dd9e5b35c54341719811 100644
+--- a/src/com/android/documentsui/dirlist/IconHelper.java
++++ b/src/com/android/documentsui/dirlist/IconHelper.java
+@@ -78,9 +78,9 @@ public class IconHelper {
+      */
+     public IconHelper(Context context, int mode, boolean maybeShowBadge, ConfigStore configStore) {
+         this(context, mode, maybeShowBadge, DocumentsApplication.getThumbnailCache(context),
+-                configStore.isPrivateSpaceInDocsUIEnabled() ? null
++                configStore != null && configStore.isPrivateSpaceInDocsUIEnabled() ? null
+                         : DocumentsApplication.getUserIdManager(context).getManagedUser(),
+-                configStore.isPrivateSpaceInDocsUIEnabled()
++                configStore != null && configStore.isPrivateSpaceInDocsUIEnabled()
+                         ? DocumentsApplication.getUserManagerState(context) : null,
+                 configStore);
+     }
+@@ -95,6 +95,9 @@ public class IconHelper {
+         mManagedUser = managedUser;
+         mMaybeShowBadge = maybeShowBadge;
+         mUserManagerState = userManagerState;
++        if (configStore == null) {
++            configStore = DocumentsApplication.getConfigStore();
++        }
+         mConfigStore = configStore;
+     }
+ 

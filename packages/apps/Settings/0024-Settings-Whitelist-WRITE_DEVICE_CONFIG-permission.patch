@@ -1,0 +1,37 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: saikiran2001 <bjsaikiran@gmail.com>
+Date: Tue, 2 Feb 2021 13:28:47 +0530
+Subject: [PATCH] Settings: Whitelist WRITE_DEVICE_CONFIG permission
+
+* needed after r30 merge
+
+log:-
+
+13:23:56.691  1422  2892 E DatabaseUtils: java.lang.SecurityException: Permission denial: writing to settings requires:android.permission.WRITE_DEVICE_CONFIG
+02-02 13:23:56.691  1422  2892 E DatabaseUtils: 	at com.android.providers.settings.SettingsProvider.enforceWritePermission(SettingsProvider.java:2065)
+02-02 13:23:56.691  1422  2892 E DatabaseUtils: 	at com.android.providers.settings.SettingsProvider.setAllConfigSettings(SettingsProvider.java:1090)
+02-02 13:23:56.691  1422  2892 E DatabaseUtils: 	at com.android.providers.settings.SettingsProvider.call(SettingsProvider.java:422)
+02-02 13:23:56.691  1422  2892 E DatabaseUtils: 	at android.content.ContentProvider.call(ContentProvider.java:2448)
+02-02 13:23:56.691  1422  2892 E DatabaseUtils: 	at android.content.ContentProvider$Transport.call(ContentProvider.java:517)
+02-02 13:23:56.691  1422  2892 E DatabaseUtils: 	at android.content.ContentProviderNative.onTransact(ContentProviderNative.java:295)
+02-02 13:23:56.691  1422  2892 E DatabaseUtils: 	at android.os.Binder.execTransactInternal(Binder.java:1154)
+02-02 13:23:56.691  1422  2892 E DatabaseUtils: 	at android.os.Binder.execTransact(Binder.java:1123)
+02-02 13:23:56.691  1099  4392 E Utils   : did not find channel-count and/or sample-rate
+
+Signed-off-by: saikiran2001 <bjsaikiran@gmail.com>
+Signed-off-by: Joey Huab <joey@evolution-x.org>
+Signed-off-by: DennySPb <dennyspb@gmail.com>
+Change-Id: I8539ae676a97e17b0c328cb4d1f386bda2feae42
+
+diff --git a/AndroidManifest.xml b/AndroidManifest.xml
+index 86de689ffbfad59de43f4732f8cea77b98fe1f60..1993b4f611110afcb418a3ee1c7648e9530197de 100644
+--- a/AndroidManifest.xml
++++ b/AndroidManifest.xml
+@@ -76,6 +76,7 @@
+     <uses-permission android:name="android.permission.READ_SYNC_SETTINGS" />
+     <uses-permission android:name="android.permission.WRITE_SYNC_SETTINGS" />
+     <uses-permission android:name="android.permission.READ_DEVICE_CONFIG" />
++    <uses-permission android:name="android.permission.WRITE_DEVICE_CONFIG" />
+     <uses-permission android:name="android.permission.STATUS_BAR" />
+     <uses-permission android:name="android.permission.MANAGE_USB" />
+     <uses-permission android:name="android.permission.MANAGE_DEBUGGING" />

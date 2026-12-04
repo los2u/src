@@ -1,0 +1,20 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: minaripenguin <minaripenguin@users.noreply.github.com>
+Date: Wed, 24 Sep 2025 19:21:16 +0800
+Subject: [PATCH] PackageUtils: Reduce buffer size bytes
+
+
+diff --git a/core/java/android/util/PackageUtils.java b/core/java/android/util/PackageUtils.java
+index c1ed19fef032bd5431afd3d26daa737eabcc603f..4f8a1e3a7803bd048fb927dec183b141d4474312 100644
+--- a/core/java/android/util/PackageUtils.java
++++ b/core/java/android/util/PackageUtils.java
+@@ -178,8 +178,7 @@ public final class PackageUtils {
+      *          device, otherwise a byte array of size {@link #HIGH_RAM_BUFFER_SIZE_BYTES}
+      */
+     public static @NonNull byte[] createLargeFileBuffer() {
+-        int bufferSize = ActivityManager.isLowRamDeviceStatic()
+-                ? LOW_RAM_BUFFER_SIZE_BYTES : HIGH_RAM_BUFFER_SIZE_BYTES;
++        int bufferSize = LOW_RAM_BUFFER_SIZE_BYTES;
+         return new byte[bufferSize];
+     }
+ 

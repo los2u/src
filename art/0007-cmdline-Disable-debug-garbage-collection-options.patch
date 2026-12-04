@@ -1,0 +1,25 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: rmp22 <195054967+rmp22@users.noreply.github.com>
+Date: Wed, 2 Apr 2025 12:09:15 +0800
+Subject: [PATCH] cmdline: Disable debug garbage collection options
+
+Change-Id: I2f6ff3aa2944a691b226f78a87f82f010e66ae76
+
+diff --git a/cmdline/cmdline_types.h b/cmdline/cmdline_types.h
+index fe7a55d559e8b9067b4724625cb3723264c4d3e3..27eaf16c10c53f6516370afd471568adab553dcd 100644
+--- a/cmdline/cmdline_types.h
++++ b/cmdline/cmdline_types.h
+@@ -551,10 +551,10 @@ struct XGcOption {
+   // are either omitted completely or partially.
+   gc::CollectorType collector_type_ = gc::kCollectorTypeDefault;
+   bool verify_pre_gc_heap_ = false;
+-  bool verify_pre_sweeping_heap_ = kIsDebugBuild;
++  bool verify_pre_sweeping_heap_ = false;
+   bool generational_cc = kEnableGenerationalCCByDefault;
+-  bool verify_post_gc_heap_ = kIsDebugBuild;
+-  bool verify_pre_gc_rosalloc_ = kIsDebugBuild;
++  bool verify_post_gc_heap_ = false;
++  bool verify_pre_gc_rosalloc_ = false;
+   bool verify_pre_sweeping_rosalloc_ = false;
+   bool verify_post_gc_rosalloc_ = false;
+   // Do no measurements for kUseTableLookupReadBarrier to avoid test timeouts. b/31679493

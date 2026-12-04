@@ -1,0 +1,24 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Alex Naidis <alex.naidis@linux.com>
+Date: Thu, 16 Mar 2017 14:59:53 +0100
+Subject: [PATCH] ViewConfiguration: Set scroll friction to 0.009
+
+Reduce scroll friction to a better default
+value which is used in Scroller and Overscroller.
+
+Change-Id: I66a7663a18bb80263c51f3d54a2bb1e3fe5d0b4d
+Signed-off-by: Alex Naidis <alex.naidis@linux.com>
+
+diff --git a/core/java/android/view/ViewConfiguration.java b/core/java/android/view/ViewConfiguration.java
+index d3eb5ce56e20d816b9645e086cf8974706d62503..9ba9d0cd07ae4399c8a2b260102f8323fae99725 100644
+--- a/core/java/android/view/ViewConfiguration.java
++++ b/core/java/android/view/ViewConfiguration.java
+@@ -272,7 +272,7 @@ public class ViewConfiguration {
+      * The coefficient of friction applied to flings/scrolls.
+      */
+     @UnsupportedAppUsage
+-    private static final float SCROLL_FRICTION = 0.015f;
++    private static final float SCROLL_FRICTION = 0.009f;
+ 
+     /**
+      * Max distance in dips to overscroll for edge effects

@@ -1,0 +1,24 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Lian Dongzhou <lian.dongzhou@zte.com.cn>
+Date: Mon, 11 Nov 2024 16:23:22 +0800
+Subject: [PATCH] Settings: Fix memory leak on sensormanager
+
+Test: Monkey test
+
+Google: 2954774
+Change-Id: I597f6bc93a7a440fe0e6018025302a27c5ee2b3f
+Signed-off-by: Jia Jia <jia.jia@zte.com.cn>
+
+diff --git a/src/com/android/settings/utils/SensorPrivacyManagerHelper.kt b/src/com/android/settings/utils/SensorPrivacyManagerHelper.kt
+index 3fe3ab0d50c85a4846436579bebab8d0cf96594c..66211656276f034bbddb10692b6cea1b0c24781a 100644
+--- a/src/com/android/settings/utils/SensorPrivacyManagerHelper.kt
++++ b/src/com/android/settings/utils/SensorPrivacyManagerHelper.kt
+@@ -50,7 +50,7 @@ open class SensorPrivacyManagerHelper(context: Context) :
+     }
+ 
+     init {
+-        sensorPrivacyManager = context.getSystemService(SensorPrivacyManager::class.java)!!
++        sensorPrivacyManager = (context.applicationContext ?: context).getSystemService(SensorPrivacyManager::class.java)!!
+ 
+         sensorPrivacyManager.addSensorPrivacyListener(context.mainExecutor, this)
+     }

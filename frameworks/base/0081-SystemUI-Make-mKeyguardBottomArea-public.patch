@@ -1,0 +1,23 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ReallySnow <reallysnow233@gmail.com>
+Date: Fri, 28 Jul 2023 12:04:13 +0800
+Subject: [PATCH] SystemUI: Make mKeyguardBottomArea public
+
+* Elmyra need it
+* ref: https://github.com/PixelExperience/vendor_pixel-framework/blob/7da55186861eb9a14dfe4589f943fb2096124eb7/SystemUIGoogle/src/com/google/android/systemui/elmyra/feedback/OpaLockscreen.java#L29
+
+Change-Id: I3c2163c5840a547b02a4773d64cdb0e6ecd7b836
+
+diff --git a/packages/SystemUI/src/com/android/systemui/shade/NotificationPanelViewController.java b/packages/SystemUI/src/com/android/systemui/shade/NotificationPanelViewController.java
+index cb44b6d94e9887fc0e0a477be5e77d2bbf16ba94..7c9871de819f65e3e396d206e9d0f2b70d84ad39 100644
+--- a/packages/SystemUI/src/com/android/systemui/shade/NotificationPanelViewController.java
++++ b/packages/SystemUI/src/com/android/systemui/shade/NotificationPanelViewController.java
+@@ -381,7 +381,7 @@ public final class NotificationPanelViewController implements ShadeSurface, Dump
+     /** The current squish amount for the predictive back animation */
+     private float mCurrentBackProgress = 0.0f;
+     @Deprecated
+-    private KeyguardBottomAreaView mKeyguardBottomArea;
++    public KeyguardBottomAreaView mKeyguardBottomArea;
+     private boolean mExpanding;
+     private boolean mSplitShadeEnabled;
+     /** The bottom padding reserved for elements of the keyguard measuring notifications. */

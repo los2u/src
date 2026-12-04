@@ -1,0 +1,72 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: mydongistiny <jaysonedson@gmail.com>
+Date: Thu, 21 Sep 2023 14:36:22 +0800
+Subject: [PATCH] fwb: Turn off some debugging we don't need
+
+Change-Id: I8871101df53e9d63dc0b1987b5f3c0540b5b5759
+
+diff --git a/packages/BackupRestoreConfirmation/src/com/android/backupconfirm/BackupRestoreConfirmation.java b/packages/BackupRestoreConfirmation/src/com/android/backupconfirm/BackupRestoreConfirmation.java
+index bc06bdbd29afdffcfd5fd5f16120516d8d8ade8e..60ef1c9c645aacba2009b963e03850e5832e93e2 100644
+--- a/packages/BackupRestoreConfirmation/src/com/android/backupconfirm/BackupRestoreConfirmation.java
++++ b/packages/BackupRestoreConfirmation/src/com/android/backupconfirm/BackupRestoreConfirmation.java
+@@ -55,7 +55,7 @@ import androidx.core.view.WindowInsetsCompat;
+  */
+ public class BackupRestoreConfirmation extends Activity {
+     static final String TAG = "BackupRestoreConfirmation";
+-    static final boolean DEBUG = true;
++    static final boolean DEBUG = false;
+ 
+     static final String KEY_DID_ACKNOWLEDGE = "did_acknowledge";
+     static final String KEY_TOKEN = "token";
+diff --git a/packages/PrintSpooler/src/com/android/printspooler/model/MutexFileProvider.java b/packages/PrintSpooler/src/com/android/printspooler/model/MutexFileProvider.java
+index 0df5e3cf18d70e295db0328313cc027bb54e5150..60c9b586cb1ae34d0979530114b5ba3724cea5c7 100644
+--- a/packages/PrintSpooler/src/com/android/printspooler/model/MutexFileProvider.java
++++ b/packages/PrintSpooler/src/com/android/printspooler/model/MutexFileProvider.java
+@@ -35,7 +35,7 @@ import java.io.IOException;
+ public final class MutexFileProvider {
+     private static final String LOG_TAG = "MutexFileProvider";
+ 
+-    private static final boolean DEBUG = true;
++    private static final boolean DEBUG = false;
+ 
+     private final Object mLock = new Object();
+ 
+diff --git a/packages/SharedStorageBackup/src/com/android/sharedstoragebackup/ObbBackupService.java b/packages/SharedStorageBackup/src/com/android/sharedstoragebackup/ObbBackupService.java
+index 0f8ccd7bc403e6efd3931a83bf5c7c5c454cc1b1..ce8c377153a6aaa20863d21e57cf2020602689b7 100644
+--- a/packages/SharedStorageBackup/src/com/android/sharedstoragebackup/ObbBackupService.java
++++ b/packages/SharedStorageBackup/src/com/android/sharedstoragebackup/ObbBackupService.java
+@@ -43,7 +43,7 @@ import com.android.internal.backup.IObbBackupService;
+  */
+ public class ObbBackupService extends Service {
+     static final String TAG = "ObbBackupService";
+-    static final boolean DEBUG = true;
++    static final boolean DEBUG = false;
+ 
+     /**
+      * IObbBackupService interface implementation
+diff --git a/packages/SharedStorageBackup/src/com/android/sharedstoragebackup/SharedStorageAgent.java b/packages/SharedStorageBackup/src/com/android/sharedstoragebackup/SharedStorageAgent.java
+index e453cf53a98b5ca0a48850dc334af7cc983bd9b9..1b9c0cff7ce8a925276d1abd003eedbad09b893a 100644
+--- a/packages/SharedStorageBackup/src/com/android/sharedstoragebackup/SharedStorageAgent.java
++++ b/packages/SharedStorageBackup/src/com/android/sharedstoragebackup/SharedStorageAgent.java
+@@ -16,7 +16,7 @@ import java.io.IOException;
+ 
+ public class SharedStorageAgent extends FullBackupAgent {
+     static final String TAG = "SharedStorageAgent";
+-    static final boolean DEBUG = true;
++    static final boolean DEBUG = false;
+ 
+     StorageVolume[] mVolumes;
+ 
+diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/GestureRecorder.java b/packages/SystemUI/src/com/android/systemui/statusbar/GestureRecorder.java
+index a49af47f4803ba8e0d7972703ce01280ab59d6e4..4adb8868c0b7887e2b3a82096ee8367ffbdd588a 100644
+--- a/packages/SystemUI/src/com/android/systemui/statusbar/GestureRecorder.java
++++ b/packages/SystemUI/src/com/android/systemui/statusbar/GestureRecorder.java
+@@ -33,7 +33,7 @@ import java.util.LinkedList;
+  * Convenience class for capturing gestures for later analysis.
+  */
+ public class GestureRecorder {
+-    public static final boolean DEBUG = true; // for now
++    public static final boolean DEBUG = false; // for now
+     public static final String TAG = GestureRecorder.class.getSimpleName();
+ 
+     public class Gesture {

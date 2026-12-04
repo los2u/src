@@ -1,0 +1,35 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: "shuang.wang" <shuang.wang@spreadtrum.com>
+Date: Wed, 31 Jul 2024 15:52:45 +0800
+Subject: [PATCH] init: Bug #2095451 extend prop recv timeout
+
+[root cause  ] connect and recv is delayed.
+[changes     ] extend prop recv timeout.
+[side effects] no
+[self test   ]:yes
+[download normally]:yes
+[power on/off normally]:yes
+[do common repository/branch inspection]:yes
+[is there dependence]:yes
+[confirm dependent commit]:yes
+[board]:pike2
+[test case]:monkey+sleep
+[reviewers   ]
+[change_type ] debug_log
+[tag_product ] common
+
+Change-Id: I4a9b2930c2a4fe50acec8f318197af1be6c365b7
+
+diff --git a/init/property_service.cpp b/init/property_service.cpp
+index 8e482b295fbafd4b5497a646f98adfaa68e5b170..ceb579f2692cc22ec1f9f6697ca3ee2400f8efa1 100644
+--- a/init/property_service.cpp
++++ b/init/property_service.cpp
+@@ -598,7 +598,7 @@ uint32_t HandlePropertySetNoSocket(const std::string& name, const std::string& v
+ }
+ 
+ static void handle_property_set_fd(int fd) {
+-    static constexpr uint32_t kDefaultSocketTimeout = 2000; /* ms */
++    static constexpr uint32_t kDefaultSocketTimeout = 8000; /* ms */
+ 
+     int s = accept4(fd, nullptr, nullptr, SOCK_CLOEXEC);
+     if (s == -1) {

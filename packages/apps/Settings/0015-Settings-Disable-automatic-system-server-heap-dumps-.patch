@@ -1,0 +1,22 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: minaripenguin <minaripenguin@users.noreply.github.com>
+Date: Mon, 11 Nov 2024 16:16:08 +0800
+Subject: [PATCH] Settings: Disable automatic system server heap dumps by
+ default
+
+Change-Id: I83534dfb3f84f9c4a986cf071dd60b5bf057575e
+Signed-off-by: minaripenguin <minaripenguin@users.noreply.github.com>
+
+diff --git a/src/com/android/settings/development/AutomaticSystemServerHeapDumpPreferenceController.java b/src/com/android/settings/development/AutomaticSystemServerHeapDumpPreferenceController.java
+index 877b7fe7abf3c0a8d9c07243ff6ae8eb8017eb69..10eb56fd03d386b87a2631f35cfaa80748d00065 100644
+--- a/src/com/android/settings/development/AutomaticSystemServerHeapDumpPreferenceController.java
++++ b/src/com/android/settings/development/AutomaticSystemServerHeapDumpPreferenceController.java
+@@ -70,7 +70,7 @@ public class AutomaticSystemServerHeapDumpPreferenceController extends
+     @Override
+     public void updateState(Preference preference) {
+         final int mode = Settings.Secure.getInt(mContext.getContentResolver(),
+-                Settings.Global.ENABLE_AUTOMATIC_SYSTEM_SERVER_HEAP_DUMPS, SETTING_VALUE_ON);
++                Settings.Global.ENABLE_AUTOMATIC_SYSTEM_SERVER_HEAP_DUMPS, SETTING_VALUE_OFF);
+         ((TwoStatePreference) mPreference).setChecked(mode != SETTING_VALUE_OFF);
+     }
+ 

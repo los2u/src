@@ -1,0 +1,39 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Daniel Micay <danielmicay@gmail.com>
+Date: Tue, 26 Oct 2021 01:31:20 -0400
+Subject: [PATCH] overlays: Add missing display cutout overlays
+
+* Add all Overlays
+* Adapt Android.bp
+* Sorting
+
+Co-authored-by: 19632674+1582130940@users.noreply.github.com
+
+diff --git a/packages/overlays/Android.bp b/packages/overlays/Android.bp
+index 44abb9ffb34fb48d9fc54399e2c8cdb5e6c73732..86b92d5e83af366a408c66195de7671936d8136e 100644
+--- a/packages/overlays/Android.bp
++++ b/packages/overlays/Android.bp
+@@ -23,16 +23,22 @@ phony {
+     name: "frameworks-base-overlays",
+     product_specific: true,
+     required: [
++        "AvoidAppsInCutoutOverlay",
+         "DisplayCutoutEmulationCornerOverlay",
+         "DisplayCutoutEmulationDoubleOverlay",
+         "DisplayCutoutEmulationHoleOverlay",
++        "DisplayCutoutEmulationNarrowOverlay",
+         "DisplayCutoutEmulationTallOverlay",
+         "DisplayCutoutEmulationWaterfallOverlay",
++        "DisplayCutoutEmulationWideOverlay",
+         "FontNotoSerifSourceOverlay",
++        "HsumDefaultConfigOverlay",
++        "NavigationBarMode2ButtonOverlay",
+         "NavigationBarMode3ButtonOverlay",
+         "NavigationBarModeGesturalOverlay",
+-        "TransparentNavigationBarOverlay",
++        "NoCutoutOverlay",
+         "NotesRoleEnabledOverlay",
++        "TransparentNavigationBarOverlay",
+         "preinstalled-packages-platform-overlays.xml",
+     ],
+ }

@@ -1,0 +1,31 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: lijilou <lijilou@xiaomi.corp-partner.google.com>
+Date: Wed, 27 Nov 2024 14:34:00 +0800
+Subject: [PATCH] Fix the NPE problem.
+
+getExtras method may be return null when don not put extra.
+
+Bug: 381181574
+Flag: EXEMPT bugfix
+Change-Id: I2ff672a098d4bdd453377aa1424598eaf33220c2
+
+diff --git a/core/java/com/android/internal/app/NfcResolverActivity.java b/core/java/com/android/internal/app/NfcResolverActivity.java
+index 78427fe910881116dd54cd3e4f8ef14c5375fc52..f15dbd65832a65d4a51df584595358629456ff59 100644
+--- a/core/java/com/android/internal/app/NfcResolverActivity.java
++++ b/core/java/com/android/internal/app/NfcResolverActivity.java
+@@ -34,13 +34,13 @@ public class NfcResolverActivity extends ResolverActivity {
+     @Override
+     @SuppressWarnings("MissingSuperCall")  // Called indirectly via `super_onCreate()`.
+     protected void onCreate(Bundle savedInstanceState) {
+-        if (!enableNfcMainline()) {
++        Intent intent = getIntent();
++        if (!enableNfcMainline() || intent.getExtras() == null) {
+             super_onCreate(savedInstanceState);
+             finish();
+             return;
+         }
+ 
+-        Intent intent = getIntent();
+         Intent target = intent.getParcelableExtra(Intent.EXTRA_INTENT, Intent.class);
+         ArrayList<ResolveInfo> rList =
+                 intent.getParcelableArrayListExtra(

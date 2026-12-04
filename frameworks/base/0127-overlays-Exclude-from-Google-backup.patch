@@ -1,0 +1,179 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Joey Huab <joey@evolution-x.org>
+Date: Thu, 18 Apr 2024 10:33:51 +0800
+Subject: [PATCH] overlays: Exclude from Google backup
+
+* Causes Google restore to fail and ends up skipping restoring Settings values.
+
+diff --git a/packages/overlays/AvoidAppsInCutoutOverlay/AndroidManifest.xml b/packages/overlays/AvoidAppsInCutoutOverlay/AndroidManifest.xml
+index e63c5c3fb554bfe102bd9d29ab036c26d9e7000c..b2775f14c435774237af0111402816b63215265c 100644
+--- a/packages/overlays/AvoidAppsInCutoutOverlay/AndroidManifest.xml
++++ b/packages/overlays/AvoidAppsInCutoutOverlay/AndroidManifest.xml
+@@ -22,5 +22,5 @@
+             android:category="com.android.internal.display_cutout_emulation"
+             android:priority="0"/>
+ 
+-    <application android:label="@string/display_cutout_emulation_overlay" android:hasCode="false"/>
++    <application android:label="@string/display_cutout_emulation_overlay" android:hasCode="false" android:allowBackup="false"/>
+ </manifest>
+diff --git a/packages/overlays/DisplayCutoutEmulationCornerOverlay/AndroidManifest.xml b/packages/overlays/DisplayCutoutEmulationCornerOverlay/AndroidManifest.xml
+index 5f7f7c9bd3e43eb24a16524f293d74cf28c7437e..304ff5579b2a7c270fc4ff0dcc7cab791796b819 100644
+--- a/packages/overlays/DisplayCutoutEmulationCornerOverlay/AndroidManifest.xml
++++ b/packages/overlays/DisplayCutoutEmulationCornerOverlay/AndroidManifest.xml
+@@ -22,5 +22,5 @@
+         android:category="com.android.internal.display_cutout_emulation"
+         android:priority="1"/>
+ 
+-    <application android:label="@string/display_cutout_emulation_overlay" android:hasCode="false"/>
++    <application android:label="@string/display_cutout_emulation_overlay" android:hasCode="false" android:allowBackup="false"/>
+ </manifest>
+diff --git a/packages/overlays/DisplayCutoutEmulationDoubleOverlay/AndroidManifest.xml b/packages/overlays/DisplayCutoutEmulationDoubleOverlay/AndroidManifest.xml
+index 5d3385d17961de90327ba8a90e26d807afe44748..73c5f85738512da4386d38c11f5d6cfb2e3337d0 100644
+--- a/packages/overlays/DisplayCutoutEmulationDoubleOverlay/AndroidManifest.xml
++++ b/packages/overlays/DisplayCutoutEmulationDoubleOverlay/AndroidManifest.xml
+@@ -22,5 +22,5 @@
+         android:category="com.android.internal.display_cutout_emulation"
+         android:priority="1"/>
+ 
+-    <application android:label="@string/display_cutout_emulation_overlay" android:hasCode="false"/>
++    <application android:label="@string/display_cutout_emulation_overlay" android:hasCode="false" android:allowBackup="false"/>
+ </manifest>
+diff --git a/packages/overlays/DisplayCutoutEmulationHoleOverlay/AndroidManifest.xml b/packages/overlays/DisplayCutoutEmulationHoleOverlay/AndroidManifest.xml
+index 9fd82abd6c8cafc14b61df0ed984b21160c39e18..4a58b10c0c73b893995c13b17735beba9109303c 100644
+--- a/packages/overlays/DisplayCutoutEmulationHoleOverlay/AndroidManifest.xml
++++ b/packages/overlays/DisplayCutoutEmulationHoleOverlay/AndroidManifest.xml
+@@ -22,5 +22,5 @@
+             android:category="com.android.internal.display_cutout_emulation"
+             android:priority="1"/>
+ 
+-    <application android:label="@string/display_cutout_emulation_overlay" android:hasCode="false"/>
++    <application android:label="@string/display_cutout_emulation_overlay" android:hasCode="false" android:allowBackup="false"/>
+ </manifest>
+diff --git a/packages/overlays/DisplayCutoutEmulationNarrowOverlay/AndroidManifest.xml b/packages/overlays/DisplayCutoutEmulationNarrowOverlay/AndroidManifest.xml
+index 426aae969fd410f1c691d6cc689d1ce31ab08bf2..ff195665a05c18ae180d101b8bb243802da96533 100644
+--- a/packages/overlays/DisplayCutoutEmulationNarrowOverlay/AndroidManifest.xml
++++ b/packages/overlays/DisplayCutoutEmulationNarrowOverlay/AndroidManifest.xml
+@@ -6,5 +6,5 @@
+         android:category="com.android.internal.display_cutout_emulation"
+         android:priority="1"/>
+ 
+-    <application android:label="@string/display_cutout_emulation_overlay" android:hasCode="false"/>
++    <application android:label="@string/display_cutout_emulation_overlay" android:hasCode="false" android:allowBackup="false"/>
+ </manifest>
+diff --git a/packages/overlays/DisplayCutoutEmulationTallOverlay/AndroidManifest.xml b/packages/overlays/DisplayCutoutEmulationTallOverlay/AndroidManifest.xml
+index 368a2d5c17eb931ec92ddcea5848388d7ecaca10..cc6bba3f10d12cfc77e8371f75d6a64aeb7d5482 100644
+--- a/packages/overlays/DisplayCutoutEmulationTallOverlay/AndroidManifest.xml
++++ b/packages/overlays/DisplayCutoutEmulationTallOverlay/AndroidManifest.xml
+@@ -22,5 +22,5 @@
+             android:category="com.android.internal.display_cutout_emulation"
+             android:priority="1"/>
+ 
+-    <application android:label="@string/display_cutout_emulation_overlay" android:hasCode="false"/>
++    <application android:label="@string/display_cutout_emulation_overlay" android:hasCode="false" android:allowBackup="false"/>
+ </manifest>
+diff --git a/packages/overlays/DisplayCutoutEmulationWaterfallOverlay/AndroidManifest.xml b/packages/overlays/DisplayCutoutEmulationWaterfallOverlay/AndroidManifest.xml
+index 2d5bb14f4dd336a59e6d6c8e4116b313140875f3..dff450da9912b8246cb2c6617ef19e1fb5be2110 100644
+--- a/packages/overlays/DisplayCutoutEmulationWaterfallOverlay/AndroidManifest.xml
++++ b/packages/overlays/DisplayCutoutEmulationWaterfallOverlay/AndroidManifest.xml
+@@ -22,5 +22,5 @@
+         android:category="com.android.internal.display_cutout_emulation"
+         android:priority="1"/>
+ 
+-    <application android:label="@string/display_cutout_emulation_overlay" android:hasCode="false"/>
++    <application android:label="@string/display_cutout_emulation_overlay" android:hasCode="false" android:allowBackup="false"/>
+ </manifest>
+diff --git a/packages/overlays/DisplayCutoutEmulationWideOverlay/AndroidManifest.xml b/packages/overlays/DisplayCutoutEmulationWideOverlay/AndroidManifest.xml
+index b721efe8a7958ef29b780952a511fd9077d564f8..3549e1477337db3d716e6653fd63b8040359c5c5 100644
+--- a/packages/overlays/DisplayCutoutEmulationWideOverlay/AndroidManifest.xml
++++ b/packages/overlays/DisplayCutoutEmulationWideOverlay/AndroidManifest.xml
+@@ -22,5 +22,5 @@
+         android:category="com.android.internal.display_cutout_emulation"
+         android:priority="1"/>
+ 
+-    <application android:label="@string/display_cutout_emulation_overlay" android:hasCode="false"/>
++    <application android:label="@string/display_cutout_emulation_overlay" android:hasCode="false" android:allowBackup="false"/>
+ </manifest>
+diff --git a/packages/overlays/FontNotoSerifSourceOverlay/AndroidManifest.xml b/packages/overlays/FontNotoSerifSourceOverlay/AndroidManifest.xml
+index 54b8dbf70a6729fe7695b98c1cd4833e5bd5c747..1e84b06ac5a67057b7f6aecd9b097232a5612250 100644
+--- a/packages/overlays/FontNotoSerifSourceOverlay/AndroidManifest.xml
++++ b/packages/overlays/FontNotoSerifSourceOverlay/AndroidManifest.xml
+@@ -23,7 +23,7 @@
+         android:category="android.theme.customization.font"
+         android:priority="1"/>
+ 
+-    <application android:label="@string/font_notoserif_source_overlay" android:hasCode="false">
++    <application android:label="@string/font_notoserif_source_overlay" android:hasCode="false" android:allowBackup="false">
+         <meta-data
+             android:name="android.theme.customization.REQUIRED_SYSTEM_FONTS"
+             android:value="serif,serif-bold,source-sans-pro,source-sans-pro-medium" />
+diff --git a/packages/overlays/NavigationBarMode2ButtonOverlay/AndroidManifest.xml b/packages/overlays/NavigationBarMode2ButtonOverlay/AndroidManifest.xml
+index 970380f070e9b1df48224b8f1c525e42170c5d94..f5920ca1b52c19473219b086ce3b1806d9be9264 100644
+--- a/packages/overlays/NavigationBarMode2ButtonOverlay/AndroidManifest.xml
++++ b/packages/overlays/NavigationBarMode2ButtonOverlay/AndroidManifest.xml
+@@ -23,5 +23,5 @@
+         android:category="com.android.internal.navigation_bar_mode"
+         android:priority="1"/>
+ 
+-    <application android:label="@string/navigation_bar_mode_title" android:hasCode="false"/>
++    <application android:label="@string/navigation_bar_mode_title" android:hasCode="false" android:allowBackup="false"/>
+ </manifest>
+\ No newline at end of file
+diff --git a/packages/overlays/NavigationBarMode3ButtonOverlay/AndroidManifest.xml b/packages/overlays/NavigationBarMode3ButtonOverlay/AndroidManifest.xml
+index 628fc1dd3aa7d52805393745b7e237d29614edec..00ca9eef880557035548a66ea903aa423be5dd89 100644
+--- a/packages/overlays/NavigationBarMode3ButtonOverlay/AndroidManifest.xml
++++ b/packages/overlays/NavigationBarMode3ButtonOverlay/AndroidManifest.xml
+@@ -23,5 +23,5 @@
+         android:category="com.android.internal.navigation_bar_mode"
+         android:priority="1"/>
+ 
+-    <application android:label="@string/navigation_bar_mode_title" android:hasCode="false"/>
++    <application android:label="@string/navigation_bar_mode_title" android:hasCode="false" android:allowBackup="false"/>
+ </manifest>
+\ No newline at end of file
+diff --git a/packages/overlays/NavigationBarModeGesturalOverlay/AndroidManifest.xml b/packages/overlays/NavigationBarModeGesturalOverlay/AndroidManifest.xml
+index aff82d836ae5008a7eeaf66d654277d079983cd9..c33d444217e1bb2b0a0f7d7751bbcda79731bfb4 100644
+--- a/packages/overlays/NavigationBarModeGesturalOverlay/AndroidManifest.xml
++++ b/packages/overlays/NavigationBarModeGesturalOverlay/AndroidManifest.xml
+@@ -23,5 +23,5 @@
+         android:category="com.android.internal.navigation_bar_mode"
+         android:priority="1"/>
+ 
+-    <application android:label="@string/navigation_bar_mode_title" android:hasCode="false"/>
++    <application android:label="@string/navigation_bar_mode_title" android:hasCode="false" android:allowBackup="false"/>
+ </manifest>
+\ No newline at end of file
+diff --git a/packages/overlays/NoCutoutOverlay/AndroidManifest.xml b/packages/overlays/NoCutoutOverlay/AndroidManifest.xml
+index c6224967b92201071f68519f7b935021dfdf96ae..d1c6a00134025c7a6a0527cf0d271147f2ee804b 100644
+--- a/packages/overlays/NoCutoutOverlay/AndroidManifest.xml
++++ b/packages/overlays/NoCutoutOverlay/AndroidManifest.xml
+@@ -22,5 +22,5 @@
+             android:category="com.android.internal.display_cutout_emulation"
+             android:priority="0"/>
+ 
+-    <application android:label="@string/display_cutout_emulation_overlay" android:hasCode="false"/>
++    <application android:label="@string/display_cutout_emulation_overlay" android:hasCode="false" android:allowBackup="false"/>
+ </manifest>
+diff --git a/packages/overlays/NotesRoleEnabledOverlay/AndroidManifest.xml b/packages/overlays/NotesRoleEnabledOverlay/AndroidManifest.xml
+index c01178d1727d93163e0d7e32314d35ab22736037..12e78267ec92ca9ab24aa62842228b9d1c654bc5 100644
+--- a/packages/overlays/NotesRoleEnabledOverlay/AndroidManifest.xml
++++ b/packages/overlays/NotesRoleEnabledOverlay/AndroidManifest.xml
+@@ -22,5 +22,5 @@
+     <overlay android:targetPackage="android"
+         android:priority="1"/>
+ 
+-    <application android:label="@string/notes_role_enabled_overlay_title" android:hasCode="false"/>
++    <application android:label="@string/notes_role_enabled_overlay_title" android:hasCode="false" android:allowBackup="false"/>
+ </manifest>
+\ No newline at end of file
+diff --git a/packages/overlays/TransparentNavigationBarOverlay/AndroidManifest.xml b/packages/overlays/TransparentNavigationBarOverlay/AndroidManifest.xml
+index d69abfa2ed29c676dee58bd60dce11f4a8c623e1..d0f27494d0509433490e2becf209d1a7cad69559 100644
+--- a/packages/overlays/TransparentNavigationBarOverlay/AndroidManifest.xml
++++ b/packages/overlays/TransparentNavigationBarOverlay/AndroidManifest.xml
+@@ -22,5 +22,5 @@
+     <overlay android:targetPackage="android"
+         android:priority="1"/>
+ 
+-    <application android:label="@string/transparent_navigation_bar_title" android:hasCode="false"/>
++    <application android:label="@string/transparent_navigation_bar_title" android:hasCode="false" android:allowBackup="false"/>
+ </manifest>
+\ No newline at end of file

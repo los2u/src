@@ -1,0 +1,56 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Tommy Webb <tommy@calyxinstitute.org>
+Date: Tue, 2 Jul 2024 15:03:49 +0000
+Subject: [PATCH] SystemUI: Fix Internet Tile showing no service
+
+If the cellular network is in service, and the data network name is not
+available for some reason, rather than falling back to the default
+network name of "No service", use the carrier name.
+
+Issue: calyxos#2256
+Change-Id: Ibf02f67b70cfc5d4804e9d6a3f53a9d112811d1d
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+
+diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/mobile/data/repository/prod/MobileConnectionRepositoryImpl.kt b/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/mobile/data/repository/prod/MobileConnectionRepositoryImpl.kt
+index 8a1e7f9a0096bb2d0232359032c0b01118cc963d..08136aa17f2606c58c4f56a3a215d888f802949d 100644
+--- a/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/mobile/data/repository/prod/MobileConnectionRepositoryImpl.kt
++++ b/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/mobile/data/repository/prod/MobileConnectionRepositoryImpl.kt
+@@ -78,6 +78,7 @@ import kotlinx.coroutines.flow.SharingStarted
+ import kotlinx.coroutines.flow.StateFlow
+ import kotlinx.coroutines.flow.asStateFlow
+ import kotlinx.coroutines.flow.callbackFlow
++import kotlinx.coroutines.flow.combine
+ import kotlinx.coroutines.flow.filter
+ import kotlinx.coroutines.flow.flowOn
+ import kotlinx.coroutines.flow.map
+@@ -395,7 +396,7 @@ class MobileConnectionRepositoryImpl(
+      * See b/322432056 for context.
+      */
+     @SuppressLint("RegisterReceiverViaContext")
+-    override val networkName: StateFlow<NetworkNameModel> =
++    private val networkNameOrDefault: StateFlow<NetworkNameModel> =
+         conflatedCallbackFlow {
+                 val receiver =
+                     object : BroadcastReceiver() {
+@@ -425,6 +426,21 @@ class MobileConnectionRepositoryImpl(
+             .flowOn(bgDispatcher)
+             .stateIn(scope, SharingStarted.Eagerly, defaultNetworkName)
+ 
++    /**
++     * Filtered version of networkNameOrDefault that, when in service, uses the carrier name
++     * rather than default network name ("No service").
++     */
++    override val networkName: StateFlow<NetworkNameModel> =
++        combine(isInService, carrierName, networkNameOrDefault) {
++            isInServiceVal, carrierNameVal, networkNameOrDefaultVal ->
++            if (isInServiceVal && (networkNameOrDefaultVal === defaultNetworkName)) {
++                carrierNameVal
++            } else {
++                networkNameOrDefaultVal
++            }
++        }
++        .stateIn(scope, SharingStarted.Eagerly, defaultNetworkName)
++
+     override val dataEnabled = run {
+         val initial = telephonyManager.isDataConnectionAllowed
+         callbackEvents

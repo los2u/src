@@ -1,0 +1,27 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: rmp22 <195054967+rmp22@users.noreply.github.com>
+Date: Fri, 11 Apr 2025 11:32:07 +0800
+Subject: [PATCH] CameraCaptureSessionImpl: Avoid unnecessary property access
+ denials
+
+pixel camera doesn't need to set skip unconfigure, do an early return to avoid triggerring denials like we did on https://github.com/AxionAOSP/android_frameworks_base/commit/fb7feae4f26099f5908f6ae21fe941943313adbb
+
+Change-Id: I573db25f8162cfadd884fd319ae4dc895bbc7c2f
+Signed-off-by: rmp22 <195054967+rmp22@users.noreply.github.com>
+
+diff --git a/core/java/android/hardware/camera2/impl/CameraCaptureSessionImpl.java b/core/java/android/hardware/camera2/impl/CameraCaptureSessionImpl.java
+index 2ca64eeca0d36630d1ae73228ca4c69b97dd6eef..f9b7aed81837f3a0ea0ce81d4f88381314366a54 100644
+--- a/core/java/android/hardware/camera2/impl/CameraCaptureSessionImpl.java
++++ b/core/java/android/hardware/camera2/impl/CameraCaptureSessionImpl.java
+@@ -139,6 +139,11 @@ public class CameraCaptureSessionImpl extends CameraCaptureSession
+ 
+     private void setSkipUnconfigure() {
+         String packageName = ActivityThread.currentOpPackageName();
++        if (packageName == null || packageName.isEmpty() || 
++            packageName.equals("com.google.android.GoogleCamera")) {
++            return;
++        }
++
+         List<String> packageList = Arrays.asList(SystemProperties.get(
+                 "vendor.camera.skip_unconfigure.packagelist", packageName).split(","));
+ 

@@ -1,0 +1,28 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: lijilou <lijilou@xiaomi.corp-partner.google.com>
+Date: Tue, 17 Dec 2024 21:38:06 +0800
+Subject: [PATCH] CameraStateMonitor:fix the potential NPE problem.
+
+The camera manager service may be not publish before the  DisplayContent constructor.
+
+Bug: none
+Flag: EXEMPT minor optimization
+Change-Id: I370504b88c088f354dee80598372d29ea0827161
+
+diff --git a/services/core/java/com/android/server/wm/CameraStateMonitor.java b/services/core/java/com/android/server/wm/CameraStateMonitor.java
+index 3aa355869d85c20879724272f31e5cb9a6cb72e2..00279921953dd8d82aabce2471c4e8a568b382d0 100644
+--- a/services/core/java/com/android/server/wm/CameraStateMonitor.java
++++ b/services/core/java/com/android/server/wm/CameraStateMonitor.java
+@@ -110,8 +110,10 @@ class CameraStateMonitor {
+     }
+ 
+     void startListeningToCameraState() {
+-        mCameraManager.registerAvailabilityCallback(
+-                mWmService.mContext.getMainExecutor(), mAvailabilityCallback);
++        if (mCameraManager != null) {
++            mCameraManager.registerAvailabilityCallback(
++                    mWmService.mContext.getMainExecutor(), mAvailabilityCallback);
++        }
+         mIsRunning = true;
+     }
+ 

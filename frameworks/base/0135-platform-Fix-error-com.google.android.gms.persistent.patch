@@ -1,0 +1,17 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: rc420head <dennislebhardt79@gmail.com>
+Date: Mon, 22 Apr 2024 12:44:18 +0800
+Subject: [PATCH] platform: Fix error com.google.android.gms.persistent
+
+Change-Id: I114fd5ef4ea4d72120b4fd73385f808ae2d7f3a5
+
+diff --git a/data/etc/platform.xml b/data/etc/platform.xml
+index 9cc06c87bc9d8a5f2f7134a55b9acdc0aa60ff6c..586ad0ba2ae09eb203a2fcc603645d4a37b0c9e0 100644
+--- a/data/etc/platform.xml
++++ b/data/etc/platform.xml
+@@ -371,4 +371,5 @@
+          devices. -->
+     <allow-in-power-save package="com.android.devicelockcontroller" />
+     <allow-in-data-usage-save package="com.android.devicelockcontroller" />
++    <allow-in-power-save package="com.google.android.gms"/>
+ </permissions>

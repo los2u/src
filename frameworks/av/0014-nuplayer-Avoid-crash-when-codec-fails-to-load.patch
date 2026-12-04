@@ -1,0 +1,23 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Steve Kondik <steve@cyngn.com>
+Date: Tue, 15 Dec 2015 05:44:18 -0500
+Subject: [PATCH] nuplayer: Avoid crash when codec fails to load
+
+ * Remove unnecessary check condition.
+
+Change-Id: Ia5055195f1a74cdba96ad0b7598da321c25fe27c
+
+diff --git a/media/libmediaplayerservice/nuplayer/NuPlayer.cpp b/media/libmediaplayerservice/nuplayer/NuPlayer.cpp
+index bd43fe265aaf201c4a8c1285c61fc8b20c646ec4..15981affd6fa465e821449d2dcfd97aeebfcdb74 100644
+--- a/media/libmediaplayerservice/nuplayer/NuPlayer.cpp
++++ b/media/libmediaplayerservice/nuplayer/NuPlayer.cpp
+@@ -2401,9 +2401,6 @@ void NuPlayer::performDecoderFlush(FlushCommand audio, FlushCommand video) {
+ void NuPlayer::performReset() {
+     ALOGV("performReset");
+ 
+-    CHECK(mAudioDecoder == NULL);
+-    CHECK(mVideoDecoder == NULL);
+-
+     updatePlaybackTimer(true /* stopping */, "performReset");
+     updateRebufferingTimer(true /* stopping */, true /* exiting */);
+ 

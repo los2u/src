@@ -1,0 +1,23 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Pranav Vashi <neobuddy89@gmail.com>
+Date: Sat, 22 Oct 2016 16:28:35 +0530
+Subject: [PATCH] Disable by livedisplay by default
+
+* Stop hurting my eyes!
+
+Change-Id: Ie0fee12b80eac9baca6f401a931e2bd81eb9a02d
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+
+diff --git a/lineage/res/res/values/config.xml b/lineage/res/res/values/config.xml
+index 13fc899fc695df93127b1323a7445025f9da623e..b029ae1ca7f905f87b77c17f1e049cbf3178bd48 100644
+--- a/lineage/res/res/values/config.xml
++++ b/lineage/res/res/values/config.xml
+@@ -21,7 +21,7 @@
+     <integer name="config_nightColorTemperature">4800</integer>
+     <integer name="config_outdoorAmbientLux">12000</integer>
+     <integer name="config_outdoorAmbientLuxHysteresis">1500</integer>
+-    <integer name="config_defaultLiveDisplayMode">2</integer>
++    <integer name="config_defaultLiveDisplayMode">0</integer>
+ 
+     <!-- These values should map to the true min and max
+          that the backend is capable of adjusting to. This

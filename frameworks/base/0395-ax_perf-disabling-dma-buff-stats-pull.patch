@@ -1,0 +1,33 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: rmp22 <195054967+rmp22@users.noreply.github.com>
+Date: Fri, 1 May 2026 06:29:14 +0800
+Subject: [PATCH] [ax_perf] disabling dma buff stats pull
+
+simpleperf shows high cpu usage caused by dma stats pull during app launch, we dont care about dma buf stats, only enable it on eng builds
+
+Change-Id: Ifa76e5d0cfbc552a8257b43450e332d49c9c3ad8
+
+diff --git a/services/core/java/com/android/server/stats/pull/StatsPullAtomService.java b/services/core/java/com/android/server/stats/pull/StatsPullAtomService.java
+index 426c651012aaab1bc6ef581e7dad7da8ebf9b506..c3c3df1e7cb106c5eccb790f16a4da662be53dda 100644
+--- a/services/core/java/com/android/server/stats/pull/StatsPullAtomService.java
++++ b/services/core/java/com/android/server/stats/pull/StatsPullAtomService.java
+@@ -2694,6 +2694,9 @@ public class StatsPullAtomService extends SystemService {
+     }
+ 
+     private void registerProcessDmabufMemory() {
++        if (!Build.IS_ENG) {
++            return;
++        }
+         int tagId = FrameworkStatsLog.PROCESS_DMABUF_MEMORY;
+         mStatsManager.setPullAtomCallback(
+                 tagId,
+@@ -2704,6 +2707,9 @@ public class StatsPullAtomService extends SystemService {
+     }
+ 
+     int pullProcessDmabufMemory(int atomTag, List<StatsEvent> pulledData) {
++        if (!Build.IS_ENG) {
++            return StatsManager.PULL_SKIP;
++        }
+         KernelAllocationStats.ProcessDmabuf[] procBufs =
+                 KernelAllocationStats.getDmabufAllocations();
+ 

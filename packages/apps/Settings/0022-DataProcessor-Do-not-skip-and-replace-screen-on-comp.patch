@@ -1,0 +1,33 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: minaripenguin <minaripenguin@users.noreply.github.com>
+Date: Thu, 8 May 2025 14:41:07 +0800
+Subject: [PATCH] DataProcessor: Do not skip and replace screen on component
+ with screen on time
+
+test: confirmed the screen on component does not show empty stat/s
+
+Change-Id: Ie4fa4cf77ea06d699317c2b6fedbd5005d04ab6f
+
+diff --git a/src/com/android/settings/fuelgauge/batteryusage/DataProcessor.java b/src/com/android/settings/fuelgauge/batteryusage/DataProcessor.java
+index ebe7996d335e56aaafc5fb87fe72d77de0d87ff0..a1ebbf82588ceb7f39a8a549010c44d26e112563 100644
+--- a/src/com/android/settings/fuelgauge/batteryusage/DataProcessor.java
++++ b/src/com/android/settings/fuelgauge/batteryusage/DataProcessor.java
+@@ -1446,18 +1446,6 @@ public final class DataProcessor {
+                                 currentEntry.mCachedUsageConsumePower,
+                                 nextEntry.mCachedUsageConsumePower);
+             }
+-            if (isSystemConsumer(selectedBatteryEntry.mConsumerType)
+-                    && selectedBatteryEntry.mDrainType == BatteryConsumer.POWER_COMPONENT_SCREEN) {
+-                // Replace Screen system component time with screen on time.
+-                foregroundUsageTimeInMs = slotScreenOnTime;
+-            }
+-            // Excludes entry since we don't have enough data to calculate.
+-            if (foregroundUsageTimeInMs == 0
+-                    && foregroundServiceUsageTimeInMs == 0
+-                    && backgroundUsageTimeInMs == 0
+-                    && consumePower == 0) {
+-                continue;
+-            }
+             // Forces refine the cumulative value since it may introduce deviation error since we
+             // will apply the interpolation arithmetic.
+             final float totalUsageTimeInMs =

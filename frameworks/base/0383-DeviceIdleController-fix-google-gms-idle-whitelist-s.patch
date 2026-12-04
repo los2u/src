@@ -1,0 +1,52 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: rmp22 <195054967+rmp22@users.noreply.github.com>
+Date: Tue, 10 Jun 2025 06:42:02 +0800
+Subject: [PATCH] DeviceIdleController: fix google gms idle whitelist security
+ exception
+
+06-09 01:31:05.679  3008  3050 E GmsReceiverSupport: com.google.android.gms requires <allow-in-power-save> exemption in /system/etc/sysconfig/google.xml for core device features to function.
+06-09 01:31:05.679  3008  3050 E GmsReceiverSupport: java.lang.SecurityException: No permission to change device idle whitelist: Neither user 10253 nor current process has android.permission.CHANGE_DEVICE_IDLE_TEMP_WHITELIST.
+06-09 01:31:05.679  3008  3050 E GmsReceiverSupport: 	at android.os.Parcel.createExceptionOrNull(Parcel.java:3261)
+06-09 01:31:05.679  3008  3050 E GmsReceiverSupport: 	at android.os.Parcel.createException(Parcel.java:3245)
+06-09 01:31:05.679  3008  3050 E GmsReceiverSupport: 	at android.os.Parcel.readException(Parcel.java:3228)
+06-09 01:31:05.679  3008  3050 E GmsReceiverSupport: 	at android.os.Parcel.readException(Parcel.java:3170)
+06-09 01:31:05.679  3008  3050 E GmsReceiverSupport: 	at android.os.IDeviceIdleController$Stub$Proxy.addPowerSaveTempWhitelistApp(IDeviceIdleController.java:793)
+06-09 01:31:05.679  3008  3050 E GmsReceiverSupport: 	at android.os.PowerExemptionManager.addToTemporaryAllowList(PowerExemptionManager.java:630)
+06-09 01:31:05.679  3008  3050 E GmsReceiverSupport: 	at android.os.PowerWhitelistManager.whitelistAppTemporarily(PowerWhitelistManager.java:481)
+06-09 01:31:05.679  3008  3050 E GmsReceiverSupport: 	at android.app.usage.UsageStatsManager.whitelistAppTemporarily(UsageStatsManager.java:1448)
+06-09 01:31:05.679  3008  3050 E GmsReceiverSupport: 	at axgs.a(:com.google.android.gms@252037035@25.20.37 (260400-766884605):147)
+06-09 01:31:05.679  3008  3050 E GmsReceiverSupport: 	at axgr.run(:com.google.android.gms@252037035@25.20.37 (260400-766884605):178)
+06-09 01:31:05.679  3008  3050 E GmsReceiverSupport: 	at ayjt.c(:com.google.android.gms@252037035@25.20.37 (260400-766884605):50)
+06-09 01:31:05.679  3008  3050 E GmsReceiverSupport: 	at ayjt.run(:com.google.android.gms@252037035@25.20.37 (260400-766884605):70)
+06-09 01:31:05.679  3008  3050 E GmsReceiverSupport: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1156)
+06-09 01:31:05.679  3008  3050 E GmsReceiverSupport: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:651)
+06-09 01:31:05.679  3008  3050 E GmsReceiverSupport: 	at ayph.run(:com.google.android.gms@252037035@25.20.37 (260400-766884605):8)
+06-09 01:31:05.679  3008  3050 E GmsReceiverSupport: 	at java.lang.Thread.run(Thread.java:1119)
+06-09 01:31:05.679  3008  3050 E GmsReceiverSupport: Caused by: android.os.RemoteException: Remote stack trace:
+06-09 01:31:05.679  3008  3050 E GmsReceiverSupport: 	at android.app.ContextImpl.enforce(ContextImpl.java:2471)
+06-09 01:31:05.679  3008  3050 E GmsReceiverSupport: 	at android.app.ContextImpl.enforceCallingOrSelfPermission(ContextImpl.java:2499)
+06-09 01:31:05.679  3008  3050 E GmsReceiverSupport: 	at com.android.server.DeviceIdleController.addPowerSaveTempAllowlistAppChecked(DeviceIdleController.java:3234)
+06-09 01:31:05.679  3008  3050 E GmsReceiverSupport: 	at com.android.server.DeviceIdleController$BinderService.addPowerSaveTempWhitelistApp(DeviceIdleController.java:2280)
+06-09 01:31:05.679  3008  3050 E GmsReceiverSupport: 	at android.os.IDeviceIdleController$Stub.onTransact(IDeviceIdleController.java:410)
+
+Change-Id: I93689cc35d6ac5d576365515494aea1ce871f2ab
+
+diff --git a/apex/jobscheduler/service/java/com/android/server/DeviceIdleController.java b/apex/jobscheduler/service/java/com/android/server/DeviceIdleController.java
+index 6fbbb5f42e427800fd33f634c860f034ac17d396..45f1217f6f598bb0fedfa1eb8672c60aec8adffa 100644
+--- a/apex/jobscheduler/service/java/com/android/server/DeviceIdleController.java
++++ b/apex/jobscheduler/service/java/com/android/server/DeviceIdleController.java
+@@ -3231,9 +3231,11 @@ public class DeviceIdleController extends SystemService
+     void addPowerSaveTempAllowlistAppChecked(String packageName, long duration,
+             int userId, @ReasonCode int reasonCode, @Nullable String reason)
+             throws RemoteException {
+-        getContext().enforceCallingOrSelfPermission(
+-                Manifest.permission.CHANGE_DEVICE_IDLE_TEMP_WHITELIST,
+-                "No permission to change device idle whitelist");
++        if (!packageName.equals("com.google.android.gms")) {
++            getContext().enforceCallingOrSelfPermission(
++                    Manifest.permission.CHANGE_DEVICE_IDLE_TEMP_WHITELIST,
++                    "No permission to change device idle whitelist");
++        }
+         final int callingUid = Binder.getCallingUid();
+         userId = ActivityManager.getService().handleIncomingUser(
+                 Binder.getCallingPid(),

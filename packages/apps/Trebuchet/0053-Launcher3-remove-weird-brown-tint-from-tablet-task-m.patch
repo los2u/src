@@ -1,0 +1,24 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: nift4 <nift4@protonmail.com>
+Date: Mon, 21 Aug 2023 18:25:43 +0200
+Subject: [PATCH] Launcher3: remove weird brown tint from tablet task menu
+
+It's a feature, but erm... it looks terrible.
+
+Change-Id: Ibdbdc49e28ed210cc0d3cc9c0bc97ffd05475b9b
+Signed-off-by: SahilSonar <sss.sonar2003@gmail.com>
+Signed-off-by: Saalim Quadri <danascape@gmail.com>
+
+diff --git a/quickstep/src/com/android/quickstep/views/TaskMenuViewWithArrow.kt b/quickstep/src/com/android/quickstep/views/TaskMenuViewWithArrow.kt
+index eb5a3e50ac880e887a0679f0de78eb48d6eb57eb..84d632b1fe8a778884f2d35b781b66913b2065f9 100644
+--- a/quickstep/src/com/android/quickstep/views/TaskMenuViewWithArrow.kt
++++ b/quickstep/src/com/android/quickstep/views/TaskMenuViewWithArrow.kt
+@@ -162,7 +162,7 @@ class TaskMenuViewWithArrow<T> : ArrowPopup<T> where T : RecentsViewContainer, T
+         this.alignedOptionIndex = alignedOptionIndex
+         this.onClosedCallback = onClosedCallback
+         if (!populateMenu()) return false
+-        addScrim()
++        // addScrim()
+         show()
+         return true
+     }

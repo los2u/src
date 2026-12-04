@@ -1,0 +1,43 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Kishore Kumar Nandigam <kishore.nandigam@oppo.com>
+Date: Wed, 19 Feb 2025 10:58:53 +0530
+Subject: [PATCH] Optimize code for performance
+
+Problem statement:
+Very unlikely to encounter ArrayIndexOutOfBoundsException on SparseIntArray.get()
+
+Solution:
+Optimize the redundant invocation and reduce ambiguity in recalculating the default value.
+
+Bug id: 395793343
+
+Change-Id: I56595090d2ab39bb723f63f7b708335f5e434d74
+
+diff --git a/services/core/java/com/android/server/appop/AppOpsUidStateTrackerImpl.java b/services/core/java/com/android/server/appop/AppOpsUidStateTrackerImpl.java
+index fa2e674d37c7a7108bb3ee1e1ef00d85042b1dac..5e679a8d9239b5c542097b86a0d8169ef30e4990 100644
+--- a/services/core/java/com/android/server/appop/AppOpsUidStateTrackerImpl.java
++++ b/services/core/java/com/android/server/appop/AppOpsUidStateTrackerImpl.java
+@@ -338,18 +338,16 @@ class AppOpsUidStateTrackerImpl implements AppOpsUidStateTracker {
+     }
+ 
+     private void commitUidPendingState(int uid) {
+-        int pendingUidState = mPendingUidStates.get(uid,
+-                mUidStates.get(uid, MIN_PRIORITY_UID_STATE));
+-        int pendingCapability = mPendingCapability.get(uid,
+-                mCapability.get(uid, PROCESS_CAPABILITY_NONE));
+-        boolean pendingAppWidgetVisible = mPendingAppWidgetVisible.get(uid,
+-                mAppWidgetVisible.get(uid, false));
+ 
+         int uidState = mUidStates.get(uid, MIN_PRIORITY_UID_STATE);
+         int capability = mCapability.get(uid, PROCESS_CAPABILITY_NONE);
+         boolean appWidgetVisible = mAppWidgetVisible.get(uid, false);
+ 
+-        boolean foregroundChange = uidState <= UID_STATE_MAX_LAST_NON_RESTRICTED
++        int pendingUidState = mPendingUidStates.get(uid,uidState);
++        int pendingCapability = mPendingCapability.get(uid,capability);
++        boolean pendingAppWidgetVisible = mPendingAppWidgetVisible.get(uid,appWidgetVisible);
++
++	boolean foregroundChange = uidState <= UID_STATE_MAX_LAST_NON_RESTRICTED
+                 != pendingUidState <= UID_STATE_MAX_LAST_NON_RESTRICTED
+                 || capability != pendingCapability
+                 || appWidgetVisible != pendingAppWidgetVisible;

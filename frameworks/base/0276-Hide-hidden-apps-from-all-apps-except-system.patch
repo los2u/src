@@ -1,0 +1,112 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Oliver Scott <olivercscott@gmail.com>
+Date: Mon, 10 Apr 2023 12:35:40 -0400
+Subject: [PATCH] Hide hidden apps from all apps except system
+
+Only generate package info for MATCH_UNINSTALLED_PACKAGES if
+calling UID is a system application.
+
+Also includes squashed change:
+
+Author: Wang Han <wanghan1995315@gmail.com>
+Date:   Tue Aug 29 15:21:14 2023 +0000
+
+    fixup! Hide hidden apps from all apps except system
+
+     * getSettingBase() actually calls getSettingLPr(), which returns null
+       for ROOT_UID. So if an application is using root permission when
+       calling package manager api such as getInstalledPackages(), a
+       crash will occur. Fix this by exposing hidden apps to caller with
+       root uid, as hiding everything to root is meaningless.
+
+    Fixes: https://review.calyxos.org/c/CalyxOS/platform_frameworks_base/+/16571
+    Change-Id: Ifd7c28cd987b3388de2063fa9bc07824cf01da2b
+
+[someone5678]
+* Move to shouldFilterApplication to deals with more cases
+* Don't check filterUninstall
+* Check if the target and caller are the same application
+* Check if the caller is the current default launcher
+* Check if the caller is system, root, shell, or system app
+
+Issue: calyxos#1107
+Change-Id: I8caa9030f4ff44babda5a778d0e0d6849e1e4d1b
+Signed-off-by: someone5678 <59456192+someone5678@users.noreply.github.com>
+Signed-off-by: Saikrishna1504 <saikrishna26918@gmail.com>
+
+diff --git a/services/core/java/com/android/server/pm/ComputerEngine.java b/services/core/java/com/android/server/pm/ComputerEngine.java
+index 529d424786cb9b9e2347d6a37be8521cdf4a5f98..71fd1c54ba8313a4fd141e185a63e3bca7bf058f 100644
+--- a/services/core/java/com/android/server/pm/ComputerEngine.java
++++ b/services/core/java/com/android/server/pm/ComputerEngine.java
+@@ -2563,6 +2563,61 @@ public class ComputerEngine implements Computer {
+         }
+     }
+ 
++    private static boolean isBootCompleted() {
++        return android.os.SystemProperties.getBoolean("sys.boot_completed", false);
++    }
++
++    /**
++     * Returns whether caller is home.
++     */
++    private final boolean isCallerHome(int callingUid, int userId) {
++        final String home = mDefaultAppProvider.getDefaultHome(userId);
++        if (home == null) return false;
++        return isCallerSameApp(home, callingUid);
++    }
++
++    /**
++     * Returns whether caller is system, root, shell, or updated system app.
++     */
++    private final boolean isCallerSystem(int callingUid) {
++        if (isSystemOrRootOrShell(callingUid)) {
++            return true;
++        }
++        final SettingBase callingPs = mSettings.getSettingBase(UserHandle.getAppId(callingUid));
++        if (callingPs == null) return false;
++        final int callingFlags = callingPs.getFlags();
++        if (((callingFlags & ApplicationInfo.FLAG_SYSTEM) == ApplicationInfo.FLAG_SYSTEM)
++                || ((callingFlags & ApplicationInfo.FLAG_UPDATED_SYSTEM_APP)
++                        == ApplicationInfo.FLAG_UPDATED_SYSTEM_APP)) {
++            return true;
++        }
++        return false;
++    }
++
++    private final boolean shouldFilterApplicationCustom(
++            @Nullable PackageStateInternal ps, int callingUid, int userId) {
++        if (!isBootCompleted()) return false;
++        if (ps == null) return false;
++
++        final String packageName = ps.getPackageName();
++        if (packageName == null) return false;
++
++        // if the target and caller are the same application, skip
++        if (isCallerSameApp(packageName, callingUid)
++                // if the caller is system, root, shell, or updated system app, skip
++                || isCallerSystem(callingUid)
++                // if the caller is the current default home, skip
++                || isCallerHome(callingUid, userId)) {
++            return false;
++        }
++        // if the target is hidden app, do filter
++        if (ps.getUserStateOrDefault(userId).isHidden()) {
++            return true;
++        }
++
++        return false;
++    }
++
+     /**
+      * Returns whether or not access to the application should be filtered.
+      * <p>
+@@ -2590,6 +2645,9 @@ public class ComputerEngine implements Computer {
+         final boolean callerIsInstantApp = instantAppPkgName != null;
+         final boolean packageArchivedForUser = ps != null && PackageArchiver.isArchived(
+                 ps.getUserStateOrDefault(userId));
++        if (shouldFilterApplicationCustom(ps, callingUid, userId)) {
++            return true;
++        }
+         // Don't treat hiddenUntilInstalled as an uninstalled state, phone app needs to access
+         // these hidden application details to customize carrier apps. Also, allowing the system
+         // caller accessing to application across users.

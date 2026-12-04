@@ -1,0 +1,24 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: c_jyuan <yuanjiao@codeaurora.org>
+Date: Thu, 21 Sep 2023 14:16:50 +0800
+Subject: [PATCH] BackupRestoreConfirmation: Add missing STORAGE_INTERNAL
+ permission for BackupRestoreConfirmation
+
+BackupRestoreConfirmation acitivity does not show 'allow' button, because
+'getPasswordType' func check "Manifest.permission.STORAGE_INTERNAL",
+so add missing STORAGE_INTERNAL permission.
+
+Change-Id: Ica631b7edd2529e52d6661cef6ee6e468f1f38ed
+
+diff --git a/packages/BackupRestoreConfirmation/AndroidManifest.xml b/packages/BackupRestoreConfirmation/AndroidManifest.xml
+index fee46576d588dfcbac9e6d00d4b45cc72b0acf32..0ed7203b341cedccb812dec44048bd229c5fd08d 100644
+--- a/packages/BackupRestoreConfirmation/AndroidManifest.xml
++++ b/packages/BackupRestoreConfirmation/AndroidManifest.xml
+@@ -21,6 +21,7 @@
+ 
+     <uses-permission android:name="android.permission.BACKUP" />
+     <uses-permission android:name="android.permission.CRYPT_KEEPER" />
++    <uses-permission android:name="android.permission.STORAGE_INTERNAL"/>
+ 
+     <application android:allowClearUserData="false"
+                  android:allowBackup="false"

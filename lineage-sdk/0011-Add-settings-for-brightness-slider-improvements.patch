@@ -1,0 +1,33 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Pranav Vashi <neobuddy89@gmail.com>
+Date: Thu, 6 Jan 2022 22:49:52 +0530
+Subject: [PATCH] Add settings for brightness slider improvements
+
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+
+diff --git a/sdk/src/java/lineageos/providers/LineageSettings.java b/sdk/src/java/lineageos/providers/LineageSettings.java
+index 9fe5cb41d06ba46ed3647609c21d338d4974079e..9884e6778e22e559574a98b7133298f93bb3534e 100644
+--- a/sdk/src/java/lineageos/providers/LineageSettings.java
++++ b/sdk/src/java/lineageos/providers/LineageSettings.java
+@@ -1738,7 +1738,7 @@ public final class LineageSettings {
+ 
+         /** @hide */
+         public static final Validator QS_SHOW_BRIGHTNESS_SLIDER_VALIDATOR =
+-                new InclusiveIntegerRangeValidator(0, 2);
++                new InclusiveIntegerRangeValidator(0, 3);
+ 
+         /**
+          * Whether or not volume button music controls should be enabled to seek media tracks
+@@ -2717,6 +2717,12 @@ public final class LineageSettings {
+          */
+         public static final String QS_SHOW_BRIGHTNESS_SLIDER = "qs_show_brightness_slider";
+ 
++        /**
++         * Whether to show the brightness slider in quick settings panel.
++         * 0 = Top, 1 = Bottom
++         */
++        public static final String QS_BRIGHTNESS_SLIDER_POSITION = "qs_brightness_slider_position";
++
+         /**
+          * Whether to show the auto brightness icon in quick settings panel.
+          * @hide

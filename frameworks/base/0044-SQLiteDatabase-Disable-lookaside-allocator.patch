@@ -1,0 +1,21 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: minaripenguin <minaripenguin@users.noreply.github.com>
+Date: Wed, 24 Sep 2025 19:17:43 +0800
+Subject: [PATCH] SQLiteDatabase: Disable lookaside allocator
+
+
+diff --git a/core/java/android/database/sqlite/SQLiteDatabase.java b/core/java/android/database/sqlite/SQLiteDatabase.java
+index 8bff624451e75e98a472be969346330c689e10b3..6c318b593a438b375b81868f6e17fb85023628e6 100644
+--- a/core/java/android/database/sqlite/SQLiteDatabase.java
++++ b/core/java/android/database/sqlite/SQLiteDatabase.java
+@@ -496,10 +496,8 @@ public final class SQLiteDatabase extends SQLiteClosable {
+         mConfigurationLocked.lookasideSlotCount = lookasideSlotCount;
+ 
+         // Disable lookaside allocator on low-RAM devices
+-        if (ActivityManager.isLowRamDeviceStatic()) {
+             mConfigurationLocked.lookasideSlotCount = 0;
+             mConfigurationLocked.lookasideSlotSize = 0;
+-        }
+         long effectiveTimeoutMs = Long.MAX_VALUE;
+         // Never close idle connections for in-memory databases
+         if (!mConfigurationLocked.isInMemoryDb()) {

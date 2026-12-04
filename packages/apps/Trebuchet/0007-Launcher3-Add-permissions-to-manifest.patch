@@ -1,0 +1,40 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: 1582130940 <19632674+1582130940@users.noreply.github.com>
+Date: Fri, 22 Nov 2024 10:37:15 +0800
+Subject: [PATCH] Launcher3: Add permissions to manifest
+
+* Add ACCESS_SURFACE_FLINGER permission to manifest
+tejasvp25 <tejasvp25@gmail.com>
+
+* Add REGISTER_STATS_PULL_ATOM permission
+minaripenguin <minaripenguin@users.noreply.github.com>
+
+Co-authored-by: tejasvp25 <tejasvp25@gmail.com>
+Co-authored-by: minaripenguin <minaripenguin@users.noreply.github.com>
+
+diff --git a/AndroidManifest-common.xml b/AndroidManifest-common.xml
+index 99cece45bbee87f5b6dd1b0cdbcc1345a111abb1..316df799acdd6a7544670b2001f254fc5766ee1c 100644
+--- a/AndroidManifest-common.xml
++++ b/AndroidManifest-common.xml
+@@ -41,7 +41,9 @@
+     <uses-permission android:name="android.permission.READ_DEVICE_CONFIG" />
+     <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
+     <uses-permission android:name="android.permission.VIBRATE"/>
++    <uses-permission android:name="android.permission.REGISTER_STATS_PULL_ATOM"/>
+     <!-- for rotating surface by arbitrary degree -->
++    <uses-permission android:name="android.permission.ACCESS_SURFACE_FLINGER" />
+     <uses-permission android:name="android.permission.ROTATE_SURFACE_FLINGER" />
+     <uses-permission android:name="android.permission.WAKEUP_SURFACE_FLINGER" />
+     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+diff --git a/quickstep/AndroidManifest.xml b/quickstep/AndroidManifest.xml
+index 7b7380ffefed1ac92a3d82ee7e4881440b357166..6e9f6b9641b4fdbd78442f4520406eff915d571a 100644
+--- a/quickstep/AndroidManifest.xml
++++ b/quickstep/AndroidManifest.xml
+@@ -40,6 +40,7 @@
+     <uses-permission android:name="android.permission.MONITOR_INPUT"/>
+     <uses-permission android:name="android.permission.ALLOW_SLIPPERY_TOUCHES"/>
+     <uses-permission android:name="android.permission.ACCESS_SHORTCUTS"/>
++    <uses-permission android:name="android.permission.REGISTER_STATS_PULL_ATOM"/>
+ 
+     <uses-permission android:name="android.permission.SYSTEM_APPLICATION_OVERLAY" />
+ 

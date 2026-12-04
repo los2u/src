@@ -1,0 +1,20 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Pranav Vashi <neobuddy89@gmail.com>
+Date: Sat, 8 Oct 2022 09:36:59 +0530
+Subject: [PATCH] sepolicy: Allow permissive in recovery on user builds
+
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+
+diff --git a/build/soong/policy.go b/build/soong/policy.go
+index 8bdf01bd3f35589c31a430754578664ae0660406..6d9fab3ffbf066acc32f485fec0e61bea60128df 100644
+--- a/build/soong/policy.go
++++ b/build/soong/policy.go
+@@ -531,7 +531,7 @@ func (c *policyBinary) GenerateAndroidBuildActions(ctx android.ModuleContext) {
+ 	rule.Temporary(bin)
+ 
+ 	// permissive check is performed only in user build (not debuggable).
+-	if !ctx.Config().Debuggable() {
++	if !ctx.Config().Debuggable() && !ctx.InstallInRoot() {
+ 		permissiveDomains := pathForModuleOut(ctx, c.stem()+"_permissive")
+ 		cmd := rule.Command().BuiltTool("sepolicy-analyze").
+ 			Input(bin).

@@ -1,0 +1,22 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Akash <akashniki@gmail.com>
+Date: Fri, 4 Apr 2025 22:59:39 +0800
+Subject: [PATCH] ui: Disable sandbox
+
+AOSP compiler seems to ignore it anyhow. Disabling it silences the following warning:
+
+**Build sandboxing disabled due to nsjail error.**
+
+diff --git a/ui/build/sandbox_linux.go b/ui/build/sandbox_linux.go
+index 1edbe21210139c7c579e771f80e8e66e767dd2d0..74e4b2e97ff85fc90bbb773d5ce7223945132e9e 100644
+--- a/ui/build/sandbox_linux.go
++++ b/ui/build/sandbox_linux.go
+@@ -34,7 +34,7 @@ type Sandbox struct {
+ var (
+ 	noSandbox    = Sandbox{}
+ 	basicSandbox = Sandbox{
+-		Enabled: true,
++		Enabled: false,
+ 	}
+ 
+ 	dumpvarsSandbox = basicSandbox

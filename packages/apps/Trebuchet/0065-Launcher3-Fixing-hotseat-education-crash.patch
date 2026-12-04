@@ -1,0 +1,20 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: rmp22 <195054967+rmp22@users.noreply.github.com>
+Date: Wed, 4 Mar 2026 11:58:21 +0800
+Subject: [PATCH] Launcher3: Fixing hotseat education crash
+
+Change-Id: Ic285bfb910f6d03269713b51ac17db75ff99ecdc
+
+diff --git a/quickstep/src/com/android/launcher3/hybridhotseat/HotseatEduController.java b/quickstep/src/com/android/launcher3/hybridhotseat/HotseatEduController.java
+index 625cd8dc71ef5c2d8047a5b77012fbc69fdc1212..9bd81d207759eb9d045b8368543c6649cab1ade6 100644
+--- a/quickstep/src/com/android/launcher3/hybridhotseat/HotseatEduController.java
++++ b/quickstep/src/com/android/launcher3/hybridhotseat/HotseatEduController.java
+@@ -161,7 +161,7 @@ public class HotseatEduController {
+             return v != null && v.getTag() != null && ((ItemInfo) v.getTag()).container
+                     != LauncherSettings.Favorites.CONTAINER_HOTSEAT_PREDICTION;
+         });
+-        boolean canMigrateToFirstPage = cellLayout.makeSpaceForHotseatMigration(false);
++        boolean canMigrateToFirstPage = cellLayout != null && cellLayout.makeSpaceForHotseatMigration(false);
+         if (requiresMigration && canMigrateToFirstPage) {
+             showDialog();
+         } else {

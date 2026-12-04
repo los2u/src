@@ -1,0 +1,28 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: minaripenguin <minaripenguin@users.noreply.github.com>
+Date: Sat, 10 May 2025 00:28:06 +0800
+Subject: [PATCH] WallpaperManager: Switch to WEBP_LOSSY
+
+
+diff --git a/core/java/android/app/WallpaperManager.java b/core/java/android/app/WallpaperManager.java
+index 89e25e7d1b4f37b76edce334fec4165ca1844217..250c370e0593c31eb125a30a613aedb05eff992e 100644
+--- a/core/java/android/app/WallpaperManager.java
++++ b/core/java/android/app/WallpaperManager.java
+@@ -2419,7 +2419,7 @@ public class WallpaperManager {
+                 FileOutputStream fos = null;
+                 try {
+                     fos = new ParcelFileDescriptor.AutoCloseOutputStream(fd);
+-                    fullImage.compress(Bitmap.CompressFormat.PNG, 90, fos);
++                    fullImage.compress(Bitmap.CompressFormat.WEBP_LOSSY, 90, fos);
+                     fos.close();
+                     completion.waitForCompletion();
+                 } finally {
+@@ -2478,7 +2478,7 @@ public class WallpaperManager {
+                 FileOutputStream fos = null;
+                 try {
+                     fos = new ParcelFileDescriptor.AutoCloseOutputStream(fd);
+-                    fullImage.compress(Bitmap.CompressFormat.PNG, 90, fos);
++                    fullImage.compress(Bitmap.CompressFormat.WEBP_LOSSY, 90, fos);
+                     fos.close();
+                     completion.waitForCompletion();
+                 } finally {

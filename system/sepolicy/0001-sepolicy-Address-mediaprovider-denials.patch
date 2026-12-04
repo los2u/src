@@ -1,0 +1,114 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: minaripenguin <minaripenguin@users.noreply.github.com>
+Date: Wed, 30 Nov 2022 13:05:09 +0800
+Subject: [PATCH] sepolicy: Address mediaprovider denials
+
+11-30 12:18:52.123 13239 13239 W RenderThread: type=1400 audit(0.0:1550): avc: denied { search } for name="com.android.providers.media.module" dev="dm-14" ino=226771 scontext=u:r:mediaprovider:s0:c512,c768 tcontext=u:object_r:privapp_data_file:s0:c44,c257,c512,c768 tclass=dir permissive=0 app=com.android.providers.media.module
+11-30 12:18:52.129 13239 13297 E libEGL  : error creating cache file /data/user_de/0/com.android.providers.media.module/code_cache/com.android.opengl.shaders_cache: Permission denied (13)
+
+Signed-off-by: minaripenguin <minaripenguin@users.noreply.github.com>
+
+diff --git a/prebuilts/api/202404/private/mediaprovider.te b/prebuilts/api/202404/private/mediaprovider.te
+index 545d9eae53b52669941319a76c99436427a368d3..c757def997210dae5dcb17a2bd797c7ad006e9aa 100644
+--- a/prebuilts/api/202404/private/mediaprovider.te
++++ b/prebuilts/api/202404/private/mediaprovider.te
+@@ -12,6 +12,8 @@ net_domain(mediaprovider)
+ # DownloadProvider uses /cache.
+ allow mediaprovider cache_file:dir create_dir_perms;
+ allow mediaprovider cache_file:file create_file_perms;
++allow mediaprovider privapp_data_file:dir create_dir_perms;
++allow mediaprovider privapp_data_file:file create_file_perms;
+ # /cache is a symlink to /data/cache on some devices. Allow reading the link.
+ allow mediaprovider cache_file:lnk_file r_file_perms;
+ # mediaprovider searches through /cache looking for orphans
+diff --git a/prebuilts/api/29.0/private/mediaprovider.te b/prebuilts/api/29.0/private/mediaprovider.te
+index 30d3fe0fe22cb4a7dc23df3b2573599575341941..512519c9ee9f5f117900a7d320e481780bcf59a6 100644
+--- a/prebuilts/api/29.0/private/mediaprovider.te
++++ b/prebuilts/api/29.0/private/mediaprovider.te
+@@ -12,6 +12,8 @@ net_domain(mediaprovider)
+ # DownloadProvider uses /cache.
+ allow mediaprovider cache_file:dir create_dir_perms;
+ allow mediaprovider cache_file:file create_file_perms;
++allow mediaprovider privapp_data_file:dir create_dir_perms;
++allow mediaprovider privapp_data_file:file create_file_perms;
+ # /cache is a symlink to /data/cache on some devices. Allow reading the link.
+ allow mediaprovider cache_file:lnk_file r_file_perms;
+ # mediaprovider searches through /cache looking for orphans
+diff --git a/prebuilts/api/30.0/private/mediaprovider.te b/prebuilts/api/30.0/private/mediaprovider.te
+index 249fee17931959f02a1f0f882840a2cdaa498c8e..ffe5546d1627b0b102fde7b7253f7dff6295e92b 100644
+--- a/prebuilts/api/30.0/private/mediaprovider.te
++++ b/prebuilts/api/30.0/private/mediaprovider.te
+@@ -12,6 +12,8 @@ net_domain(mediaprovider)
+ # DownloadProvider uses /cache.
+ allow mediaprovider cache_file:dir create_dir_perms;
+ allow mediaprovider cache_file:file create_file_perms;
++allow mediaprovider privapp_data_file:dir create_dir_perms;
++allow mediaprovider privapp_data_file:file create_file_perms;
+ # /cache is a symlink to /data/cache on some devices. Allow reading the link.
+ allow mediaprovider cache_file:lnk_file r_file_perms;
+ # mediaprovider searches through /cache looking for orphans
+diff --git a/prebuilts/api/31.0/private/mediaprovider.te b/prebuilts/api/31.0/private/mediaprovider.te
+index 78bbdb06463975b04037ea0089b1680b6a2f4a9f..ee8e7aa812ec8720f6983422a5924645bbb9da61 100644
+--- a/prebuilts/api/31.0/private/mediaprovider.te
++++ b/prebuilts/api/31.0/private/mediaprovider.te
+@@ -12,6 +12,8 @@ net_domain(mediaprovider)
+ # DownloadProvider uses /cache.
+ allow mediaprovider cache_file:dir create_dir_perms;
+ allow mediaprovider cache_file:file create_file_perms;
++allow mediaprovider privapp_data_file:dir create_dir_perms;
++allow mediaprovider privapp_data_file:file create_file_perms;
+ # /cache is a symlink to /data/cache on some devices. Allow reading the link.
+ allow mediaprovider cache_file:lnk_file r_file_perms;
+ # mediaprovider searches through /cache looking for orphans
+diff --git a/prebuilts/api/32.0/private/mediaprovider.te b/prebuilts/api/32.0/private/mediaprovider.te
+index 78bbdb06463975b04037ea0089b1680b6a2f4a9f..ee8e7aa812ec8720f6983422a5924645bbb9da61 100644
+--- a/prebuilts/api/32.0/private/mediaprovider.te
++++ b/prebuilts/api/32.0/private/mediaprovider.te
+@@ -12,6 +12,8 @@ net_domain(mediaprovider)
+ # DownloadProvider uses /cache.
+ allow mediaprovider cache_file:dir create_dir_perms;
+ allow mediaprovider cache_file:file create_file_perms;
++allow mediaprovider privapp_data_file:dir create_dir_perms;
++allow mediaprovider privapp_data_file:file create_file_perms;
+ # /cache is a symlink to /data/cache on some devices. Allow reading the link.
+ allow mediaprovider cache_file:lnk_file r_file_perms;
+ # mediaprovider searches through /cache looking for orphans
+diff --git a/prebuilts/api/33.0/private/mediaprovider.te b/prebuilts/api/33.0/private/mediaprovider.te
+index 545d9eae53b52669941319a76c99436427a368d3..c757def997210dae5dcb17a2bd797c7ad006e9aa 100644
+--- a/prebuilts/api/33.0/private/mediaprovider.te
++++ b/prebuilts/api/33.0/private/mediaprovider.te
+@@ -12,6 +12,8 @@ net_domain(mediaprovider)
+ # DownloadProvider uses /cache.
+ allow mediaprovider cache_file:dir create_dir_perms;
+ allow mediaprovider cache_file:file create_file_perms;
++allow mediaprovider privapp_data_file:dir create_dir_perms;
++allow mediaprovider privapp_data_file:file create_file_perms;
+ # /cache is a symlink to /data/cache on some devices. Allow reading the link.
+ allow mediaprovider cache_file:lnk_file r_file_perms;
+ # mediaprovider searches through /cache looking for orphans
+diff --git a/prebuilts/api/34.0/private/mediaprovider.te b/prebuilts/api/34.0/private/mediaprovider.te
+index 545d9eae53b52669941319a76c99436427a368d3..c757def997210dae5dcb17a2bd797c7ad006e9aa 100644
+--- a/prebuilts/api/34.0/private/mediaprovider.te
++++ b/prebuilts/api/34.0/private/mediaprovider.te
+@@ -12,6 +12,8 @@ net_domain(mediaprovider)
+ # DownloadProvider uses /cache.
+ allow mediaprovider cache_file:dir create_dir_perms;
+ allow mediaprovider cache_file:file create_file_perms;
++allow mediaprovider privapp_data_file:dir create_dir_perms;
++allow mediaprovider privapp_data_file:file create_file_perms;
+ # /cache is a symlink to /data/cache on some devices. Allow reading the link.
+ allow mediaprovider cache_file:lnk_file r_file_perms;
+ # mediaprovider searches through /cache looking for orphans
+diff --git a/private/mediaprovider.te b/private/mediaprovider.te
+index 545d9eae53b52669941319a76c99436427a368d3..c757def997210dae5dcb17a2bd797c7ad006e9aa 100644
+--- a/private/mediaprovider.te
++++ b/private/mediaprovider.te
+@@ -12,6 +12,8 @@ net_domain(mediaprovider)
+ # DownloadProvider uses /cache.
+ allow mediaprovider cache_file:dir create_dir_perms;
+ allow mediaprovider cache_file:file create_file_perms;
++allow mediaprovider privapp_data_file:dir create_dir_perms;
++allow mediaprovider privapp_data_file:file create_file_perms;
+ # /cache is a symlink to /data/cache on some devices. Allow reading the link.
+ allow mediaprovider cache_file:lnk_file r_file_perms;
+ # mediaprovider searches through /cache looking for orphans

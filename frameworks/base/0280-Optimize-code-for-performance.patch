@@ -1,0 +1,34 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: lijilou <lijilou@xiaomi.corp-partner.google.com>
+Date: Fri, 28 Feb 2025 19:26:51 +0800
+Subject: [PATCH] Optimize code for performance
+
+Reduce the scope of the WMS global lock.
+
+Bug: none
+Flag: EXEMPT minor optimization
+Google: 3517250
+Change-Id: I3333e9fdedb43e756a427c34588287f61ab7adc3
+
+diff --git a/services/core/java/com/android/server/wm/DisplayWindowListenerController.java b/services/core/java/com/android/server/wm/DisplayWindowListenerController.java
+index fa7a99d55896d5361f034841636930a0dd84c107..d90fff229cd9c122bcf39d7911ad1a58d2f1bb44 100644
+--- a/services/core/java/com/android/server/wm/DisplayWindowListenerController.java
++++ b/services/core/java/com/android/server/wm/DisplayWindowListenerController.java
+@@ -40,14 +40,14 @@ class DisplayWindowListenerController {
+     }
+ 
+     int[] registerListener(IDisplayWindowListener listener) {
++        mDisplayListeners.register(listener);
++        final IntArray displayIds = new IntArray();
+         synchronized (mService.mGlobalLock) {
+-            mDisplayListeners.register(listener);
+-            final IntArray displayIds = new IntArray();
+             mService.mAtmService.mRootWindowContainer.forAllDisplays((displayContent) -> {
+                 displayIds.add(displayContent.mDisplayId);
+             });
+-            return displayIds.toArray();
+         }
++        return displayIds.toArray();
+     }
+ 
+     void unregisterListener(IDisplayWindowListener listener) {

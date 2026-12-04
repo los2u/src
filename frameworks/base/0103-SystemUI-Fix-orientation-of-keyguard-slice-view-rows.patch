@@ -1,0 +1,22 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Dmitry Muhomor <muhomor.dmitry@gmail.com>
+Date: Fri, 9 May 2025 20:04:51 +0800
+Subject: [PATCH] SystemUI: Fix orientation of keyguard slice view rows
+
+This bug led to alarm and DND lockscreen info being misplaced.
+
+Change-Id: Ic092bbb65dda08c4d02f023df49854d29ac43857
+
+diff --git a/packages/SystemUI/res-keyguard/layout/keyguard_slice_view.xml b/packages/SystemUI/res-keyguard/layout/keyguard_slice_view.xml
+index 44bec0df1ef574f36dd549607ce60e81d90cbba6..90b608dfb916ff156f06b414e4a8744418694d92 100644
+--- a/packages/SystemUI/res-keyguard/layout/keyguard_slice_view.xml
++++ b/packages/SystemUI/res-keyguard/layout/keyguard_slice_view.xml
+@@ -37,7 +37,7 @@
+               android:id="@+id/row"
+               android:layout_width="match_parent"
+               android:layout_height="wrap_content"
+-              android:orientation="horizontal"
++              android:orientation="vertical"
+               android:gravity="start"
+     />
+ </com.android.keyguard.KeyguardSliceView>

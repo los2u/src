@@ -1,0 +1,80 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: inthewaves <inthewaves@pm.me>
+Date: Sat, 4 Apr 2026 06:50:01 -0700
+Subject: [PATCH] allapps: make the search bar closer to sheet handle
+
+Prior to this, the search bar's top margin was determined by insets.top which originates from
+SystemWindowManagerProxy.normalizeWindowInsets. This roughly calculates insets.top as
+
+    max(statusBars.top, android:dimen/status_bar_height_portrait, displayCutout.top)
+
+which would explain a difference in the search bar margin between Pixel tablet and Pixels with a
+camera cutout.
+
+The insets propagation:
+
+```
+LauncherRootView.onApplyWindowInsets(WindowInsets)
+    -> updateInsets(insets)
+       -> WindowManagerProxy.normalizeWindowInsets(context, oldInsets, mTempRect)
+          // mTempRect.top = max(statusBars.top, status_bar_height_portrait, displayCutout.top)
+       -> handleSystemWindowInsets(mTempRect)
+          -> DeviceProfile.updateInsets(mTempRect)     // mInsets.set(mTempRect)
+          -> LauncherRootView.setInsets(mTempRect)
+             // LauncherRootView extends InsettableFrameLayout
+             -> super.setInsets(mTempRect)
+                // InsettableFrameLayout.setInsets: iterates children
+                -> setFrameLayoutChildInsets(child, insets, mInsets)
+                   // DragLayer extends InsettableFrameLayout so setFrameLayoutChildInsets calls
+                   // child.setInsets(insets)
+                   |
+                   v
+                DragLayer.setInsets(insets)  [inherited from InsettableFrameLayout]
+                   // No override. InsettableFrameLayout.setInsets iterates children
+                   -> setFrameLayoutChildInsets(child, insets, mInsets)
+                      |
+                      v
+                   ActivityAllAppsContainerView.setInsets(insets)
+                      // implements Insettable, so setFrameLayoutChildInsets calls setInsets
+                      +-> setPadding(..., grid.allAppsPadding.top, ...)
+                      |     // grid.allAppsPadding.top = mInsets.top (when shouldShowAllAppsOnSheet)
+                      |
+                      +-> InsettableFrameLayout.dispatchInsets(this, insets)
+                            // static method, iterates this view's children
+                            // insets object is UNCHANGED -- still has original .top
+                            |
+                            |  // AppsSearchContainerLayout is child of ActivityAllAppsContainerView
+                            v  // since isSearchBarFloating is false
+                         AppsSearchContainerLayout.setInsets(insets)
+                            -> mlp.topMargin = insets.top
+                            // == max(statusBars.top, status_bar_height_portrait, displayCutout.top)
+```
+
+It doesn't make much sense to me to have the search bar's top margin tied to the status bar /
+display cutout size, especially when the search bar is on a bottom sheet. NexusLauncher uses the
+bottom sheet handle area as the margin. This makes the search bar align nicely with the handle area.
+
+diff --git a/src/com/android/launcher3/allapps/search/AppsSearchContainerLayout.java b/src/com/android/launcher3/allapps/search/AppsSearchContainerLayout.java
+index 36de59c32e7c110ffaafbddf9e0aff0cee684297..f8a5be51cde14e99d63b1b705a320d228ac8c600 100644
+--- a/src/com/android/launcher3/allapps/search/AppsSearchContainerLayout.java
++++ b/src/com/android/launcher3/allapps/search/AppsSearchContainerLayout.java
+@@ -196,7 +196,18 @@ public class AppsSearchContainerLayout extends ExtendedEditText
+     @Override
+     public void setInsets(Rect insets) {
+         MarginLayoutParams mlp = (MarginLayoutParams) getLayoutParams();
+-        mlp.topMargin = insets.top;
++        DeviceProfile dp = mLauncher.getDeviceProfile();
++        if (dp.shouldShowAllAppsOnSheet()) {
++            // Use bottom_sheet_handle_area_height instead which is what NexusLauncher's
++            // UniversalSearchInputView does. This puts it closer to the bottom sheet handle, as it
++            // makes it flush against the handle area.
++            mlp.topMargin = getResources().getDimensionPixelSize(
++                    R.dimen.bottom_sheet_handle_area_height);
++        } else {
++            // insets.top originates from SystemWindowManagerProxy.normalizeWindowInsets:
++            // max(statusBars.top, android:dimen/status_bar_height_portrait, displayCutout.top)
++            mlp.topMargin = insets.top;
++        }
+         requestLayout();
+     }
+ 

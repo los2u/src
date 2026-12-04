@@ -1,0 +1,64 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: minaripenguin <minaripenguin@users.noreply.github.com>
+Date: Fri, 22 Nov 2024 10:43:55 +0800
+Subject: [PATCH] Launcher3: Remove launcher roboelectric test
+
+Signed-off-by: minaripenguin <minaripenguin@users.noreply.github.com>
+
+diff --git a/tests/Android.bp b/tests/Android.bp
+index 3f89bb7fd3fc344c8f04471569cef2db92aac13b..343ef62d4a8167046c55b13a825dee331613da54 100644
+--- a/tests/Android.bp
++++ b/tests/Android.bp
+@@ -193,52 +193,3 @@ filegroup {
+         "src/**/RoboApiWrapper.kt",
+     ],
+ }
+-
+-android_robolectric_test {
+-    enabled: true,
+-    name: "Launcher3RoboTests",
+-    srcs: [
+-        ":launcher3-robo-src",
+-        ":launcher-testing-helpers-robo",
+-    ],
+-    exclude_srcs: [
+-        //"src/com/android/launcher3/util/CellContentDimensionsTest.kt", // Failing - b/316553889
+-
+-        // requires modification to work with inline mock maker
+-        "src/com/android/launcher3/util/rule/StaticMockitoRule.java",
+-    ],
+-    java_resource_dirs: ["config"],
+-    static_libs: [
+-        "flag-junit-base",
+-        "flag-junit",
+-        "com_android_launcher3_flags_lib",
+-        "com_android_wm_shell_flags_lib",
+-        "androidx.test.uiautomator_uiautomator",
+-        "androidx.core_core-animation-testing",
+-        "androidx.test.ext.junit",
+-        "androidx.test.espresso.core",
+-        "androidx.test.espresso.contrib",
+-        "androidx.test.espresso.intents",
+-        "androidx.test.rules",
+-        "uiautomator-helpers",
+-        "inline-mockito-robolectric-prebuilt",
+-        "mockito-kotlin-nodeps",
+-        "platform-parametric-runner-lib",
+-        "platform-test-rules-deviceless",
+-        "testables",
+-        "Launcher3TestResources",
+-        "SystemUISharedLib",
+-        "launcher-testing-shared",
+-        "android.appwidget.flags-aconfig-java",
+-    ],
+-    libs: [
+-        "android.test.runner.stubs.system",
+-        "android.test.base.stubs.system",
+-        "android.test.mock.stubs.system",
+-        "truth",
+-    ],
+-    instrumentation_for: "Trebuchet",
+-    plugins: ["dagger2-compiler"],
+-    upstream: true,
+-    strict_mode: false,
+-}

@@ -1,0 +1,37 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Danny Lin <danny@kdrag0n.dev>
+Date: Wed, 13 Nov 2024 15:14:42 +0800
+Subject: [PATCH] SystemUI: Use new privacy indicators for location
+
+Android has had location indicators for a while, but let's use the new
+privacy indicator infrastructure for displaying them. This makes them
+integrate better with the new camera and microphone indicators.
+
+Change-Id: Ie457bb2dad17bddbf9dc3a818e3ec586023ce918
+
+diff --git a/core/java/android/permission/PermissionUsageHelper.java b/core/java/android/permission/PermissionUsageHelper.java
+index a698b180dbe0771befc1af661f84be33933cf9b8..dbb8f2ede7824b016c20374e013fc424f0cd25b3 100644
+--- a/core/java/android/permission/PermissionUsageHelper.java
++++ b/core/java/android/permission/PermissionUsageHelper.java
+@@ -114,7 +114,7 @@ public class PermissionUsageHelper implements AppOpsManager.OnOpActiveChangedLis
+ 
+     private static boolean shouldShowLocationIndicator() {
+         return DeviceConfig.getBoolean(DeviceConfig.NAMESPACE_PRIVACY,
+-                PROPERTY_LOCATION_INDICATORS_ENABLED, false);
++                PROPERTY_LOCATION_INDICATORS_ENABLED, true);
+     }
+ 
+     private static long getRecentThreshold(Long now) {
+diff --git a/packages/SystemUI/src/com/android/systemui/privacy/PrivacyItemController.kt b/packages/SystemUI/src/com/android/systemui/privacy/PrivacyItemController.kt
+index eb8ef9bf3e500acd00f22ecfa85e2e629ef4037b..11e6e0182ccd26f148abc8d45a59f0e22836fc73 100644
+--- a/packages/SystemUI/src/com/android/systemui/privacy/PrivacyItemController.kt
++++ b/packages/SystemUI/src/com/android/systemui/privacy/PrivacyItemController.kt
+@@ -63,7 +63,7 @@ class PrivacyItemController @Inject constructor(
+     val micCameraAvailable
+         get() = privacyConfig.micCameraAvailable
+     val locationAvailable
+-        get() = privacyConfig.locationAvailable
++        get() = true
+     val allIndicatorsAvailable
+         get() = micCameraAvailable && locationAvailable && privacyConfig.mediaProjectionAvailable
+ 

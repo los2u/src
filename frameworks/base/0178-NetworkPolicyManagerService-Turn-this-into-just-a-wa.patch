@@ -1,0 +1,30 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?=3D=3FUTF-8=3Fq=3FSim=3DC3=3DA3o=3D20Gomes=3D20Viana=3F=3D?=
+ <devel@superboring.dev>
+Date: Sat, 4 Jan 2025 07:41:15 +0800
+Subject: [PATCH] NetworkPolicyManagerService: Turn this into just a warning
+
+Change-Id: I827d4b78ed3302af5bb95f8906c8056019568857
+
+diff --git a/services/core/java/com/android/server/net/NetworkPolicyManagerService.java b/services/core/java/com/android/server/net/NetworkPolicyManagerService.java
+index 2d02b698c194d759eaa3829ec38293b327f61bc5..dcfb791335b1757754675a515af05a9f464dfa27 100644
+--- a/services/core/java/com/android/server/net/NetworkPolicyManagerService.java
++++ b/services/core/java/com/android/server/net/NetworkPolicyManagerService.java
+@@ -2296,7 +2296,7 @@ public class NetworkPolicyManagerService extends INetworkPolicyManager.Stub {
+                         ensureActiveCarrierPolicyAL(subId, subscriberId);
+                         maybeUpdateCarrierPolicyCycleAL(subId, subscriberId);
+                     } else {
+-                        Slog.wtf(TAG, "Missing subscriberId for subId " + subId);
++                        Slog.w(TAG, "Missing subscriberId for subId " + subId);
+                     }
+ 
+                     // update network and notification rules, as the data cycle changed and it's
+@@ -2447,7 +2447,7 @@ public class NetworkPolicyManagerService extends INetworkPolicyManager.Stub {
+             if (!TextUtils.isEmpty(subscriberId)) {
+                 subIdToSubscriberId.put(tmSub.getSubscriptionId(), subscriberId);
+             } else {
+-                Slog.wtf(TAG, "Missing subscriberId for subId " + tmSub.getSubscriptionId());
++                Slog.w(TAG, "Missing subscriberId for subId " + tmSub.getSubscriptionId());
+             }
+ 
+             final String[] mergedSubscriberId = ArrayUtils.defeatNullable(

@@ -1,0 +1,22 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Pranav Vashi <neobuddy89@gmail.com>
+Date: Sat, 28 Mar 2020 23:11:29 +0530
+Subject: [PATCH] ListView: Disable dividers by default
+
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+
+diff --git a/core/java/android/widget/ListView.java b/core/java/android/widget/ListView.java
+index 3f611c7efbdd5ac39d0e9a1a1a644c24d927bb97..8f07d4cca96216f91105b3a089d570144348fb58 100644
+--- a/core/java/android/widget/ListView.java
++++ b/core/java/android/widget/ListView.java
+@@ -264,8 +264,8 @@ public class ListView extends AbsListView {
+             }
+         }
+ 
+-        mHeaderDividersEnabled = a.getBoolean(R.styleable.ListView_headerDividersEnabled, true);
+-        mFooterDividersEnabled = a.getBoolean(R.styleable.ListView_footerDividersEnabled, true);
++        mHeaderDividersEnabled = a.getBoolean(R.styleable.ListView_headerDividersEnabled, false);
++        mFooterDividersEnabled = a.getBoolean(R.styleable.ListView_footerDividersEnabled, false);
+ 
+         a.recycle();
+     }

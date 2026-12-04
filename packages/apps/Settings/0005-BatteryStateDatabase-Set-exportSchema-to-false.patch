@@ -1,0 +1,25 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: someone5678 <someone5678@users.noreply.github.com>
+Date: Sun, 21 Jul 2024 00:02:48 +0800
+Subject: [PATCH] BatteryStateDatabase: Set exportSchema to false
+
+Log:
+Output:
+packages/apps/Settings/src/com/android/settings/fuelgauge/batteryusage/db/BatteryStateDatabase.java:35: error: Schema export directory was not provided to the annotation processor so Room cannot export the schema. You can either provide `room.schemaLocation` annotation processor argument by applying the Room Gradle plugin (id 'androidx.room') OR set exportSchema to false.
+public abstract class BatteryStateDatabase extends RoomDatabase {
+                      ^
+
+Change-Id: I493d978ee204761e93fb177680bd102c30b45e9c
+
+diff --git a/src/com/android/settings/fuelgauge/batteryusage/db/BatteryStateDatabase.java b/src/com/android/settings/fuelgauge/batteryusage/db/BatteryStateDatabase.java
+index c3aea0884be0052e1169cc98830fc14bb225060d..0254ca6c955a29cc3176e714136fd1db25281282 100644
+--- a/src/com/android/settings/fuelgauge/batteryusage/db/BatteryStateDatabase.java
++++ b/src/com/android/settings/fuelgauge/batteryusage/db/BatteryStateDatabase.java
+@@ -33,6 +33,7 @@ import androidx.room.RoomDatabase;
+             BatteryUsageSlotEntity.class,
+             BatteryReattributeEntity.class
+         },
++        exportSchema = false,
+         version = 3)
+ public abstract class BatteryStateDatabase extends RoomDatabase {
+     private static final String TAG = "BatteryStateDatabase";

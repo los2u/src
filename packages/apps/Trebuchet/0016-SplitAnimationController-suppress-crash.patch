@@ -1,0 +1,32 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: rmp22 <195054967+rmp22@users.noreply.github.com>
+Date: Fri, 6 Jun 2025 21:51:14 +0800
+Subject: [PATCH] SplitAnimationController: suppress crash
+
+issue
+https://github.com/AxionAOSP/issue_tracker/issues/43
+
+Change-Id: I5a252de623f2017445a82340a7f45cfd9022968b
+Signed-off-by: rmp22 <195054967+rmp22@users.noreply.github.com>
+
+diff --git a/quickstep/src/com/android/quickstep/util/SplitAnimationController.kt b/quickstep/src/com/android/quickstep/util/SplitAnimationController.kt
+index f708f4bb39b20d7b2f701d2dabc5dd3402fc829a..19e2ec19c78a523c8cb126ae5b29973d9c035b23 100644
+--- a/quickstep/src/com/android/quickstep/util/SplitAnimationController.kt
++++ b/quickstep/src/com/android/quickstep/util/SplitAnimationController.kt
+@@ -485,7 +485,15 @@ class SplitAnimationController(val splitSelectStateController: SplitSelectStateC
+         )
+ 
+         pendingAnimation.addEndListener {
+-            splitSelectStateController.launchInitialAppFullscreen {
++            runCatching {
++                splitSelectStateController.launchInitialAppFullscreen {
++                    if (FeatureFlags.enableSplitContextually()) {
++                        splitSelectStateController.resetState()
++                    } else if (resetCallback.isPresent) {
++                        resetCallback.get().run()
++                    }
++                }
++            }.onFailure { e ->
+                 if (FeatureFlags.enableSplitContextually()) {
+                     splitSelectStateController.resetState()
+                 } else if (resetCallback.isPresent) {

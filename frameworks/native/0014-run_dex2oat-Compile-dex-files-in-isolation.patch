@@ -1,0 +1,24 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: rmp22 <195054967+rmp22@users.noreply.github.com>
+Date: Thu, 8 May 2025 23:42:11 +0800
+Subject: [PATCH] run_dex2oat: Compile dex files in isolation
+
+Change-Id: Ic1922b69a04edc1f22bc21254f92e71b092098ff
+
+diff --git a/cmds/installd/run_dex2oat.cpp b/cmds/installd/run_dex2oat.cpp
+index 7648265f0f8dff4fc4954e0008ed2e9a9abc4240..2bfd9da167bd5c5b9af87787819a821cf5a3af00 100644
+--- a/cmds/installd/run_dex2oat.cpp
++++ b/cmds/installd/run_dex2oat.cpp
+@@ -318,11 +318,9 @@ void RunDex2Oat::PrepareCompilerRuntimeAndPerfConfigFlags(bool post_bootcomplete
+     AddRuntimeArg(MapPropertyToArg("dalvik.vm.dex2oat-Xms", "-Xms%s"));
+     AddRuntimeArg(MapPropertyToArg("dalvik.vm.dex2oat-Xmx", "-Xmx%s"));
+ 
+-    // Enable compiling dex files in isolation on low ram devices.
++    // Enable compiling dex files in isolation.
+     // It takes longer but reduces the memory footprint.
+-    if (GetBoolProperty("ro.config.low_ram", false)) {
+       AddArg("--compile-individually");
+-    }
+ }
+ 
+ void RunDex2Oat::Exec(int exit_code) {

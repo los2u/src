@@ -1,0 +1,42 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: "gang.huang" <gang.huang@unisoc.com>
+Date: Tue, 8 Oct 2024 12:03:55 +0800
+Subject: [PATCH] Fix FD leaks in BootReceiver.
+
+Bug: 372123174
+Test: Manual.
+Google: 3298172
+Change-Id: I32e8030c025ad2403c961eadacafc97abdf76085
+
+diff --git a/services/core/java/com/android/server/BootReceiver.java b/services/core/java/com/android/server/BootReceiver.java
+index 1588e042167595b0360bf05f536ea7605cc190b0..4713a8d23b183f8a76dcb25b7ed9be83e573aff9 100644
+--- a/services/core/java/com/android/server/BootReceiver.java
++++ b/services/core/java/com/android/server/BootReceiver.java
+@@ -50,6 +50,7 @@ import com.android.modules.utils.TypedXmlPullParser;
+ import com.android.modules.utils.TypedXmlSerializer;
+ import com.android.server.am.DropboxRateLimiter;
+ 
++import libcore.io.IoUtils;
+ import org.xmlpull.v1.XmlPullParser;
+ import org.xmlpull.v1.XmlPullParserException;
+ 
+@@ -148,6 +149,10 @@ public class BootReceiver extends BroadcastReceiver {
+ 
+     @Override
+     public void onReceive(final Context context, Intent intent) {
++        if (!Intent.ACTION_BOOT_COMPLETED.equals(intent.getAction())) {
++            return;
++        }
++
+         // Log boot events in the background to avoid blocking the main thread with I/O
+         new Thread() {
+             @Override
+@@ -213,6 +218,8 @@ public class BootReceiver extends BroadcastReceiver {
+                 } catch (Exception e) {
+                     Slog.wtf(TAG, "Error watching for trace events", e);
+                     return 0;  // Unregister the handler.
++                } finally {
++                    IoUtils.closeQuietly(fd);
+                 }
+                 return OnFileDescriptorEventListener.EVENT_INPUT;
+             }

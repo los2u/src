@@ -1,0 +1,23 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: lijilou <lijilou@xiaomi.corp-partner.google.com>
+Date: Wed, 2 Apr 2025 13:40:53 +0800
+Subject: [PATCH] Fixed the problem of repeatedly calling the setContainerLayer
+ method.
+
+Bug: none
+Flag: EXEMPT minor optimization
+Change-Id: Ic032cb001c09285af97413d243f92cbcccb173de
+
+diff --git a/services/core/java/com/android/server/wm/DisplayContent.java b/services/core/java/com/android/server/wm/DisplayContent.java
+index 9302d73cbae9040c246017942cc23fd52db819c7..6dc03c0d983cbf2788ebf7573fb82c7c49a48268 100644
+--- a/services/core/java/com/android/server/wm/DisplayContent.java
++++ b/services/core/java/com/android/server/wm/DisplayContent.java
+@@ -1299,7 +1299,7 @@ class DisplayContent extends RootDisplayArea implements WindowManagerPolicy.Disp
+                 .setOpaque(true)
+                 .setContainerLayer()
+                 .setCallsite("DisplayContent");
+-        mSurfaceControl = b.setName(getName()).setContainerLayer().build();
++        mSurfaceControl = b.setName(getName()).build();
+         for (int i = getChildCount() - 1; i >= 0; i--)  {
+             final SurfaceControl sc = getChildAt(i).mSurfaceControl;
+             if (sc != null) {

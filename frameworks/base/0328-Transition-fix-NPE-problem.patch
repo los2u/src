@@ -1,0 +1,24 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: lijilou <lijilou@xiaomi.corp-partner.google.com>
+Date: Mon, 6 Jan 2025 19:50:26 +0800
+Subject: [PATCH] Transition: fix NPE problem.
+
+No top non finishing activity exist in task.
+
+Test: monkey test
+Flag: EXEMPT bugfix
+Bug: 387957062
+Change-Id: I58e3fd1bca3088b0f187d3a12994d3ceb6ed7553
+
+diff --git a/services/core/java/com/android/server/wm/Transition.java b/services/core/java/com/android/server/wm/Transition.java
+index cd493790252331357bff31c8fd0ac5ff468d8ac2..981d2ada3ea037004de3bd2838e6ac695c19b020 100644
+--- a/services/core/java/com/android/server/wm/Transition.java
++++ b/services/core/java/com/android/server/wm/Transition.java
+@@ -1430,6 +1430,7 @@ class Transition implements BLASTSyncEngine.TransactionReadyListener {
+                         if (!tr.isAttached() || !tr.isVisibleRequested()
+                                 || !tr.inPinnedWindowingMode()) return;
+                         final ActivityRecord currTop = tr.getTopNonFinishingActivity();
++                        if (currTop == null) return;
+                         if (currTop.inPinnedWindowingMode()) return;
+                         Slog.e(TAG, "Enter-PIP was started but not completed, this is a Shell/SysUI"
+                                 + " bug. This state breaks gesture-nav, so attempting clean-up.");

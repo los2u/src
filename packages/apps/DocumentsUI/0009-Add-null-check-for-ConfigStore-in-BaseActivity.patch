@@ -1,0 +1,64 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: tavukkdoner <166294260+tavukkdoner@users.noreply.github.com>
+Date: Fri, 3 Jan 2025 13:21:20 +0200
+Subject: [PATCH] Add null check for ConfigStore in BaseActivity
+
+E AndroidRuntime: FATAL EXCEPTION: main
+E AndroidRuntime: Process: com.android.documentsui, PID: 3506
+E AndroidRuntime: java.lang.NullPointerException: Attempt to invoke interface method 'boolean com.android.documentsui.ConfigStore.isPrivateSpaceInDocsUIEnabled()' on a null object reference
+E AndroidRuntime: 	at com.android.documentsui.dirlist.DirectoryFragment.getModelBackedDocumentsAdapter(DirectoryFragment.java:660)
+E AndroidRuntime: 	at com.android.documentsui.dirlist.DirectoryFragment.onActivityCreated(DirectoryFragment.java:522)
+E AndroidRuntime: 	at androidx.fragment.app.Fragment.performActivityCreated(Fragment.java:3157)
+E AndroidRuntime: 	at androidx.fragment.app.FragmentStateManager.activityCreated(FragmentStateManager.java:631)
+E AndroidRuntime: 	at androidx.fragment.app.FragmentStateManager.moveToExpectedState(FragmentStateManager.java:281)
+E AndroidRuntime: 	at androidx.fragment.app.FragmentStore.moveToExpectedState(FragmentStore.java:114)
+E AndroidRuntime: 	at androidx.fragment.app.FragmentManager.moveToState(FragmentManager.java:1663)
+E AndroidRuntime: 	at androidx.fragment.app.FragmentManager.dispatchStateChange(FragmentManager.java:3247)
+E AndroidRuntime: 	at androidx.fragment.app.FragmentManager.dispatchActivityCreated(FragmentManager.java:3165)
+E AndroidRuntime: 	at androidx.fragment.app.FragmentController.dispatchActivityCreated(FragmentController.java:263)
+E AndroidRuntime: 	at androidx.fragment.app.FragmentActivity.onStart(FragmentActivity.java:350)
+E AndroidRuntime: 	at androidx.appcompat.app.AppCompatActivity.onStart(AppCompatActivity.java:251)
+E AndroidRuntime: 	at android.app.Instrumentation.callActivityOnStart(Instrumentation.java:1705)
+E AndroidRuntime: 	at android.app.Activity.performStart(Activity.java:9045)
+E AndroidRuntime: 	at android.app.ActivityThread.handleStartActivity(ActivityThread.java:4073)
+E AndroidRuntime: 	at android.app.servertransaction.TransactionExecutor.performLifecycleSequence(TransactionExecutor.java:270)
+E AndroidRuntime: 	at android.app.servertransaction.TransactionExecutor.cycleToPath(TransactionExecutor.java:250)
+E AndroidRuntime: 	at android.app.servertransaction.TransactionExecutor.executeLifecycleItem(TransactionExecutor.java:222)
+E AndroidRuntime: 	at android.app.servertransaction.TransactionExecutor.executeTransactionItems(TransactionExecutor.java:107)
+E AndroidRuntime: 	at android.app.servertransaction.TransactionExecutor.execute(TransactionExecutor.java:81)
+E AndroidRuntime: 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:2636)
+E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:107)
+E AndroidRuntime: 	at android.os.Looper.loopOnce(Looper.java:232)
+E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:317)
+E AndroidRuntime: 	at android.app.ActivityThread.main(ActivityThread.java:8705)
+E AndroidRuntime: 	at java.lang.reflect.Method.invoke(Native Method)
+E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:583)
+E AndroidRuntime: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:886)
+
+if (SdkLevel.isAtLeastS() && mState.configStore.isPrivateSpaceInDocsUIEnabled()) {
+mState = mActivity.getDisplayState();
+mActivity = (BaseActivity) getActivity();
+* https://github.com/crdroidandroid/android_packages_apps_DocumentsUI/blob/15.0/src/com/android/documentsui/dirlist/DirectoryFragment.java
+* https://github.com/crdroidandroid/android_packages_apps_DocumentsUI/commit/8d5f5d20641fe2859cbc9c8b733bc7c4ddde9c1b
+
+Co-authored-by: Pranav Vashi <neobuddy89@gmail.com>
+Co-authored-by: tavukkdoner <166294260+tavukkdoner@users.noreply.github.com>
+
+diff --git a/src/com/android/documentsui/BaseActivity.java b/src/com/android/documentsui/BaseActivity.java
+index fb4b24fea36d173e2b2466b246ce106be5c63903..5766af3eb2244dd29839c848cce533ee550a1021 100644
+--- a/src/com/android/documentsui/BaseActivity.java
++++ b/src/com/android/documentsui/BaseActivity.java
+@@ -510,6 +510,13 @@ public abstract class BaseActivity
+                 getApplicationContext()
+                         .getResources()
+                         .getBoolean(R.bool.show_hidden_files_by_default));
++
++        if (mConfigStore == null) {
++            mConfigStore = DocumentsApplication.getConfigStore();
++            if (DEBUG) {
++                Log.d(mTag, "Created new config store object: " + mConfigStore);
++            }
++        }
+         state.configStore = mConfigStore;
+ 
+         includeState(state);

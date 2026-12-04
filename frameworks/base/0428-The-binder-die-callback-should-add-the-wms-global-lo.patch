@@ -1,0 +1,32 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: lijilou <lijilou@xiaomi.corp-partner.google.com>
+Date: Thu, 6 Feb 2025 20:10:37 +0800
+Subject: [PATCH] The binder die callback should add the wms global lock.
+
+Test: monkey test
+Flag: EXEMPT bugfix
+Bug: 394776842
+Google: 3477632
+Change-Id: I8cbc87ae423ce2948812e33f985be983dddcf380
+
+diff --git a/services/core/java/com/android/server/wm/WindowManagerService.java b/services/core/java/com/android/server/wm/WindowManagerService.java
+index 03a4e303cd19976db2549bc38ff99b7ffebb618c..4d93a3dbed75287d45e14904392945d5e612811b 100644
+--- a/services/core/java/com/android/server/wm/WindowManagerService.java
++++ b/services/core/java/com/android/server/wm/WindowManagerService.java
+@@ -726,8 +726,14 @@ public class WindowManagerService extends IWindowManager.Stub
+             new WallpaperVisibilityListeners();
+ 
+     IDisplayChangeWindowController mDisplayChangeController = null;
+-    private final DeathRecipient mDisplayChangeControllerDeath =
+-            () -> mDisplayChangeController = null;
++    private final DeathRecipient mDisplayChangeControllerDeath = new DeathRecipient() {
++        @Override
++        public void binderDied() {
++            synchronized (mGlobalLock) {
++                mDisplayChangeController = null;
++            }
++        }
++    };
+ 
+     final DisplayWindowListenerController mDisplayNotificationController;
+     final TaskSystemBarsListenerController mTaskSystemBarsListenerController;

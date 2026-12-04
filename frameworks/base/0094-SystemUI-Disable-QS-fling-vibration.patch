@@ -1,0 +1,51 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: rmp22 <195054967+rmp22@users.noreply.github.com>
+Date: Fri, 9 May 2025 19:56:50 +0800
+Subject: [PATCH] SystemUI: Disable QS fling vibration
+
+Disable this due to performance concerns, as the vibration is resource-intensive and may cause jank during fling animation.
+
+Change-Id: Ib426d56323cb7bcbfd8dc2b1752c4fc5c21a154f
+
+diff --git a/packages/SystemUI/src/com/android/systemui/shade/NotificationPanelViewController.java b/packages/SystemUI/src/com/android/systemui/shade/NotificationPanelViewController.java
+index 7c9871de819f65e3e396d206e9d0f2b70d84ad39..f88c95ad6202874ed8aebcb0f97bd96891228df4 100644
+--- a/packages/SystemUI/src/com/android/systemui/shade/NotificationPanelViewController.java
++++ b/packages/SystemUI/src/com/android/systemui/shade/NotificationPanelViewController.java
+@@ -351,7 +351,7 @@ public final class NotificationPanelViewController implements ShadeSurface, Dump
+     private final LockscreenShadeTransitionController mLockscreenShadeTransitionController;
+     private final TapAgainViewController mTapAgainViewController;
+     private final ShadeHeaderController mShadeHeaderController;
+-    private final boolean mVibrateOnOpening;
++    private final boolean mVibrateOnOpening = false;
+     private final VelocityTracker mVelocityTracker = VelocityTracker.obtain();
+     private final FlingAnimationUtils mFlingAnimationUtilsClosing;
+     private final FlingAnimationUtils mFlingAnimationUtilsDismissing;
+@@ -850,7 +850,6 @@ public final class NotificationPanelViewController implements ShadeSurface, Dump
+                 R.bool.config_enableNotificationShadeDrag);
+         mVibratorHelper = vibratorHelper;
+         mMSDLPlayer = msdlPlayer;
+-        mVibrateOnOpening = mResources.getBoolean(R.bool.config_vibrateOnIconAnimation);
+         mShadeTouchableRegionManager = shadeTouchableRegionManager;
+         mSystemClock = systemClock;
+         mKeyguardMediaController = keyguardMediaController;
+diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/phone/CentralSurfacesCommandQueueCallbacks.java b/packages/SystemUI/src/com/android/systemui/statusbar/phone/CentralSurfacesCommandQueueCallbacks.java
+index b26826bc0a1cf3536cb99bc23cf6c664b3f7817f..9fdb1fa7db7d8f9630c33934eb647a65b61f52e1 100644
+--- a/packages/SystemUI/src/com/android/systemui/statusbar/phone/CentralSurfacesCommandQueueCallbacks.java
++++ b/packages/SystemUI/src/com/android/systemui/statusbar/phone/CentralSurfacesCommandQueueCallbacks.java
+@@ -105,7 +105,7 @@ public class CentralSurfacesCommandQueueCallbacks implements CommandQueue.Callba
+     private final Optional<Vibrator> mVibratorOptional;
+     private final int mDisplayId;
+     private final UserTracker mUserTracker;
+-    private final boolean mVibrateOnOpening;
++    private final boolean mVibrateOnOpening = false;
+     private final VibrationEffect mCameraLaunchGestureVibrationEffect;
+     private final ActivityStarter mActivityStarter;
+     private final Lazy<CameraLauncher> mCameraLauncherLazy;
+@@ -181,7 +181,6 @@ public class CentralSurfacesCommandQueueCallbacks implements CommandQueue.Callba
+         mUserTracker = userTracker;
+         mQSHost = qsHost;
+         mKeyguardInteractor = keyguardInteractor;
+-        mVibrateOnOpening = resources.getBoolean(R.bool.config_vibrateOnIconAnimation);
+         mCameraLaunchGestureVibrationEffect = getCameraGestureVibrationEffect(
+                 mVibratorOptional, resources);
+         mActivityStarter = activityStarter;

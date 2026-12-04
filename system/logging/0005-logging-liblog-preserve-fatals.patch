@@ -1,0 +1,29 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: fukiame <fukiame@proton.me>
+Date: Sun, 11 Jan 2026 17:29:06 +0700
+Subject: [PATCH] logging: liblog: preserve fatals
+
+Change-Id: I446ed74bbf8e3a6a067e0310702b5bf2e890b450
+Signed-off-by: fukiame <fukiame@proton.me>
+
+diff --git a/liblog/include/log/log_main.h b/liblog/include/log/log_main.h
+index 9ecac63137b2349fc672ec4ee8cf0b93a32ea4bf..3121a0514a33b36ce34bc1ddaf0f26ac3e9406c8 100644
+--- a/liblog/include/log/log_main.h
++++ b/liblog/include/log/log_main.h
+@@ -43,6 +43,7 @@ __BEGIN_DECLS
+ #else
+ #ifdef LOG_NDEBUG
+ #undef LOG_NDEBUG
++#define LOG_FORCEFAT 1
+ #endif
+ #define LOG_NDEBUG 1
+ #endif
+@@ -154,7 +155,7 @@ extern int __fake_use_va_args(int, ...);
+  * are stripped out of release builds.
+  */
+ 
+-#if LOG_NDEBUG
++#if LOG_FORCEFAT
+ 
+ #ifndef LOG_FATAL_IF
+ #define LOG_FATAL_IF(cond, ...) __FAKE_USE_VA_ARGS(__VA_ARGS__)

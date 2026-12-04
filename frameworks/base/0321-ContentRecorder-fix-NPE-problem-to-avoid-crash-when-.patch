@@ -1,0 +1,43 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: lijilou <lijilou@xiaomi.corp-partner.google.com>
+Date: Tue, 17 Dec 2024 15:25:51 +0800
+Subject: [PATCH] ContentRecorder: fix NPE problem to avoid crash when start
+ recording.
+
+The getSurfaceControl method of WindowContainer may be return null in some suition.
+
+Test: OEM monkey test
+Flag: EXEMPT bugfix
+Bug: 384619345
+Change-Id: I7930adfb3424f4b477513d2d00b4d7058216546d
+
+diff --git a/services/core/java/com/android/server/wm/ContentRecorder.java b/services/core/java/com/android/server/wm/ContentRecorder.java
+index 8eccffd8fe3b67810eae2662a465b26adf13217f..a4e58ef923b845c09b854c602e3ed47f7aaad7f5 100644
+--- a/services/core/java/com/android/server/wm/ContentRecorder.java
++++ b/services/core/java/com/android/server/wm/ContentRecorder.java
+@@ -368,6 +368,15 @@ final class ContentRecorder implements WindowContainerListener {
+             return;
+         }
+ 
++        final SurfaceControl sourceSurface = mRecordedWindowContainer.getSurfaceControl();
++        if (sourceSurface == null || !sourceSurface.isValid()) {
++            ProtoLog.v(WM_DEBUG_CONTENT_RECORDING,
++                    "Content Recording: Unable to start recording for display %d since the "
++                            + "surface is null or have been released.",
++                    mDisplayContent.getDisplayId());
++            return;
++        }
++
+         final int contentToRecord = mContentRecordingSession.getContentToRecord();
+ 
+         // TODO(b/297514518) Do not start capture if the app is in PIP, the bounds are inaccurate.
+@@ -395,8 +404,7 @@ final class ContentRecorder implements WindowContainerListener {
+                 mDisplayContent.getDisplayId(), mDisplayContent.getDisplayInfo().state);
+ 
+         // Create a mirrored hierarchy for the SurfaceControl of the DisplayArea to capture.
+-        mRecordedSurface = SurfaceControl.mirrorSurface(
+-                mRecordedWindowContainer.getSurfaceControl());
++        mRecordedSurface = SurfaceControl.mirrorSurface(sourceSurface);
+         SurfaceControl.Transaction transaction =
+                 mDisplayContent.mWmService.mTransactionFactory.get()
+                         // Set the mMirroredSurface's parent to the root SurfaceControl for this

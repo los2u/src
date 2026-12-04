@@ -1,0 +1,59 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Stefan Wysocki <stefan@haleytek.com>
+Date: Thu, 6 Feb 2025 09:41:20 +0100
+Subject: [PATCH] Check if getParameters reply contains the required key
+
+For getAdditionalOutputDeviceDelay and getMaxAdditionalOutputDeviceDelay
+the method expects that the AudioSystem.getParameters() returns a reply
+in a form: `<key>=<value>`. If the optional parameter is unsupported
+it expects that reply string is constructed as `<key>=""` but instead,
+it might receive empty string that gives
+StringIndexOutOfBoundsException.
+
+Bug: 393338993
+Test: run cts -m CtsMediaTestCases -t android.media.cts.AudioManagerTest
+Google: 3482893
+Change-Id: I6bc6043f60092e278cc00e3c7c5b5f4974e8e9a5
+
+diff --git a/services/core/java/com/android/server/audio/AudioService.java b/services/core/java/com/android/server/audio/AudioService.java
+index 302b9efaf56f39d3b2a5cd12da3c4e6772c38463..e4285c62e386010ae1020293706136bd692d1a5e 100644
+--- a/services/core/java/com/android/server/audio/AudioService.java
++++ b/services/core/java/com/android/server/audio/AudioService.java
+@@ -15283,11 +15283,13 @@ public class AudioService extends IAudioService.Stub
+         final String key = "additional_output_device_delay";
+         final String reply = AudioSystem.getParameters(
+                 key + "=" + device.getInternalType() + "," + device.getAddress());
+-        long delayMillis;
+-        try {
+-            delayMillis = Long.parseLong(reply.substring(key.length() + 1));
+-        } catch (NullPointerException e) {
+-            delayMillis = 0;
++        long delayMillis = 0;
++        if (reply.contains(key)) {
++            try {
++                delayMillis = Long.parseLong(reply.substring(key.length() + 1));
++            } catch (NullPointerException e) {
++                delayMillis = 0;
++            }
+         }
+         return delayMillis;
+     }
+@@ -15313,11 +15315,13 @@ public class AudioService extends IAudioService.Stub
+         final String key = "max_additional_output_device_delay";
+         final String reply = AudioSystem.getParameters(
+                 key + "=" + device.getInternalType() + "," + device.getAddress());
+-        long delayMillis;
+-        try {
+-            delayMillis = Long.parseLong(reply.substring(key.length() + 1));
+-        } catch (NullPointerException e) {
+-            delayMillis = 0;
++        long delayMillis = 0;
++        if (reply.contains(key)) {
++            try {
++                delayMillis = Long.parseLong(reply.substring(key.length() + 1));
++            } catch (NullPointerException e) {
++                delayMillis = 0;
++            }
+         }
+         return delayMillis;
+     }

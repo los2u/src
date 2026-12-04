@@ -1,0 +1,25 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Matt Filetto <matt.filetto@gmail.com>
+Date: Wed, 7 Aug 2024 05:56:21 -0700
+Subject: [PATCH] ScrimController: Ensure alpha is fully transparent during AOD
+ mode
+
+Signed-off-by: Matt Filetto <matt.filetto@gmail.com>
+
+diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/phone/ScrimController.java b/packages/SystemUI/src/com/android/systemui/statusbar/phone/ScrimController.java
+index 8ae89f2635b42d20a1cda67a1020336ae423f0ec..5af884667f505673371a311dcf938bd8ef4305a1 100644
+--- a/packages/SystemUI/src/com/android/systemui/statusbar/phone/ScrimController.java
++++ b/packages/SystemUI/src/com/android/systemui/statusbar/phone/ScrimController.java
+@@ -1124,6 +1124,12 @@ public class ScrimController implements ViewTreeObserver.OnPreDrawListener, Dump
+      * device is dozing when the light sensor is on.
+      */
+     public void setAodFrontScrimAlpha(float alpha) {
++    
++         // Ensure alpha is fully opaque during AOD mode
++        if (mState == ScrimState.AOD) {
++            alpha = 0.0f; // Fully transparent
++        }
++
+         if (mInFrontAlpha != alpha && shouldUpdateFrontScrimAlpha()) {
+             mInFrontAlpha = alpha;
+             updateScrims();

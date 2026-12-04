@@ -1,0 +1,30 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Dil3mm4 <dil3mm4.dev@gmail.com>
+Date: Thu, 7 Jan 2021 05:40:57 +0000
+Subject: [PATCH] Launcher3: AppsSearchContainerLayout: Avoid NPE
+
+Change-Id: I29aac5482ab3a6e8df41fd130013fd9ff0c3c8e6
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+
+diff --git a/src/com/android/launcher3/allapps/search/AppsSearchContainerLayout.java b/src/com/android/launcher3/allapps/search/AppsSearchContainerLayout.java
+index ed75b5deb9e3057a63140417cc0194d1c1d108ba..36de59c32e7c110ffaafbddf9e0aff0cee684297 100644
+--- a/src/com/android/launcher3/allapps/search/AppsSearchContainerLayout.java
++++ b/src/com/android/launcher3/allapps/search/AppsSearchContainerLayout.java
+@@ -88,13 +88,15 @@ public class AppsSearchContainerLayout extends ExtendedEditText
+     @Override
+     protected void onAttachedToWindow() {
+         super.onAttachedToWindow();
+-        mAppsView.getAppsStore().addUpdateListener(this);
++        if(mAppsView != null)
++            mAppsView.getAppsStore().addUpdateListener(this);
+     }
+ 
+     @Override
+     protected void onDetachedFromWindow() {
+         super.onDetachedFromWindow();
+-        mAppsView.getAppsStore().removeUpdateListener(this);
++        if(mAppsView != null)
++            mAppsView.getAppsStore().removeUpdateListener(this);
+     }
+ 
+     @Override

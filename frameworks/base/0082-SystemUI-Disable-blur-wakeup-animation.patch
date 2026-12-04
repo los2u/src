@@ -1,0 +1,24 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Danny Lin <danny@kdrag0n.dev>
+Date: Fri, 6 Nov 2020 12:52:59 -0800
+Subject: [PATCH] SystemUI: Disable blur wakeup animation
+
+This animation looks distracting and prevents the user from seeing
+anything during the unlock animation.
+
+Change-Id: I2c8ff9e6a9ec361595bc725d971a51e91acc13a2
+Signed-off-by: Anushek Prasal <anushekprasal@gmail.com>
+
+diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/NotificationShadeDepthController.kt b/packages/SystemUI/src/com/android/systemui/statusbar/NotificationShadeDepthController.kt
+index 684466ad839b1b475e319a6504de3eaca67ded57..8c4920257e437f4501edcaf87502ac3a3c862aea 100644
+--- a/packages/SystemUI/src/com/android/systemui/statusbar/NotificationShadeDepthController.kt
++++ b/packages/SystemUI/src/com/android/systemui/statusbar/NotificationShadeDepthController.kt
+@@ -77,7 +77,7 @@ constructor(
+     configurationController: ConfigurationController,
+ ) : ShadeExpansionListener, Dumpable {
+     companion object {
+-        private const val WAKE_UP_ANIMATION_ENABLED = true
++        private const val WAKE_UP_ANIMATION_ENABLED = false
+         private const val VELOCITY_SCALE = 100f
+         private const val MAX_VELOCITY = 3000f
+         private const val MIN_VELOCITY = -MAX_VELOCITY

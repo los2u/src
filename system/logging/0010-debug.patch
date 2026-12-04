@@ -1,0 +1,92 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: fukiame <fukiame@proton.me>
+Date: Mon, 12 Jan 2026 22:37:40 +0700
+Subject: [PATCH] debug
+
+Change-Id: I211837422c9cb4c03bdb00a4bf902f22f33ad53f
+Signed-off-by: fukiame <fukiame@proton.me>
+
+diff --git a/liblog/include/log/log_main.h b/liblog/include/log/log_main.h
+index b0d17450ed0f1c7e893605010366b8ea07fb4aa1..0cb7dd78e8864ba0096c6a2be6ff0945e25a4ce7 100644
+--- a/liblog/include/log/log_main.h
++++ b/liblog/include/log/log_main.h
+@@ -32,7 +32,6 @@ __BEGIN_DECLS
+  * file) to change that behavior.
+  */
+ 
+-#if 0
+ #ifndef LOG_NDEBUG
+ #ifdef NDEBUG
+ #define LOG_NDEBUG 1
+@@ -40,15 +39,6 @@ __BEGIN_DECLS
+ #define LOG_NDEBUG 0
+ #endif
+ #endif
+-#else
+-#ifdef LOG_NDEBUG
+-#if !LOG_NDEBUG
+-#undef LOG_NDEBUG
+-#define LOG_FORCEFAT 1
+-#endif
+-#endif
+-#define LOG_NDEBUG 1
+-#endif
+ 
+ /* --------------------------------------------------------------------- */
+ 
+@@ -157,7 +147,7 @@ extern int __fake_use_va_args(int, ...);
+  * are stripped out of release builds.
+  */
+ 
+-#if !LOG_FORCEFAT
++#if LOG_NDEBUG
+ 
+ #ifndef LOG_FATAL_IF
+ #define LOG_FATAL_IF(cond, ...) __FAKE_USE_VA_ARGS(__VA_ARGS__)
+@@ -234,30 +224,15 @@ extern int __fake_use_va_args(int, ...);
+  * Simplified macro to send a debug log message using the current LOG_TAG.
+  */
+ #ifndef ALOGD
+-#define __ALOGD(...) ((void)ALOG(LOG_DEBUG, LOG_TAG, __VA_ARGS__))
+-#if LOG_NDEBUG
+-#define ALOGD(...)                   \
+-  do {                               \
+-    __FAKE_USE_VA_ARGS(__VA_ARGS__); \
+-    if (false) {                     \
+-      __ALOGD(__VA_ARGS__);          \
+-    }                                \
+-  } while (false)
+-#else
+-#define ALOGD(...) __ALOGD(__VA_ARGS__)
+-#endif
++#define ALOGD(...) ((void)ALOG(LOG_DEBUG, LOG_TAG, __VA_ARGS__))
+ #endif
+ 
+ #ifndef ALOGD_IF
+-#if LOG_NDEBUG
+-#define ALOGD_IF(cond, ...) __FAKE_USE_VA_ARGS(__VA_ARGS__)
+-#else
+-#define ALOGD_IF(cond, ...)                                                               \
+-  ((__predict_false(cond))                                                                \
++#define ALOGD_IF(cond, ...)                                                             \
++  ((__predict_false(cond))                                                              \
+        ? (__FAKE_USE_VA_ARGS(__VA_ARGS__), (void)ALOG(LOG_DEBUG, LOG_TAG, __VA_ARGS__)) \
+        : ((void)0))
+ #endif
+-#endif
+ 
+ /*
+  * Simplified macro to send an info log message using the current LOG_TAG.
+@@ -320,12 +295,8 @@ extern int __fake_use_va_args(int, ...);
+  * debug priority.
+  */
+ #ifndef IF_ALOGD
+-#if LOG_NDEBUG
+-#define IF_ALOGD() if (false)
+-#else
+ #define IF_ALOGD() IF_ALOG(LOG_DEBUG, LOG_TAG)
+ #endif
+-#endif
+ 
+ /*
+  * Conditional based on whether the current LOG_TAG is enabled at

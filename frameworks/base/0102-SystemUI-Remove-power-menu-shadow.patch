@@ -1,0 +1,23 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Danny Lin <danny@kdrag0n.dev>
+Date: Sat, 6 May 2023 16:13:00 +0800
+Subject: [PATCH] SystemUI: Remove power menu shadow
+
+This fits better with Material You, especially when the default shadow
+gets clipped at the edges.
+
+Change-Id: If1f421692bcc737882f76fc7929b9f9dd0dd71f0
+
+diff --git a/packages/SystemUI/res/values/dimens.xml b/packages/SystemUI/res/values/dimens.xml
+index e9ee1e809e1ee660d2851cbf9fc5e5d3a485f74f..f1f8b5204e1d476ec4e9f0f88ab7e6cac3c30231 100644
+--- a/packages/SystemUI/res/values/dimens.xml
++++ b/packages/SystemUI/res/values/dimens.xml
+@@ -1039,7 +1039,7 @@
+     <dimen name="default_gear_space">18dp</dimen>
+ 
+     <!-- Global actions power menu -->
+-    <dimen name="global_actions_translate">9dp</dimen>
++    <dimen name="global_actions_translate">0dp</dimen>
+ 
+     <!-- Distance from the top of screen in pixels, to position the power menu near the button. -->
+     <dimen name="global_actions_top_padding">330px</dimen>

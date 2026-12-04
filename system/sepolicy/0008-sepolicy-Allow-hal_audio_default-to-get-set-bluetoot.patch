@@ -1,0 +1,37 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: someone5678 <someone5678@users.noreply.github.com>
+Date: Fri, 28 Jun 2024 12:57:29 +0900
+Subject: [PATCH] sepolicy: Allow hal_audio_default to get/set bluetooth_prop
+ for a2dp offloading.
+
+* OEMs and QCom often makes audio hal to get/set bluetooth_prop
+  for a2dp offloading and other features
+
+* Allow domain to get/set bluetooth_prop
+  and exempt from neverallow rule
+
+Change-Id: I7bff9ad4e35c5fec4ebac4191519765968b39d82
+
+diff --git a/private/property.te b/private/property.te
+index 5cb4f614d02264b0dbb16bebf034af9bb5323592..bf6a9caa3182c448fbed257db2e9044f5b3504cd 100644
+--- a/private/property.te
++++ b/private/property.te
+@@ -427,7 +427,7 @@ compatible_property_only(`
+   }:file no_rw_file_perms;
+ 
+   neverallow {
+-    domain
++    -domain
+     -coredomain
+     -bluetooth
+     -hal_bluetooth_server
+diff --git a/vendor/hal_audio_default.te b/vendor/hal_audio_default.te
+index 506c7e45cee8acb82c191dfff2334bedbaa6bc3f..4586b3ada36f7e59d6795945828d433a24cb574e 100644
+--- a/vendor/hal_audio_default.te
++++ b/vendor/hal_audio_default.te
+@@ -11,3 +11,5 @@ allow hal_audio_default fwk_sensor_service:service_manager find;
+ 
+ # allow audioserver to call hal_audio dump with its own fd to retrieve status
+ allow hal_audio_default audioserver:fifo_file write;
++
++get_prop(hal_audio_default, bluetooth_prop)

@@ -1,0 +1,22 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Alexander Koskovich <akoskovich@pm.me>
+Date: Mon, 21 Oct 2024 11:51:07 -0400
+Subject: [PATCH] core: Use $(PRODUCT_DEVICE) for auto generated RRO names
+
+The name of the RRO packages should not change when building different
+products for the same device.
+
+Change-Id: I7568c6b7fe8a3267ecd9dbc941e1b7bc654f82da
+
+diff --git a/core/generate_enforce_rro.mk b/core/generate_enforce_rro.mk
+index b002469eade19f29400d4ee390e5c2a6e1ce33a0..a9ec7d339fc9c86e60a752a77a1e50f8951d3c70 100644
+--- a/core/generate_enforce_rro.mk
++++ b/core/generate_enforce_rro.mk
+@@ -1,6 +1,6 @@
+ include $(CLEAR_VARS)
+ 
+-enforce_rro_module := $(enforce_rro_source_module)__$(PRODUCT_NAME)__auto_generated_rro_$(enforce_rro_partition)
++enforce_rro_module := $(enforce_rro_source_module)__$(PRODUCT_DEVICE)__auto_generated_rro_$(enforce_rro_partition)
+ LOCAL_PACKAGE_NAME := $(enforce_rro_module)
+ 
+ intermediates := $(call intermediates-dir-for,APPS,$(LOCAL_PACKAGE_NAME),,COMMON)

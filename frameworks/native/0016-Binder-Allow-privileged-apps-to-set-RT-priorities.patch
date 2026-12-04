@@ -1,0 +1,44 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Abdelrahman Daim <adaim@meta.com>
+Date: Sat, 7 Jun 2025 23:13:49 +0800
+Subject: [PATCH] Binder: Allow privileged apps to set RT priorities
+
+Summary: Binder threads run at priority 120 by default, which means that latency-sensitivethreads can be delayed when executing binder transactions due to priority inversion.To address this, the binder driver supports real-time priority inheritance forsynchronous transactions. HwBinder already uses RT priority inheritance, and this diff enables it for appbinder as well. Note that either CAP_SYS_NICE or non-zero RLIMIT_RTPRIO is required for athread to inherit a real-time policy.
+
+Test: manual inspection of logcat after adding ALOGEs to the
+!local->isInheritRt() condition
+
+Change-Id: Ib86a226d6f265bc33ae3dc15da011342c53bd0ad
+Signed-off-by: Abdelrahman Daim <adaim@meta.com>
+
+diff --git a/libs/binder/Binder.cpp b/libs/binder/Binder.cpp
+index 53bd08d42004fa63e6964ebeb4bcf6fe2ebc6229..010d3fcab6b453d06c6189294b15460611531247 100644
+--- a/libs/binder/Binder.cpp
++++ b/libs/binder/Binder.cpp
+@@ -283,7 +283,7 @@ public:
+     int mPriority = 0;
+ #endif
+     bool mRequestingSid = false;
+-    bool mInheritRt = false;
++    bool mInheritRt = true;
+ 
+     // for below objects
+     RpcMutex mLock;
+@@ -593,7 +593,7 @@ int BBinder::getMinSchedulerPriority() {
+ bool BBinder::isInheritRt() {
+     Extras* e = mExtras.load(std::memory_order_acquire);
+ 
+-    return e && e->mInheritRt;
++    return !e || e->mInheritRt;
+ }
+ 
+ void BBinder::setInheritRt(bool inheritRt) {
+@@ -604,7 +604,7 @@ void BBinder::setInheritRt(bool inheritRt) {
+     Extras* e = mExtras.load(std::memory_order_acquire);
+ 
+     if (!e) {
+-        if (!inheritRt) {
++        if (inheritRt) {
+             return;
+         }
+ 

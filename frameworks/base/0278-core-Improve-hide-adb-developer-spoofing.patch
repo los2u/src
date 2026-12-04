@@ -1,0 +1,166 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: rmp22 <195054967+rmp22@users.noreply.github.com>
+Date: Thu, 27 Feb 2025 18:18:14 +0800
+Subject: [PATCH] core: Improve hide adb/developer spoofing
+
+basically does what this module does:
+https://github.com/accelforce/DevOptsHide/blob/master/app/src/main/java/net/accelf/devoptshide/HideDevOpts.kt
+
+to reduce calls and unnecessary looping for adb/developer hidden apps, intercept every method and do an early return instead of looping over get methods also add getString since some apps like Gcash is weird enough to use getString for an integer value.
+
+https://github.com/accelforce/DevOptsHide/blob/master/app/src/main/java/net/accelf/devoptshide/HideDevOpts.kt#L63
+
+also fix a recursion
+
+test
+- without patch: open gcash with developer and usb debugging enabled. gcash detects and crashes
+- with patch: same procedure, gcash doesn't detect anything, gcash works as intended
+
+Change-Id: I8214c2f2642d38e97ab8d193fde8b5dcddc58a57
+Signed-off-by: rmp22 <195054967+rmp22@users.noreply.github.com>
+
+diff --git a/core/java/android/provider/Settings.java b/core/java/android/provider/Settings.java
+index 82fab222a1a3db8b01dbc04ec8530a266a425b42..9f9df2e3f6ea0645f888ec54a7c3fbc6cf58bc14 100644
+--- a/core/java/android/provider/Settings.java
++++ b/core/java/android/provider/Settings.java
+@@ -3591,6 +3591,9 @@ public final class Settings {
+ 
+         @UnsupportedAppUsage
+         public String getStringForUser(ContentResolver cr, String name, final int userHandle) {
++            if (HideDeveloperStatusUtils.shouldHideDevStatus(cr, cr.getPackageName(), name)) {
++                return "0" /* Disabled */;
++            }
+             final boolean isSelf = (userHandle == UserHandle.myUserId());
+             final boolean useCache = isSelf && !isInSystemServer();
+             boolean needsGenerationTracker = false;
+@@ -4296,6 +4299,9 @@ public final class Settings {
+          * @return the corresponding value, or null if not present
+          */
+         public static String getString(ContentResolver resolver, String name) {
++            if (HideDeveloperStatusUtils.shouldHideDevStatus(resolver, resolver.getPackageName(), name)) {
++                return "0" /* Disabled */;
++            }
+             return getStringForUser(resolver, name, resolver.getUserId());
+         }
+ 
+@@ -4303,6 +4309,9 @@ public final class Settings {
+         @UnsupportedAppUsage
+         public static String getStringForUser(ContentResolver resolver, String name,
+                 int userHandle) {
++            if (HideDeveloperStatusUtils.shouldHideDevStatus(resolver, resolver.getPackageName(), name)) {
++                return "0" /* Disabled */;
++            }
+             if (MOVED_TO_SECURE.contains(name)) {
+                 Log.w(TAG, "Setting " + name + " has moved from android.provider.Settings.System"
+                         + " to android.provider.Settings.Secure, returning read-only value.");
+@@ -4493,6 +4502,9 @@ public final class Settings {
+          * or not a valid integer.
+          */
+         public static int getInt(ContentResolver cr, String name, int def) {
++            if (HideDeveloperStatusUtils.shouldHideDevStatus(cr, cr.getPackageName(), name)) {
++                return 0 /* Disabled */;
++            }
+             return getIntForUser(cr, name, def, cr.getUserId());
+         }
+ 
+@@ -4526,6 +4538,9 @@ public final class Settings {
+          */
+         public static int getInt(ContentResolver cr, String name)
+                 throws SettingNotFoundException {
++            if (HideDeveloperStatusUtils.shouldHideDevStatus(cr, cr.getPackageName(), name)) {
++                return 0 /* Disabled */;
++            }
+             return getIntForUser(cr, name, cr.getUserId());
+         }
+ 
+@@ -7149,6 +7164,9 @@ public final class Settings {
+          * @return the corresponding value, or null if not present
+          */
+         public static String getString(ContentResolver resolver, String name) {
++            if (HideDeveloperStatusUtils.shouldHideDevStatus(resolver, resolver.getPackageName(), name)) {
++                return "0" /* Disabled */;
++            }
+             return getStringForUser(resolver, name, resolver.getUserId());
+         }
+ 
+@@ -7156,6 +7174,9 @@ public final class Settings {
+         @UnsupportedAppUsage
+         public static String getStringForUser(ContentResolver resolver, String name,
+                 int userHandle) {
++            if (HideDeveloperStatusUtils.shouldHideDevStatus(resolver, resolver.getPackageName(), name)) {
++                return "0" /* Disabled */;
++            }
+             if (MOVED_TO_GLOBAL.contains(name)) {
+                 Log.w(TAG, "Setting " + name + " has moved from android.provider.Settings.Secure"
+                         + " to android.provider.Settings.Global.");
+@@ -7377,6 +7398,9 @@ public final class Settings {
+          * or not a valid integer.
+          */
+         public static int getInt(ContentResolver cr, String name, int def) {
++            if (HideDeveloperStatusUtils.shouldHideDevStatus(cr, cr.getPackageName(), name)) {
++                return 0 /* Disabled */;
++            }
+             return getIntForUser(cr, name, def, cr.getUserId());
+         }
+ 
+@@ -7410,6 +7434,9 @@ public final class Settings {
+          */
+         public static int getInt(ContentResolver cr, String name)
+                 throws SettingNotFoundException {
++            if (HideDeveloperStatusUtils.shouldHideDevStatus(cr, cr.getPackageName(), name)) {
++                return 0 /* Disabled */;
++            }
+             return getIntForUser(cr, name, cr.getUserId());
+         }
+ 
+@@ -18408,6 +18435,9 @@ public final class Settings {
+          * @return the corresponding value, or null if not present
+          */
+         public static String getString(ContentResolver resolver, String name) {
++            if (HideDeveloperStatusUtils.shouldHideDevStatus(resolver, resolver.getPackageName(), name)) {
++                return "0" /* Disabled */;
++            }
+             return getStringForUser(resolver, name, resolver.getUserId());
+         }
+ 
+@@ -18415,6 +18445,9 @@ public final class Settings {
+         @UnsupportedAppUsage(maxTargetSdk = Build.VERSION_CODES.R, trackingBug = 170729553)
+         public static String getStringForUser(ContentResolver resolver, String name,
+                 int userHandle) {
++            if (HideDeveloperStatusUtils.shouldHideDevStatus(resolver, resolver.getPackageName(), name)) {
++                return "0" /* Disabled */;
++            }
+             if (MOVED_TO_SECURE.contains(name)) {
+                 Log.w(TAG, "Setting " + name + " has moved from android.provider.Settings.Global"
+                         + " to android.provider.Settings.Secure, returning read-only value.");
+@@ -20740,6 +20773,9 @@ public final class Settings {
+         @RequiresPermission(Manifest.permission.READ_DEVICE_CONFIG)
+         public static String getString(@NonNull String name) {
+             ContentResolver resolver = getContentResolver();
++            if (HideDeveloperStatusUtils.shouldHideDevStatus(resolver, resolver.getPackageName(), name)) {
++                return "0" /* Disabled */;
++            }
+             return sNameValueCache.getStringForUser(resolver, name, resolver.getUserId());
+         }
+ 
+diff --git a/core/java/com/android/internal/util/ltu/HideDeveloperStatusUtils.java b/core/java/com/android/internal/util/ltu/HideDeveloperStatusUtils.java
+index a8fe56677e305ab647b2e57fb5c32d0410231d5d..5a23eedfd65f82f3f31221e4faba1f5f2c453bd9 100644
+--- a/core/java/com/android/internal/util/ltu/HideDeveloperStatusUtils.java
++++ b/core/java/com/android/internal/util/ltu/HideDeveloperStatusUtils.java
+@@ -30,13 +30,15 @@ public class HideDeveloperStatusUtils {
+         if (cr == null || packageName == null || name == null) {
+             return false;
+         }
++        
++        if (!settingsToHide.contains(name)) return false;
+ 
+         Set<String> apps = getApps(cr);
+         if (apps.isEmpty()) {
+             return false;
+         }
+ 
+-        return apps.contains(packageName) && settingsToHide.contains(name);
++        return apps.contains(packageName);
+     }
+ 
+     private static Set<String> getApps(Context context) {

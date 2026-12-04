@@ -1,0 +1,24 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Pierre-Hugues Husson <phh@phh.me>
+Date: Mon, 12 Feb 2024 00:46:34 +0800
+Subject: [PATCH] init: Ignore dm-verity setup issues
+
+On Amlogic STB Android 9 vendor, no boot device is setup
+(fstab doesn't use /dev/block/by-name but more direct mappings)
+that means that libavb can't access the partition by-name, thus failing
+to read vbmeta & co, and thus failing setting up dm-verity.
+
+We don't care much about dm-verity so let's just ignore this
+
+diff --git a/init/first_stage_mount.cpp b/init/first_stage_mount.cpp
+index bb5de21c957dfe97460c96eafbdae832d3447cc5..207d0c17072eb5f549f14c27c3b9f6f8688630ef 100644
+--- a/init/first_stage_mount.cpp
++++ b/init/first_stage_mount.cpp
+@@ -460,7 +460,6 @@ bool FirstStageMountVBootV2::MountPartition(const Fstab::iterator& begin, bool e
+     if (begin->fs_mgr_flags.avb) {
+         if (!SetUpDmVerity(&(*begin))) {
+             PLOG(ERROR) << "Failed to setup verity for '" << begin->mount_point << "'";
+-            return false;
+         }
+     } else {
+         LOG(INFO) << "AVB is not enabled, skip verity setup for '" << begin->mount_point << "'";

@@ -1,0 +1,51 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: songlongdaiduong <song.long.dai.duong@gmail.com>
+Date: Sat, 7 Jun 2025 23:10:01 +0800
+Subject: [PATCH] OomAdjuster: Don't kill isolated and sandbox processes
+
+Reason: It causes Chrome's tabs to be killed aggressively.
+
+We have app freezer enabled. Isolated and sandboxed processes are
+frozen while in background. Keep killing them unnecessarily causes
+degraded user experience.
+
+Let's leave oom adjuster and lmkd to decide whether or not to kill
+them.
+
+Change-Id: Ifa11405bd923c014e02fb6534fa0845bc9cb2730
+
+diff --git a/services/core/java/com/android/server/am/OomAdjuster.java b/services/core/java/com/android/server/am/OomAdjuster.java
+index f42641ece09b321b48750c8dcc193f5f8805e473..78403e59363bafcb77bf83d2e43821712b42ba55 100644
+--- a/services/core/java/com/android/server/am/OomAdjuster.java
++++ b/services/core/java/com/android/server/am/OomAdjuster.java
+@@ -1450,30 +1450,7 @@ public class OomAdjuster {
+                         break;
+                 }
+ 
+-                // TODO: b/319163103 - limit isolated/sandbox trimming to just the processes
+-                //  evaluated in the current update.
+-                if (app.isolated && psr.numberOfRunningServices() <= 0
+-                        && app.getIsolatedEntryPoint() == null) {
+-                    // If this is an isolated process, there are no services
+-                    // running in it, and it's not a special process with a
+-                    // custom entry point, then the process is no longer
+-                    // needed.  We agressively kill these because we can by
+-                    // definition not re-use the same process again, and it is
+-                    // good to avoid having whatever code was running in them
+-                    // left sitting around after no longer needed.
+-                    app.killLocked("isolated not needed", ApplicationExitInfo.REASON_OTHER,
+-                            ApplicationExitInfo.SUBREASON_ISOLATED_NOT_NEEDED, true);
+-                } else if (app.isSdkSandbox && psr.numberOfRunningServices() <= 0
+-                        && app.getActiveInstrumentation() == null) {
+-                    // If this is an SDK sandbox process and there are no services running it, we
+-                    // aggressively kill the sandbox as we usually don't want to re-use the same
+-                    // sandbox again.
+-                    app.killLocked("sandbox not needed", ApplicationExitInfo.REASON_OTHER,
+-                            ApplicationExitInfo.SUBREASON_SDK_SANDBOX_NOT_NEEDED, true);
+-                } else {
+-                    // Keeping this process, update its uid.
+                     updateAppUidRecLSP(app);
+-                }
+ 
+                 if (state.getCurProcState() >= ActivityManager.PROCESS_STATE_HOME
+                         && !app.isKilledByAm()) {

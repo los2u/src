@@ -1,0 +1,63 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Adithya R <gh0strider.2k18.reborn@gmail.com>
+Date: Sat, 6 Jan 2024 21:17:09 +0530
+Subject: [PATCH] SystemUI: Do not duplicate SPN and PLMN in network name
+
+Same as the logic in telephony framework, show only the PLMN if it
+already contains the SPN, insensitive of case. This avoids showing
+carrier name in statusbar twice, for example, "JIO - Jio" or
+"Jio True5G - JIO".
+
+Change-Id: Ia9c1022fe314c6f4c1ff7db6e85dba66fc390afc
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+
+diff --git a/packages/SystemUI/src/com/android/keyguard/CarrierTextManager.java b/packages/SystemUI/src/com/android/keyguard/CarrierTextManager.java
+index dcbacec5b630080d30ee0891dbc19678e804d25e..2bf4060fc1b8def818b57abeb18e916668e4f92e 100644
+--- a/packages/SystemUI/src/com/android/keyguard/CarrierTextManager.java
++++ b/packages/SystemUI/src/com/android/keyguard/CarrierTextManager.java
+@@ -428,7 +428,8 @@ public class CarrierTextManager {
+                         plmn = i.getStringExtra(TelephonyManager.EXTRA_PLMN);
+                     }
+                     mLogger.logUpdateFromStickyBroadcast(plmn, spn);
+-                    if (Objects.equals(plmn, spn)) {
++                    if (plmn != null && spn != null
++                            && plmn.toLowerCase().contains(spn.toLowerCase())) {
+                         text = plmn;
+                     } else {
+                         text = concatenate(plmn, spn, mSeparator);
+diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/connectivity/MobileSignalController.java b/packages/SystemUI/src/com/android/systemui/statusbar/connectivity/MobileSignalController.java
+index 4cf488b8bb959952a53d57d5801407405d39a892..79d9e508aa4f3f62a030944a713af0d6e369e034 100644
+--- a/packages/SystemUI/src/com/android/systemui/statusbar/connectivity/MobileSignalController.java
++++ b/packages/SystemUI/src/com/android/systemui/statusbar/connectivity/MobileSignalController.java
+@@ -411,7 +411,7 @@ public class MobileSignalController extends SignalController<MobileState, Mobile
+             str.append(plmn);
+             strData.append(plmn);
+         }
+-        if (showSpn && spn != null) {
++        if (showSpn && spn != null && !str.toString().toLowerCase().contains(spn.toLowerCase())) {
+             if (str.length() != 0) {
+                 str.append(mNetworkNameSeparator);
+             }
+@@ -422,7 +422,8 @@ public class MobileSignalController extends SignalController<MobileState, Mobile
+         } else {
+             mCurrentState.networkName = mNetworkNameDefault;
+         }
+-        if (showSpn && dataSpn != null) {
++        if (showSpn && dataSpn != null &&
++                !strData.toString().toLowerCase().contains(dataSpn.toLowerCase())) {
+             if (strData.length() != 0) {
+                 strData.append(mNetworkNameSeparator);
+             }
+diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/mobile/data/model/NetworkNameModel.kt b/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/mobile/data/model/NetworkNameModel.kt
+index d6013192f55e48999b277977d5ba3101580a87c5..072da07832998f87c83c480805b61297f7421a7e 100644
+--- a/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/mobile/data/model/NetworkNameModel.kt
++++ b/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/mobile/data/model/NetworkNameModel.kt
+@@ -119,7 +119,7 @@ fun Intent.toNetworkNameModel(separator: String): NetworkNameModel? {
+     if (showPlmn && plmn != null) {
+         str.append(plmn)
+     }
+-    if (showSpn && spn != null) {
++    if (showSpn && spn != null && !str.toString().lowercase().contains(spn.lowercase())) {
+         if (str.isNotEmpty()) {
+             str.append(separator)
+         }

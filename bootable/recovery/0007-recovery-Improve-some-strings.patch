@@ -1,0 +1,73 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: NurKeinNeid <mralexman3000@gmail.com>
+Date: Sat, 7 May 2022 11:24:50 +0200
+Subject: [PATCH] recovery: Improve some strings
+
+Change-Id: I484bb2bcc181c62e29c04bc6e467e5edea8ac0d9
+Signed-off-by: NurKeinNeid <mralexman3000@gmail.com>
+
+diff --git a/fastboot/fastboot.cpp b/fastboot/fastboot.cpp
+index 13b35938063b1a254726f018440fb16b6dd98f3f..498032a6273bac911237f657f7af3d54881f2f63 100644
+--- a/fastboot/fastboot.cpp
++++ b/fastboot/fastboot.cpp
+@@ -31,7 +31,7 @@
+ #include "recovery_ui/ui.h"
+ 
+ static const std::vector<std::pair<std::string, Device::BuiltinAction>> kFastbootMenuActions{
+-  { "Reboot system now", Device::REBOOT_FROM_FASTBOOT },
++  { "Reboot to system", Device::REBOOT_FROM_FASTBOOT },
+   { "Enter recovery", Device::ENTER_RECOVERY },
+   { "Reboot to bootloader", Device::REBOOT_BOOTLOADER },
+   { "Power off", Device::SHUTDOWN_FROM_FASTBOOT },
+diff --git a/recovery.cpp b/recovery.cpp
+index c3ed63ed478123f0923fc4f12b8b2d7bffc11ff5..466ede30b6df13c0a572443347c973c2fee0073d 100644
+--- a/recovery.cpp
++++ b/recovery.cpp
+@@ -214,7 +214,7 @@ static bool ask_to_wipe_data(Device* device) {
+ 
+ static InstallResult apply_update_menu(Device* device, Device::BuiltinAction* reboot_action){
+   RecoveryUI* ui = device->GetUI();
+-  std::vector<std::string> headers{ "Apply update" };
++  std::vector<std::string> headers{ "Install update" };
+   std::vector<std::string> items;
+ 
+   const int item_sideload = 0;
+@@ -228,7 +228,7 @@ static InstallResult apply_update_menu(Device* device, Device::BuiltinAction* re
+     non_storage_items = 1; // ADB sideload, at least
+ 
+     items.clear();
+-    items.push_back("Apply from ADB");
++    items.push_back("ADB Sideload");
+ 
+     if (InitializeVirtiofs()) {
+       non_storage_items++;
+@@ -433,7 +433,7 @@ static bool AskToReboot(Device* device, Device::BuiltinAction chosen_action) {
+   switch (chosen_action) {
+     case Device::REBOOT:
+       header_text = "reboot";
+-      item_text = " Reboot system now";
++      item_text = " Reboot to system";
+       break;
+     case Device::SHUTDOWN:
+       header_text = "power off";
+diff --git a/recovery_ui/device.cpp b/recovery_ui/device.cpp
+index a0f2012758500e699e8b098cfbb2c4f133df8583..297e3195a5c285066a281df13c23635068ed3f3c 100644
+--- a/recovery_ui/device.cpp
++++ b/recovery_ui/device.cpp
+@@ -31,13 +31,13 @@ typedef std::pair<std::string, Device::BuiltinAction> menu_action_t;
+ 
+ static std::vector<std::string> g_main_header{};
+ static std::vector<menu_action_t> g_main_actions{
+-  { "Reboot system now", Device::REBOOT },
+-  { "Apply update", Device::APPLY_UPDATE },
++  { "Reboot to system", Device::REBOOT },
++  { "Install update", Device::APPLY_UPDATE },
+   { "Factory reset", Device::MENU_WIPE },
+   { "Advanced", Device::MENU_ADVANCED },
+ };
+ 
+-static std::vector<std::string> g_advanced_header{ "Advanced options" };
++static std::vector<std::string> g_advanced_header{ "Advanced" };
+ static std::vector<menu_action_t> g_advanced_actions{
+   { "Enter fastboot", Device::ENTER_FASTBOOT },
+   { "Reboot to bootloader", Device::REBOOT_BOOTLOADER },

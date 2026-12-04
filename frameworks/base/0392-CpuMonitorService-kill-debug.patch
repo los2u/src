@@ -1,0 +1,20 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: danya2271 <dany2271@yandex.ru>
+Date: Sun, 8 Jun 2025 00:52:49 +0500
+Subject: [PATCH] CpuMonitorService: kill debug
+
+Change-Id: I71c173d088d72392471e2cc47f1f9cef02f6e9f6
+
+diff --git a/services/core/java/com/android/server/cpu/CpuMonitorService.java b/services/core/java/com/android/server/cpu/CpuMonitorService.java
+index 9843d960479a29a3d79514734f0e33d9f04cc2ff..e5f3456e1c2319f6f4659de530a21694b451b786 100644
+--- a/services/core/java/com/android/server/cpu/CpuMonitorService.java
++++ b/services/core/java/com/android/server/cpu/CpuMonitorService.java
+@@ -58,7 +58,7 @@ import java.util.concurrent.TimeUnit;
+ /** Service to monitor CPU availability and usage. */
+ public final class CpuMonitorService extends SystemService {
+     static final String TAG = CpuMonitorService.class.getSimpleName();
+-    static final boolean DEBUG = Log.isLoggable(TAG, Log.DEBUG);
++    static final boolean DEBUG = false;
+     // TODO(b/267500110): Make these constants resource overlay properties.
+     /** Default monitoring interval when no monitoring is in progress. */
+     static final long DEFAULT_MONITORING_INTERVAL_MILLISECONDS = -1;

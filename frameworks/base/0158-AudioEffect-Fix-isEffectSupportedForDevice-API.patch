@@ -1,0 +1,26 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Ram Mohan M <ram.mohan@ittiam.com>
+Date: Wed, 13 Nov 2024 16:19:54 +0800
+Subject: [PATCH] AudioEffect: Fix isEffectSupportedForDevice() API
+
+The probe mode for AudioEffect() is not fully functional. To check if
+the effect is supported by the device, go through the full process of
+creating the effect.
+
+Bug:
+Test: gts-tradefed run commandAndExit gts -m GtsAudioTestCases
+Change-Id: I168772aa63a49b26c8b21933ce941cb648f598a2
+
+diff --git a/media/java/android/media/audiofx/AudioEffect.java b/media/java/android/media/audiofx/AudioEffect.java
+index 28f238ece47ac37edd23e5d62ba8946f5fbedef5..b0eb3e25433afd0a858f56a9d4d3553f0144c93c 100644
+--- a/media/java/android/media/audiofx/AudioEffect.java
++++ b/media/java/android/media/audiofx/AudioEffect.java
+@@ -569,7 +569,7 @@ public class AudioEffect {
+         try {
+             AudioEffect fx = new AudioEffect(
+                     EFFECT_TYPE_NULL, Objects.requireNonNull(uuid),
+-                    0, -2, Objects.requireNonNull(device), true);
++                    0, -2, Objects.requireNonNull(device), false);
+             fx.release();
+             return true;
+         } catch (Exception e) {

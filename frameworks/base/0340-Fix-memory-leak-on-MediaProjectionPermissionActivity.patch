@@ -1,0 +1,42 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Shao Mengchuan <shao.mengchuan@zte.com.cn>
+Date: Wed, 14 Aug 2024 15:49:13 +0800
+Subject: [PATCH] Fix memory leak on MediaProjectionPermissionActivity
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+It will cause a memory leak when calling dialog.setOnDismissListener()
+after calling dialog.registerDismissListener(). It should be replaced
+with an extra Runnable as a parameter.
+
+Google: 3216578
+Change-Id: Ic02f03107c9930087b743ca70f1fca3ad72436d5
+Signed-off-by: Jia Jia <jia.jia@zte.com.cn>
+
+diff --git a/packages/SystemUI/src/com/android/systemui/mediaprojection/permission/MediaProjectionPermissionActivity.java b/packages/SystemUI/src/com/android/systemui/mediaprojection/permission/MediaProjectionPermissionActivity.java
+index d33ad8f800211bde1ec0bc8995d899a52601db14..f7112ffd39201fd70345c644315fc44e325e8db6 100644
+--- a/packages/SystemUI/src/com/android/systemui/mediaprojection/permission/MediaProjectionPermissionActivity.java
++++ b/packages/SystemUI/src/com/android/systemui/mediaprojection/permission/MediaProjectionPermissionActivity.java
+@@ -320,7 +320,7 @@ public class MediaProjectionPermissionActivity extends Activity {
+     }
+ 
+     private void setUpDialog(AlertDialog dialog) {
+-        SystemUIDialog.registerDismissListener(dialog);
++        SystemUIDialog.registerDismissListener(dialog, this::onDialogDismissed);
+         SystemUIDialog.applyFlags(dialog, /* showWhenLocked= */ false);
+         SystemUIDialog.setDialogSize(dialog);
+ 
+@@ -333,6 +333,12 @@ public class MediaProjectionPermissionActivity extends Activity {
+         w.addSystemFlags(SYSTEM_FLAG_HIDE_NON_SYSTEM_OVERLAY_WINDOWS);
+     }
+ 
++    private void onDialogDismissed() {
++        if (!isFinishing()) {
++            finish();
++        }
++    }
++
+     private boolean showScreenCaptureDisabledDialogIfNeeded() {
+         final UserHandle hostUserHandle = getHostUserHandle();
+         if (mScreenCaptureDevicePolicyResolver.get()

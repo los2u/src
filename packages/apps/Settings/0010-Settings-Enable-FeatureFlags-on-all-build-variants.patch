@@ -1,0 +1,20 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ezio84 <brabus84@gmail.com>
+Date: Mon, 21 Oct 2019 00:05:35 +0200
+Subject: [PATCH] Settings: Enable FeatureFlags on all build variants
+
+Change-Id: I72c90ae2f66eb1d6a9c6a423f50ea9df626559d2
+
+diff --git a/src/com/android/settings/development/featureflags/FeatureFlagsPreferenceController.java b/src/com/android/settings/development/featureflags/FeatureFlagsPreferenceController.java
+index f0b7961bb65b40e0e26da2dc5d95f51dde26bce9..f5559c8365c2f16b65fb9b87212c1e6b3189a580 100644
+--- a/src/com/android/settings/development/featureflags/FeatureFlagsPreferenceController.java
++++ b/src/com/android/settings/development/featureflags/FeatureFlagsPreferenceController.java
+@@ -40,7 +40,7 @@ public class FeatureFlagsPreferenceController extends BasePreferenceController {
+ 
+     @Override
+     public int getAvailabilityStatus() {
+-        return Build.IS_DEBUGGABLE ? AVAILABLE : UNSUPPORTED_ON_DEVICE;
++        return AVAILABLE;
+     }
+ 
+     @Override

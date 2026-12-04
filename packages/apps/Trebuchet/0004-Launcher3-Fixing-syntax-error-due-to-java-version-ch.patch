@@ -1,0 +1,29 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Sunny Goyal <sunnygoyal@google.com>
+Date: Sat, 3 Jun 2023 08:08:37 -0700
+Subject: [PATCH] Launcher3: Fixing syntax error due to java-version changes
+
+Bug: 284032965
+Test: Presubmit
+(cherry picked from https://googleplex-android-review.googlesource.com/q/commit:250661e172780570a66768d443071b32059cc57d)
+Merged-In: I2ee30dfa5e4170272b5353f270a69b38750a0bd5
+Change-Id: I2ee30dfa5e4170272b5353f270a69b38750a0bd5
+
+diff --git a/src/com/android/launcher3/icons/IconCache.java b/src/com/android/launcher3/icons/IconCache.java
+index e7c4024a1870fbd2c2eb618e4a448dc9b81b2a8c..a7280f949566ae67652da4bde4d79b3ee876aebf 100644
+--- a/src/com/android/launcher3/icons/IconCache.java
++++ b/src/com/android/launcher3/icons/IconCache.java
+@@ -166,10 +166,10 @@ public class IconCache extends BaseIconCache {
+                 getTitleAndIcon(info, false);
+                 return info;
+             };
+-        } else if (info instanceof PackageItemInfo pii) {
++        } else if (info instanceof PackageItemInfo) {
+             task = () -> {
+-                getTitleAndIconForApp(pii, false);
+-                return pii;
++                getTitleAndIconForApp((PackageItemInfo) info, false);
++                return info;
+             };
+         } else {
+             Log.i(TAG, "Icon update not supported for "

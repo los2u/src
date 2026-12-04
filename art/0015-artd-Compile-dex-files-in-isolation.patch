@@ -1,0 +1,23 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: rmp22 <195054967+rmp22@users.noreply.github.com>
+Date: Fri, 9 May 2025 01:32:48 +0800
+Subject: [PATCH] artd: Compile dex files in isolation
+
+Change-Id: I8cebb5af814e7c818c406a404eb4f128c20936da
+
+diff --git a/artd/artd.cc b/artd/artd.cc
+index 41309f91a6ee1087422093ca8ed86909f44b2257..b0879b6b5abdd09ca803f3cd0bb9dd584c5e3771 100644
+--- a/artd/artd.cc
++++ b/artd/artd.cc
+@@ -1860,9 +1860,9 @@ void Artd::AddPerfConfigFlags(PriorityClass priority_class,
+   dex2oat_args.AddRuntimeIfNonEmpty("-Xms%s", props_->GetOrEmpty("dalvik.vm.dex2oat-Xms"))
+       .AddRuntimeIfNonEmpty("-Xmx%s", props_->GetOrEmpty("dalvik.vm.dex2oat-Xmx"));
+ 
+-  // Enable compiling dex files in isolation on low ram devices.
++  // Enable compiling dex files in isolation.
+   // It takes longer but reduces the memory footprint.
+-  dex2oat_args.AddIf(props_->GetBool("ro.config.low_ram", /*default_value=*/false),
++  dex2oat_args.AddIf(true,
+                      "--compile-individually");
+ 
+   for (const std::string& flag :

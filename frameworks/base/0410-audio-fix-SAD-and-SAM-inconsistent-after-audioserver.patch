@@ -1,0 +1,72 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: PK Guo <pk.guo@mediatek.com>
+Date: Tue, 22 Apr 2025 14:23:59 +0800
+Subject: [PATCH] audio: fix SAD and SAM inconsistent after audioserver crash
+
+When restoring setting after audioserver crash
+1. The setHdmiSystemAudioSupported doesn't setForceUse with SAM
+because the setting value is equal to mHdmiSystemAudioSupported.
+2. The SAD is stored in the AudioDescriptor, but AudioDescriptor
+isn't pass to native layer.
+
+Adjust logic to ensure that SAM and AudioDescriptor can set to
+native layer when restoring setting after the crash.
+
+Bug: 412816152
+Test: manual
+Change-Id: I3a473dddfd4e69a4dbfe0905c2ba0aa849c8cfae
+
+diff --git a/services/core/java/com/android/server/audio/AudioDeviceInventory.java b/services/core/java/com/android/server/audio/AudioDeviceInventory.java
+index acb46d9b85e669916a6a14d9907fbbaa56c58e35..637115d11c7231a571b96be3349f415abbfee769 100644
+--- a/services/core/java/com/android/server/audio/AudioDeviceInventory.java
++++ b/services/core/java/com/android/server/audio/AudioDeviceInventory.java
+@@ -801,9 +801,14 @@ public class AudioDeviceInventory {
+             //TODO iterate on mApmConnectedDevices instead once it handles all device types
+             for (DeviceInfo di : mConnectedDevices.values()) {
+                 res = mAudioSystem.setDeviceConnectionState(new AudioDeviceAttributes(
+-                        di.mDeviceType,
++                        AudioSystem.isInputDevice(di.mDeviceType)
++                            ? AudioDeviceAttributes.ROLE_INPUT
++                            : AudioDeviceAttributes.ROLE_OUTPUT,
++                        AudioDeviceInfo.convertInternalDeviceToDeviceType(di.mDeviceType),
+                         di.mDeviceAddress,
+-                        di.mDeviceName),
++                        di.mDeviceName,
++                        di.mAudioProfiles,
++                        di.mAudioDescriptors),
+                         AudioSystem.DEVICE_STATE_AVAILABLE,
+                         di.mDeviceCodecFormat);
+                 if (asDeviceConnectionFailure() && res != AudioSystem.AUDIO_STATUS_OK) {
+diff --git a/services/core/java/com/android/server/audio/AudioService.java b/services/core/java/com/android/server/audio/AudioService.java
+index 43ee92a5ff308d2707a82eadbb129f0af0e24fb3..302b9efaf56f39d3b2a5cd12da3c4e6772c38463 100644
+--- a/services/core/java/com/android/server/audio/AudioService.java
++++ b/services/core/java/com/android/server/audio/AudioService.java
+@@ -2026,7 +2026,7 @@ public class AudioService extends IAudioService.Stub
+         }
+         synchronized (mHdmiClientLock) {
+             if (mHdmiManager != null && mHdmiTvClient != null) {
+-                setHdmiSystemAudioSupported(mHdmiSystemAudioSupported);
++                setHdmiSystemAudioSupported(mHdmiSystemAudioSupported, true);
+             }
+         }
+ 
+@@ -12688,6 +12688,10 @@ public class AudioService extends IAudioService.Stub
+ 
+     @Override
+     public int setHdmiSystemAudioSupported(boolean on) {
++        return setHdmiSystemAudioSupported(on, false);
++    }
++
++    private int setHdmiSystemAudioSupported(boolean on, boolean force) {
+         int device = AudioSystem.DEVICE_NONE;
+         synchronized (mHdmiClientLock) {
+             if (mHdmiManager != null) {
+@@ -12696,7 +12700,7 @@ public class AudioService extends IAudioService.Stub
+                             + "system audio mode.");
+                     return device;
+                 }
+-                if (mHdmiSystemAudioSupported != on) {
++                if (force || mHdmiSystemAudioSupported != on) {
+                     mHdmiSystemAudioSupported = on;
+                     final int config = on ? AudioSystem.FORCE_HDMI_SYSTEM_AUDIO_ENFORCED :
+                         AudioSystem.FORCE_NONE;

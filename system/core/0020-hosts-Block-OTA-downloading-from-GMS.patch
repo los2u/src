@@ -1,0 +1,18 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: jhenrique09 <jhsv09@gmail.com>
+Date: Mon, 13 Dec 2021 21:34:20 -0300
+Subject: [PATCH] hosts: Block OTA downloading from GMS
+
+https://github.com/PixelExperience/android-issues/issues/1008
+Change-Id: I4d611ee8b8490832b310fca48f2576fc9790d483
+
+diff --git a/rootdir/etc/hosts b/rootdir/etc/hosts
+index 649151cef760606204b5ad24d57bc3ea7a0e21e4..0a1764ee0e05a51ef4107e086a088b34020bfafd 100644
+--- a/rootdir/etc/hosts
++++ b/rootdir/etc/hosts
+@@ -1,2 +1,5 @@
+ 127.0.0.1       localhost
+ ::1             ip6-localhost
++127.0.0.1 ota.googlezip.net
++127.0.0.1 ota-cache1.googlezip.net
++127.0.0.1 ota-cache2.googlezip.net

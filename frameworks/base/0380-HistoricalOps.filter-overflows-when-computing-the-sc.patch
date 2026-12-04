@@ -1,0 +1,102 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Serban Ungureanu <serbanu@meta.com>
+Date: Tue, 1 Apr 2025 06:48:31 -0700
+Subject: [PATCH] HistoricalOps.filter overflows when computing the scale
+ factor
+
+Summary: Computing the scale factor may cause an integer overrun for certain values, such as a very large interval. This overrun will cause corruption of the historical data, including access or rejection counts.
+
+The overrun happens because the scale factor is computed using unbounded values instead of the bounded values.
+
+Test: atest FrameworksMockingServicesTests:com.android.server.appop.AppOpsServiceTest
+
+Change-Id: Ia14ceb72e081b7fec1c39cc9c4069f6b00be70a3
+Signed-off-by: Serban Ungureanu <serbanu@meta.com>
+
+diff --git a/core/java/android/app/AppOpsManager.java b/core/java/android/app/AppOpsManager.java
+index ddc95833ce85662ae0643515ad1f2544eb520971..077248d9c2acddf7e8af099f42b4b8c1c23950a1 100644
+--- a/core/java/android/app/AppOpsManager.java
++++ b/core/java/android/app/AppOpsManager.java
+@@ -5643,7 +5643,7 @@ public class AppOpsManager {
+             final long durationMillis = getDurationMillis();
+             mBeginTimeMillis = Math.max(mBeginTimeMillis, beginTimeMillis);
+             mEndTimeMillis = Math.min(mEndTimeMillis, endTimeMillis);
+-            final double scaleFactor = Math.min((double) (endTimeMillis - beginTimeMillis)
++            final double scaleFactor = Math.min((double) (mEndTimeMillis - mBeginTimeMillis)
+                     / (double) durationMillis, 1);
+             final int uidCount = getUidCount();
+             for (int i = uidCount - 1; i >= 0; i--) {
+diff --git a/services/tests/mockingservicestests/src/com/android/server/appop/AppOpsServiceTest.java b/services/tests/mockingservicestests/src/com/android/server/appop/AppOpsServiceTest.java
+index 79b39b82ee56acdfa51711fc891bdb9ffebe7fef..28e6b28ca91b71cd3755308feea12af07ea380cd 100644
+--- a/services/tests/mockingservicestests/src/com/android/server/appop/AppOpsServiceTest.java
++++ b/services/tests/mockingservicestests/src/com/android/server/appop/AppOpsServiceTest.java
+@@ -15,6 +15,9 @@
+  */
+ package com.android.server.appop;
+ 
++import static android.app.AppOpsManager.FILTER_BY_OP_NAMES;
++import static android.app.AppOpsManager.HISTORY_FLAG_AGGREGATE;
++import static android.app.AppOpsManager.HISTORY_FLAG_DISCRETE;
+ import static android.app.AppOpsManager.MODE_ALLOWED;
+ import static android.app.AppOpsManager.MODE_ERRORED;
+ import static android.app.AppOpsManager.OP_COARSE_LOCATION;
+@@ -26,6 +29,7 @@ import static android.app.AppOpsManager.OP_TAKE_AUDIO_FOCUS;
+ import static android.app.AppOpsManager.OP_WIFI_SCAN;
+ import static android.app.AppOpsManager.OP_WRITE_SMS;
+ import static android.os.UserHandle.getAppId;
++import static android.app.AppOpsManager.UID_STATE_BACKGROUND;
+ import static android.os.UserHandle.getUserId;
+ 
+ import static com.android.dx.mockito.inline.extended.ExtendedMockito.doNothing;
+@@ -52,6 +56,8 @@ import android.app.AppOpsManager;
+ import android.app.AppOpsManager.OpEntry;
+ import android.app.AppOpsManager.PackageOps;
+ import android.app.SyncNotedAppOp;
++import android.app.AppOpsManager.HistoricalOp;
++import android.app.AppOpsManager.HistoricalOps;
+ import android.content.ContentResolver;
+ import android.content.Context;
+ import android.content.pm.PackageManager;
+@@ -386,6 +392,42 @@ public class AppOpsServiceTest {
+         assertThat(getLoggedOps()).isNull();
+     }
+ 
++    @Test
++    public void testHistoricalOpsFilterAll() {
++        final String opName = AppOpsManager.opToPublicName(OP_READ_SMS);
++        final String[] filterOpNames = new String[] { opName };
++        final int accessCount = 5;
++
++        HistoricalOps historicalOps = new HistoricalOps(0, 15000);
++        historicalOps.increaseAccessCount(OP_READ_SMS, mMyUid, sMyPackageName, null,
++            UID_STATE_BACKGROUND, OP_FLAG_SELF, accessCount);
++        assertThat(historicalOps.isEmpty()).isFalse();
++
++        // Filter to include all ops
++        historicalOps.filter(mMyUid,
++            null /* packageName */,
++            null /* attributionTag */,
++            filterOpNames,
++            HISTORY_FLAG_AGGREGATE,
++            FILTER_BY_OP_NAMES,
++            Long.MIN_VALUE /* beginTimeMillis */,
++            Long.MAX_VALUE /* endTimeMillis */);
++        assertThat(historicalOps.isEmpty()).isFalse();
++        HistoricalOp op = historicalOps.getUidOps(mMyUid)
++            .getPackageOps(sMyPackageName).getOp(opName);
++        assertEquals(accessCount, op.getBackgroundAccessCount(OP_FLAGS_ALL));
++
++        // Filter to include no ops
++        historicalOps.filter(mMyUid,
++            null /*packageName*/,
++            null /*attributionTag*/,
++            filterOpNames,
++            HISTORY_FLAG_AGGREGATE,
++            FILTER_BY_OP_NAMES,
++            Long.MIN_VALUE /* beginTimeMillis */,
++            Long.MIN_VALUE /* endTimeMillis */);
++        assertThat(historicalOps.isEmpty()).isTrue();
++    }
+ 
+     /*
+     TODO ntmyren: re enable when we have time to rewrite test.

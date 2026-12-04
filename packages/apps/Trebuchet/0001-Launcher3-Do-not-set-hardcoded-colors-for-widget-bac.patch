@@ -1,0 +1,27 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Pranav Vashi <neobuddy89@gmail.com>
+Date: Tue, 13 Sep 2022 12:55:53 +0530
+Subject: [PATCH] Launcher3: Do not set hardcoded colors for widget background
+
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+
+diff --git a/res/values/styles.xml b/res/values/styles.xml
+index f5732a2d63d30522e94640874bd886a99086ed0e..069721ab18dfba8c49c6ef9cf6397e9cd185e6c6 100644
+--- a/res/values/styles.xml
++++ b/res/values/styles.xml
+@@ -197,7 +197,6 @@
+ 
+     <!-- Theme for the widget container. -->
+     <style name="WidgetContainerTheme" parent="@android:style/Theme.DeviceDefault.Settings">
+-        <item name="android:colorPrimaryDark">#E8EAED</item>
+         <item name="android:textColorSecondary">?android:attr/textColorPrimary</item>
+         <item name="android:colorEdgeEffect">?android:attr/textColorSecondary</item>
+         <item name="widgetPickerPrimarySurfaceColor">
+@@ -245,7 +244,6 @@
+     </style>
+     <style name="WidgetContainerTheme.Dark" parent="AppTheme.Dark">
+         <item name="android:colorEdgeEffect">?android:attr/textColorSecondary</item>
+-        <item name="android:colorPrimaryDark">#616161</item> <!-- Gray 700 -->
+         <item name="widgetPickerPrimarySurfaceColor">
+             @color/widget_picker_primary_surface_color_dark</item>
+         <item name="widgetPickerSecondarySurfaceColor">

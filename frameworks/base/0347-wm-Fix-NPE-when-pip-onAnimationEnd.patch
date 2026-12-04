@@ -1,0 +1,31 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: wangdongdong6 <wangdongdong6@xiaomi.corp-partner.google.com>
+Date: Sat, 8 Oct 2022 15:58:32 +0800
+Subject: [PATCH] wm: Fix NPE when pip onAnimationEnd
+
+issue: 252105539
+
+neobuddy89: Updated for A15 QPR2
+
+Signed-off-by: wangdongdong6 <wangdongdong6@xiaomi.corp-partner.google.com>
+Change-Id: Id577190f8a50e0ee447bad97f631ae194ad47f2c
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+
+diff --git a/libs/WindowManager/Shell/src/com/android/wm/shell/splitscreen/StageCoordinator.java b/libs/WindowManager/Shell/src/com/android/wm/shell/splitscreen/StageCoordinator.java
+index 5e01ef38928fdad58948245568d7f9679a5490c8..16ebc0b624ec4868f970755ad7616368708c18d3 100644
+--- a/libs/WindowManager/Shell/src/com/android/wm/shell/splitscreen/StageCoordinator.java
++++ b/libs/WindowManager/Shell/src/com/android/wm/shell/splitscreen/StageCoordinator.java
+@@ -1776,11 +1776,13 @@ public class StageCoordinator implements SplitLayout.SplitLayoutHandler,
+     }
+ 
+     void getStageBounds(Rect outTopOrLeftBounds, Rect outBottomOrRightBounds) {
++        if (mSplitLayout == null) return;
+         outTopOrLeftBounds.set(mSplitLayout.getTopLeftBounds());
+         outBottomOrRightBounds.set(mSplitLayout.getBottomRightBounds());
+     }
+ 
+     void getRefStageBounds(Rect outTopOrLeftBounds, Rect outBottomOrRightBounds) {
++        if (mSplitLayout == null) return;
+         outTopOrLeftBounds.set(mSplitLayout.getTopLeftRefBounds());
+         outBottomOrRightBounds.set(mSplitLayout.getBottomRightRefBounds());
+     }

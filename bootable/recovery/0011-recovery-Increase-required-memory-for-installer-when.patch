@@ -1,0 +1,23 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: pjgowtham <pjgowtham@gmail.com>
+Date: Sun, 2 Jun 2024 18:27:34 +0530
+Subject: [PATCH] recovery: Increase required memory for installer when caching
+ sideload
+
+Fixes the issue with recovery crashing when sideloading stock OTA
+
+Change-Id: I67581cee50c84473b512321c2dde6226b7af513e
+
+diff --git a/fuse_sideload/fuse_sideload.cpp b/fuse_sideload/fuse_sideload.cpp
+index cb1db1851239356a8656cdd9fd323ba351d1136d..e1cf0f59510d4acc1f0e0a98c6b7076305f7d09e 100644
+--- a/fuse_sideload/fuse_sideload.cpp
++++ b/fuse_sideload/fuse_sideload.cpp
+@@ -73,7 +73,7 @@ static constexpr int NO_STATUS_EXIT = 2;
+ 
+ using SHA256Digest = std::array<uint8_t, SHA256_DIGEST_LENGTH>;
+ 
+-#define INSTALL_REQUIRED_MEMORY (400 * 1024 * 1024)
++#define INSTALL_REQUIRED_MEMORY (500 * 1024 * 1024)
+ 
+ struct fuse_data {
+   android::base::unique_fd ffd;  // file descriptor for the fuse socket

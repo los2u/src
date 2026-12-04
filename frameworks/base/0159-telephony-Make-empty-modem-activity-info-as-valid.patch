@@ -1,0 +1,28 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Mengjun Leng <quic_mengjunl@quicinc.com>
+Date: Thu, 30 May 2024 11:48:54 +0800
+Subject: [PATCH] telephony: Make empty modem activity info as valid
+
+Suppose modem activity info query fails with a period of time limited,
+one empty modem activity info will be constructed by Telephony so that
+fails CTS case with testRequestModemActivityInfo.
+
+To fix it, don't mark an empty modem activity info as invalid, and
+client should take care of the check isValid and isEmpty separately.
+
+Change-Id: I9894f04f68ed209cf861a8c1a31a673d4380d9d6
+CRs-Fixed: 3460385
+
+diff --git a/telephony/java/android/telephony/ModemActivityInfo.java b/telephony/java/android/telephony/ModemActivityInfo.java
+index 3d3c2e8a923000180d6a5d3532d4bcda87e5c927..c0ee9f0cb6d92cc4e9881c7e8c37a9354e53cd3f 100644
+--- a/telephony/java/android/telephony/ModemActivityInfo.java
++++ b/telephony/java/android/telephony/ModemActivityInfo.java
+@@ -561,7 +561,7 @@ public final class ModemActivityInfo implements Parcelable {
+             }
+             return isTxPowerValid
+                     && isRxPowerValid
+-                    && ((getIdleTimeMillis() >= 0) && (getSleepTimeMillis() >= 0) && !isEmpty());
++                    && ((getIdleTimeMillis() >= 0) && (getSleepTimeMillis() >= 0));
+         }
+     }
+ 

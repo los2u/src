@@ -1,0 +1,31 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Anand Mohan <quic_anamoh@quicinc.com>
+Date: Thu, 18 Apr 2024 08:58:44 +0800
+Subject: [PATCH] libaaudio: Increase aaudio stream timeout from 1 to 2.2
+ seconds
+
+For BLE devices, reconfiguration might take upto 2.2 seconds to
+complete. With a timeout of 1 second, AAudio stream was timing
+out if there was no writes to DSP for that time during reconfig.
+
+Increased timeout to 2.2 seconds as per the recommendation from
+BT team.
+
+Bug: 319416783
+Test: Followed the steps mentioned on the bug with no AAudio stream timeout observed.
+
+Change-Id: I8af7d51d919aae6708a95262c12ebb80c6240465
+
+diff --git a/media/libaaudio/src/client/AudioStreamInternal.cpp b/media/libaaudio/src/client/AudioStreamInternal.cpp
+index e59f0ec00ded328db7115c154f7aab66eb19eb70..dc5eda828ba3ddc4f2e7759f9547bf70d3d6b731 100644
+--- a/media/libaaudio/src/client/AudioStreamInternal.cpp
++++ b/media/libaaudio/src/client/AudioStreamInternal.cpp
+@@ -56,7 +56,7 @@ using android::content::AttributionSourceState;
+ 
+ using namespace aaudio;
+ 
+-#define MIN_TIMEOUT_NANOS        (1000 * AAUDIO_NANOS_PER_MILLISECOND)
++#define MIN_TIMEOUT_NANOS        (2200 * AAUDIO_NANOS_PER_MILLISECOND)
+ 
+ // Wait at least this many times longer than the operation should take.
+ #define MIN_TIMEOUT_OPERATIONS    4

@@ -1,0 +1,39 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: fukiame <fukiame@proton.me>
+Date: Tue, 9 Jun 2026 00:45:07 +0700
+Subject: [PATCH] config: move away from Eleven and Jelly
+
+to Gramophone and Viola
+
+Signed-off-by: fukiame <fukiame@proton.me>
+
+diff --git a/config/common.mk b/config/common.mk
+index 615aaa1f50992819729f4a14a53860860920c6a1..47cdbf2ed16b7ea07d0d3a2e00f5d9eaa962684d 100644
+--- a/config/common.mk
++++ b/config/common.mk
+@@ -152,7 +152,7 @@ PRODUCT_PACKAGES += \
+ ifeq ($(PRODUCT_IS_ATV),)
+ PRODUCT_PACKAGES += \
+     ExactCalculator \
+-    Jelly
++    Viola
+ endif
+ 
+ ifeq ($(PRODUCT_IS_AUTOMOTIVE),)
+diff --git a/config/common_mobile_full.mk b/config/common_mobile_full.mk
+index d00dbb5983b06c3f3e9ca4cd6b519621b47e2be2..1fe548cb3749bdbb853dbd363387cb7a32662370 100644
+--- a/config/common_mobile_full.mk
++++ b/config/common_mobile_full.mk
+@@ -12,10 +12,10 @@ $(call inherit-product-if-exists, external/google-fonts/rubik/fonts.mk)
+ PRODUCT_PACKAGES += \
+     Camelot \
+     Etar \
++    Gramophone \
+     Profiles \
+     Recorder \
+-    Seedvault \
+-    Twelve
++    Seedvault
+ 
+ ifneq ($(PRODUCT_NO_CAMERA),true)
+ PRODUCT_PACKAGES += \

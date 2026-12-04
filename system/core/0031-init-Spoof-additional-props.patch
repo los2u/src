@@ -1,0 +1,29 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: chiteroman <chiteroman@users.noreply.github.com>
+Date: Wed, 10 Jul 2024 01:49:22 -0400
+Subject: [PATCH] init: Spoof additional props
+
+Change-Id: I3a22f2a923628c54462ed878f2c98a228d355f60
+Signed-off-by: Alvin Francis <nivlafx@gmail.com>
+
+diff --git a/init/property_service.cpp b/init/property_service.cpp
+index e8e8550cd27c0857329afe1e08375a167f07f5a2..e5f6e766cdb79db5cf0b19349c96a01496d59490 100644
+--- a/init/property_service.cpp
++++ b/init/property_service.cpp
+@@ -1428,6 +1428,8 @@ static void SetSafetyNetProps() {
+     InitPropertySet("ro.boot.warranty_bit", "0");
+     InitPropertySet("ro.warranty_bit", "0");
+     InitPropertySet("ro.debuggable", "0");
++    InitPropertySet("ro.force.debuggable", "0");
++    InitPropertySet("ro.adb.secure", "1");
+     InitPropertySet("ro.secure", "1");
+     InitPropertySet("ro.bootimage.build.type", "user");
+     InitPropertySet("ro.build.type", "user");
+@@ -1445,6 +1447,7 @@ static void SetSafetyNetProps() {
+     InitPropertySet("vendor.boot.vbmeta.device_state", "locked");
+     InitPropertySet("vendor.boot.verifiedbootstate", "green");
+     InitPropertySet("oplusboot.verifiedbootstate", "green");
++    InitPropertySet("sys.oem_unlock_allowed", "0");
+ }
+ 
+ void PropertyInit() {

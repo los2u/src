@@ -1,0 +1,24 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Sourajit Karmakar <sourajit.karmakar@gmail.com>
+Date: Tue, 28 Jan 2025 22:54:05 -0500
+Subject: [PATCH] screenrecord: Set entire screenrecord as the default option
+
+I don't wanna record a single app and it's so annoying to open the dropdown menu
+Every. Single. Time.
+
+Change-Id: Idef4ec7a7ea76d3fb648dbc4089a9141439bfa2e
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+
+diff --git a/packages/SystemUI/src/com/android/systemui/screenrecord/ScreenRecordPermissionDialogDelegate.kt b/packages/SystemUI/src/com/android/systemui/screenrecord/ScreenRecordPermissionDialogDelegate.kt
+index 17875ebfbd4e9e180bde9e599529b93b65911669..9cee310c2a021168f9d59e1bc21d904d8408c017 100644
+--- a/packages/SystemUI/src/com/android/systemui/screenrecord/ScreenRecordPermissionDialogDelegate.kt
++++ b/packages/SystemUI/src/com/android/systemui/screenrecord/ScreenRecordPermissionDialogDelegate.kt
+@@ -103,7 +103,7 @@ class ScreenRecordPermissionDialogDelegate(
+         onStartRecordingClicked,
+         mediaProjectionMetricsLogger,
+         systemUIDialogFactory,
+-        defaultSelectedMode = SINGLE_APP,
++        defaultSelectedMode = ENTIRE_SCREEN,
+         theme = SystemUIDialog.DEFAULT_THEME,
+         context,
+         displayManager,

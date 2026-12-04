@@ -1,0 +1,39 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Pranav Vashi <neobuddy89@gmail.com>
+Date: Wed, 10 Jan 2024 01:58:52 +0530
+Subject: [PATCH] Revert "Deprecate TunerService"
+
+This reverts commit 0aeb3700369302384fccc50a07daf2d526946336.
+
+diff --git a/packages/SystemUI/src/com/android/systemui/tuner/TunerService.java b/packages/SystemUI/src/com/android/systemui/tuner/TunerService.java
+index a501e87902a8eadab0ddedfeaf1c2d5a7f7eacf4..5d09e064604a4af17e592225da4cb86add3a8e67 100644
+--- a/packages/SystemUI/src/com/android/systemui/tuner/TunerService.java
++++ b/packages/SystemUI/src/com/android/systemui/tuner/TunerService.java
+@@ -20,11 +20,6 @@ import android.content.Intent;
+ 
+ import com.android.systemui.Dependency;
+ 
+-/**
+- * @deprecated Don't use this class to listen to Secure Settings. Use {@code SecureSettings} instead
+- * or {@code SettingsObserver} to be able to specify the handler.
+- */
+-@Deprecated
+ public abstract class TunerService {
+ 
+     public static final String ACTION_CLEAR = "com.android.systemui.action.CLEAR_TUNER";
+diff --git a/packages/SystemUI/src/com/android/systemui/tuner/TunerServiceImpl.java b/packages/SystemUI/src/com/android/systemui/tuner/TunerServiceImpl.java
+index 7ac2426371f88dcc367e97a257e86a7c481f39a7..d176ef4fa7dbb65c7e20730fe9142846f17e590e 100644
+--- a/packages/SystemUI/src/com/android/systemui/tuner/TunerServiceImpl.java
++++ b/packages/SystemUI/src/com/android/systemui/tuner/TunerServiceImpl.java
+@@ -58,11 +58,7 @@ import java.util.concurrent.CopyOnWriteArraySet;
+ import javax.inject.Inject;
+ 
+ /**
+- * @deprecated Don't use this class to listen to Secure Settings. Use {@code SecureSettings} instead
+- * or {@code SettingsObserver} to be able to specify the handler.
+- * This class will interact with SecureSettings using the main looper.
+  */
+-@Deprecated
+ @SysUISingleton
+ public class TunerServiceImpl extends TunerService {
+ 

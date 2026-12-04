@@ -1,0 +1,39 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Ido Ben-Hur <idoybh2@gmail.com>
+Date: Mon, 8 Jul 2024 09:40:03 +0800
+Subject: [PATCH] BatteryStatsImpl: Guard against OOB
+
+Log:
+E/BatteryExternalStatsWorker(17139): Error updating external stats:
+E/BatteryExternalStatsWorker(17139): java.lang.ArrayIndexOutOfBoundsException: length=19; index=19
+E/BatteryExternalStatsWorker(17139): 	at com.android.internal.os.BatteryStatsImpl.addCountLocked(BatteryStatsImpl.java:1694)
+E/BatteryExternalStatsWorker(17139): 	at com.android.internal.os.BatteryStatsImpl.addCountLocked(BatteryStatsImpl.java:1682)
+E/BatteryExternalStatsWorker(17139): 	at com.android.internal.os.BatteryStatsImpl.updateSystemServerThreadStats(BatteryStatsImpl.java:13459)
+E/BatteryExternalStatsWorker(17139): 	at com.android.internal.os.BatteryStatsImpl.updateCpuTimeLocked(BatteryStatsImpl.java:13429)
+E/BatteryExternalStatsWorker(17139): 	at com.android.server.am.BatteryExternalStatsWorker.updateExternalStatsLocked(BatteryExternalStatsWorker.java:656)
+E/BatteryExternalStatsWorker(17139): 	at com.android.server.am.BatteryExternalStatsWorker.access(BatteryExternalStatsWorker.java:70)
+E/BatteryExternalStatsWorker(17139): 	at com.android.server.am.BatteryExternalStatsWorker.run(BatteryExternalStatsWorker.java:469)
+E/BatteryExternalStatsWorker(17139): 	at java.util.concurrent.Executors.call(Executors.java:462)
+E/BatteryExternalStatsWorker(17139): 	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
+E/BatteryExternalStatsWorker(17139): 	at java.util.concurrent.ScheduledThreadPoolExecutor.run(ScheduledThreadPoolExecutor.java:301)
+E/BatteryExternalStatsWorker(17139): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+E/BatteryExternalStatsWorker(17139): 	at java.util.concurrent.ThreadPoolExecutor.run(ThreadPoolExecutor.java:641)
+E/BatteryExternalStatsWorker(17139): 	at com.android.server.am.BatteryExternalStatsWorker.lambda/bin/zsh(BatteryExternalStatsWorker.java:88)
+E/BatteryExternalStatsWorker(17139): 	at com.android.server.am.BatteryExternalStatsWorker1376351ExternalSyntheticLambda6.run(Unknown Source:2)
+E/BatteryExternalStatsWorker(17139): 	at java.lang.Thread.run(Thread.java:920)
+
+Change-Id: I23c7e8af0d895c49c5cdea477222647ba4d5eec4
+
+diff --git a/services/core/java/com/android/server/power/stats/BatteryStatsImpl.java b/services/core/java/com/android/server/power/stats/BatteryStatsImpl.java
+index c26eeed6be35852217c4783fbe818b808c499bdb..9598175c2d5ad9e78eaf638c2b5086e067deda08 100644
+--- a/services/core/java/com/android/server/power/stats/BatteryStatsImpl.java
++++ b/services/core/java/com/android/server/power/stats/BatteryStatsImpl.java
+@@ -2573,7 +2573,7 @@ public class BatteryStatsImpl extends BatteryStats {
+                 if (mCounts == null) {
+                     mCounts = new long[counts.length];
+                 }
+-                for (int i = 0; i < counts.length; ++i) {
++                for (int i = 0; i < counts.length && i < mCounts.length; ++i) {
+                     mCounts[i] += counts[i];
+                 }
+             }

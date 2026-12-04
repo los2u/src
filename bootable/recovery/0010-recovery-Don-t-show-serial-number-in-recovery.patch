@@ -1,0 +1,19 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: flawedworld <flawedworld@flawed.world>
+Date: Tue, 16 Aug 2022 12:53:45 +0100
+Subject: [PATCH] recovery: Don't show serial number in recovery
+
+To stop people leaking it during installation photos
+
+diff --git a/fastboot/fastboot.cpp b/fastboot/fastboot.cpp
+index 498032a6273bac911237f657f7af3d54881f2f63..7e7d08936647fa0fed893e5bfdc38dfef9ad28de 100644
+--- a/fastboot/fastboot.cpp
++++ b/fastboot/fastboot.cpp
+@@ -49,7 +49,6 @@ void FillDefaultFastbootLines(std::vector<std::string>& title_lines) {
+   if (!baseband_version.empty()) {
+     title_lines.push_back("Baseband version - " + baseband_version);
+   }
+-  title_lines.push_back("Serial number - " + android::base::GetProperty("ro.serialno", ""));
+   title_lines.push_back(std::string("Secure boot - ") +
+                         ((android::base::GetProperty("ro.secure", "") == "1") ? "yes" : "no"));
+   if (!android::base::EqualsIgnoreCase(hw_version, "0")) {

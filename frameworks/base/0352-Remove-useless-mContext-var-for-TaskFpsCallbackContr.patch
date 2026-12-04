@@ -1,0 +1,48 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: lijilou <lijilou@xiaomi.corp-partner.google.com>
+Date: Sat, 15 Mar 2025 14:57:24 +0800
+Subject: [PATCH] Remove useless mContext var for TaskFpsCallbackController.
+
+Bug: none
+Flag: EXEMPT minor optimization
+Change-Id: I39e5798fbdb6869db1cc3ee78fb14c97e56915aa
+
+diff --git a/services/core/java/com/android/server/wm/TaskFpsCallbackController.java b/services/core/java/com/android/server/wm/TaskFpsCallbackController.java
+index 8c798759c890eb5521eb8e1296334b4bb5ebde5b..665c5cffd9ff7b5b116644b173b8db0112a497f6 100644
+--- a/services/core/java/com/android/server/wm/TaskFpsCallbackController.java
++++ b/services/core/java/com/android/server/wm/TaskFpsCallbackController.java
+@@ -16,7 +16,6 @@
+ 
+ package com.android.server.wm;
+ 
+-import android.content.Context;
+ import android.os.IBinder;
+ import android.os.RemoteException;
+ import android.window.ITaskFpsCallback;
+@@ -25,12 +24,10 @@ import java.util.HashMap;
+ 
+ final class TaskFpsCallbackController {
+ 
+-    private final Context mContext;
+     private final HashMap<IBinder, Long> mTaskFpsCallbacks;
+     private final HashMap<IBinder, IBinder.DeathRecipient> mDeathRecipients;
+ 
+-    TaskFpsCallbackController(Context context) {
+-        mContext = context;
++    TaskFpsCallbackController() {
+         mTaskFpsCallbacks = new HashMap<>();
+         mDeathRecipients = new HashMap<>();
+     }
+diff --git a/services/core/java/com/android/server/wm/WindowManagerService.java b/services/core/java/com/android/server/wm/WindowManagerService.java
+index 24aacd6358ebf5959baafc80fc7d5c835ba47fba..03a4e303cd19976db2549bc38ff99b7ffebb618c 100644
+--- a/services/core/java/com/android/server/wm/WindowManagerService.java
++++ b/services/core/java/com/android/server/wm/WindowManagerService.java
+@@ -1447,7 +1447,7 @@ public class WindowManagerService extends IWindowManager.Stub
+         mStartingSurfaceController = new StartingSurfaceController(this);
+ 
+         mBlurController = new BlurController(mContext, mPowerManager);
+-        mTaskFpsCallbackController = new TaskFpsCallbackController(mContext);
++        mTaskFpsCallbackController = new TaskFpsCallbackController();
+         mAccessibilityController = new AccessibilityController(this);
+         mScreenRecordingCallbackController = new ScreenRecordingCallbackController(this);
+         mSystemPerformanceHinter = new SystemPerformanceHinter(mContext, displayId -> {

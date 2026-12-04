@@ -1,0 +1,186 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Calvin Huang <calhuang@google.com>
+Date: Thu, 6 Mar 2025 14:22:24 -0800
+Subject: [PATCH] Skip moving home to front for multiwindow roottask
+
+In multi-window mode, home should not move to front when starts task
+from resents since it might covers other tasks.
+
+Bug: 400759425
+Test: atest com.android.server.wm.ActivityTaskSupervisorTests
+Flag: EXEMPT bug fix
+Change-Id: If408b0faadf82d2294ed82b560446f0cdab78579
+(cherry picked from commit 3bf233721606faf844c52f2db60db1a8a1d9acc9)
+
+diff --git a/core/java/android/app/ActivityManager.java b/core/java/android/app/ActivityManager.java
+index 30733a5159ca74270b8a22f35e1427f72d3c2067..97efc4606407ccfafb1c6836a509c2d1332a986e 100644
+--- a/core/java/android/app/ActivityManager.java
++++ b/core/java/android/app/ActivityManager.java
+@@ -3108,7 +3108,8 @@ public class ActivityManager {
+     /**
+      * Flag for {@link #moveTaskToFront(int, int)}: also move the "home"
+      * activity along with the task, so it is positioned immediately behind
+-     * the task.
++     * the task. This flag is ignored if the task's windowing mode is
++     * {@link WindowConfiguration#WINDOWING_MODE_MULTI_WINDOW}.
+      */
+     public static final int MOVE_TASK_WITH_HOME = 0x00000001;
+ 
+diff --git a/services/core/java/com/android/server/wm/ActivityTaskSupervisor.java b/services/core/java/com/android/server/wm/ActivityTaskSupervisor.java
+index a077a0b9a2ca5c6a0ced5f611153caa7174a6d33..f926808905b191841caa8954210bd799914a7889 100644
+--- a/services/core/java/com/android/server/wm/ActivityTaskSupervisor.java
++++ b/services/core/java/com/android/server/wm/ActivityTaskSupervisor.java
+@@ -36,6 +36,7 @@ import static android.app.WindowConfiguration.ACTIVITY_TYPE_RECENTS;
+ import static android.app.WindowConfiguration.ACTIVITY_TYPE_UNDEFINED;
+ import static android.app.WindowConfiguration.WINDOWING_MODE_FREEFORM;
+ import static android.app.WindowConfiguration.WINDOWING_MODE_FULLSCREEN;
++import static android.app.WindowConfiguration.WINDOWING_MODE_MULTI_WINDOW;
+ import static android.app.WindowConfiguration.WINDOWING_MODE_PINNED;
+ import static android.app.WindowConfiguration.WINDOWING_MODE_UNDEFINED;
+ import static android.content.Intent.ACTION_VIEW;
+@@ -1609,16 +1610,19 @@ public class ActivityTaskSupervisor implements RecentTasks.Callbacks {
+         }
+     }
+ 
+-    private void moveHomeRootTaskToFrontIfNeeded(int flags, TaskDisplayArea taskDisplayArea,
++    @VisibleForTesting
++    void moveHomeRootTaskToFrontIfNeeded(int flags, TaskDisplayArea taskDisplayArea,
+             String reason) {
+         final Task focusedRootTask = taskDisplayArea.getFocusedRootTask();
+ 
+         if ((taskDisplayArea.getWindowingMode() == WINDOWING_MODE_FULLSCREEN
+                 && (flags & ActivityManager.MOVE_TASK_WITH_HOME) != 0)
+-                || (focusedRootTask != null && focusedRootTask.isActivityTypeRecents())) {
++                || (focusedRootTask != null && focusedRootTask.isActivityTypeRecents()
++                && focusedRootTask.getWindowingMode() != WINDOWING_MODE_MULTI_WINDOW)) {
+             // We move root home task to front when we are on a fullscreen display area and
+             // caller has requested the home activity to move with it. Or the previous root task
+-            // is recents.
++            // is recents and we are not on multi-window mode.
++
+             taskDisplayArea.moveHomeRootTaskToFront(reason);
+         }
+     }
+@@ -2806,6 +2810,13 @@ public class ActivityTaskSupervisor implements RecentTasks.Callbacks {
+                             "startActivityFromRecents: Task " + taskId + " not found.");
+                 }
+ 
++
++                if (task.getRootTask() != null
++                        && task.getRootTask().getWindowingMode() == WINDOWING_MODE_MULTI_WINDOW) {
++                    // Don't move home forward if task is in multi window mode
++                    moveHomeTaskForward = false;
++                }
++
+                 if (moveHomeTaskForward) {
+                     // We always want to return to the home activity instead of the recents
+                     // activity from whatever is started from the recents activity, so move
+diff --git a/services/tests/wmtests/src/com/android/server/wm/ActivityTaskSupervisorTests.java b/services/tests/wmtests/src/com/android/server/wm/ActivityTaskSupervisorTests.java
+index 70f57eb4038529c904e2692a3ee5c53f67716276..b4f6b8d52b0534f4bcc91cdfb495739488923d8e 100644
+--- a/services/tests/wmtests/src/com/android/server/wm/ActivityTaskSupervisorTests.java
++++ b/services/tests/wmtests/src/com/android/server/wm/ActivityTaskSupervisorTests.java
+@@ -19,6 +19,7 @@ package com.android.server.wm;
+ import static android.app.ActivityManager.START_DELIVERED_TO_TOP;
+ import static android.app.ActivityManager.START_TASK_TO_FRONT;
+ import static android.app.ITaskStackListener.FORCED_RESIZEABLE_REASON_SECONDARY_DISPLAY;
++import static android.app.WindowConfiguration.WINDOWING_MODE_FULLSCREEN;
+ import static android.app.WindowConfiguration.WINDOWING_MODE_MULTI_WINDOW;
+ 
+ import static com.android.dx.mockito.inline.extended.ExtendedMockito.doAnswer;
+@@ -68,13 +69,15 @@ import java.util.concurrent.TimeUnit;
+  * Tests for the {@link ActivityTaskSupervisor} class.
+  *
+  * Build/Install/Run:
+- *  atest WmTests:ActivityTaskSupervisorTests
++ * atest WmTests:ActivityTaskSupervisorTests
+  */
+ @MediumTest
+ @Presubmit
+ @RunWith(WindowTestRunner.class)
+ public class ActivityTaskSupervisorTests extends WindowTestsBase {
+     private static final long TIMEOUT_MS = TimeUnit.SECONDS.toMillis(10);
++    private static final int DEFAULT_CALLING_PID = -1;
++    private static final int DEFAULT_CALLING_UID = -1;
+ 
+     /**
+      * Ensures that an activity is removed from the stopping activities list once it is resumed.
+@@ -103,7 +106,7 @@ public class ActivityTaskSupervisorTests extends WindowTestsBase {
+                 .setCreateTask(true).build();
+         final ConditionVariable condition = new ConditionVariable();
+         final WaitResult taskToFrontWait = new WaitResult();
+-        final ComponentName[] launchedComponent = { null };
++        final ComponentName[] launchedComponent = {null};
+         // Create a new thread so the waiting method in test can be notified.
+         new Thread(() -> {
+             synchronized (mAtm.mGlobalLock) {
+@@ -401,7 +404,8 @@ public class ActivityTaskSupervisorTests extends WindowTestsBase {
+         doNothing().when(mSupervisor.mService).moveTaskToFrontLocked(eq(null), eq(null), anyInt(),
+                 anyInt(), any());
+ 
+-        mSupervisor.startActivityFromRecents(-1, -1, activity.getRootTaskId(), safeOptions);
++        mSupervisor.startActivityFromRecents(DEFAULT_CALLING_PID, DEFAULT_CALLING_UID,
++                activity.getRootTaskId(), safeOptions);
+ 
+         assertThat(activity.mLaunchCookie).isEqualTo(launchCookie);
+         verify(mAtm).moveTaskToFrontLocked(any(), eq(null), anyInt(), anyInt(), eq(safeOptions));
+@@ -419,9 +423,59 @@ public class ActivityTaskSupervisorTests extends WindowTestsBase {
+         doNothing().when(mSupervisor.mService).moveTaskToFrontLocked(eq(null), eq(null), anyInt(),
+                 anyInt(), any());
+ 
+-        mSupervisor.startActivityFromRecents(-1, -1, activity.getRootTaskId(), safeOptions);
++        mSupervisor.startActivityFromRecents(DEFAULT_CALLING_PID, DEFAULT_CALLING_UID,
++                activity.getRootTaskId(), safeOptions);
+ 
+         assertThat(activity.mLaunchCookie).isNull();
+         verify(mAtm).moveTaskToFrontLocked(any(), eq(null), anyInt(), anyInt(), eq(safeOptions));
+     }
++
++        /** Verifies that launch from recents doesn't set the launch cookie on the activity. */
++    @Test
++    public void testStartActivityFromRecents_inMultiWindowRootTask_homeNotMoved() {
++        final Task multiWindowRootTask = new TaskBuilder(mSupervisor).setWindowingMode(
++                WINDOWING_MODE_MULTI_WINDOW).setOnTop(true).build();
++
++        final ActivityRecord activity = new ActivityBuilder(mAtm).setParentTask(
++                multiWindowRootTask).setCreateTask(true).build();
++
++        SafeActivityOptions safeOptions = SafeActivityOptions.fromBundle(
++                ActivityOptions.makeBasic().toBundle(),
++                Binder.getCallingPid(), Binder.getCallingUid());
++
++        doNothing().when(mSupervisor.mService).moveTaskToFrontLocked(eq(null), eq(null), anyInt(),
++                anyInt(), any());
++
++        mSupervisor.startActivityFromRecents(DEFAULT_CALLING_PID, DEFAULT_CALLING_UID,
++                activity.getRootTaskId(), safeOptions);
++
++        verify(mAtm).moveTaskToFrontLocked(any(), eq(null), anyInt(), anyInt(), eq(safeOptions));
++        verify(mRootWindowContainer.getDefaultTaskDisplayArea(), never()).moveHomeRootTaskToFront(
++                any());
++        verify(multiWindowRootTask.getDisplayArea(), never()).moveHomeRootTaskToFront(any());
++    }
++
++    /** Verifies that launch from recents doesn't set the launch cookie on the activity. */
++    @Test
++    public void testStartActivityFromRecents_inFullScreenRootTask_homeMovedToFront() {
++        final Task fullscreenRootTask = new TaskBuilder(mSupervisor).setWindowingMode(
++                WINDOWING_MODE_FULLSCREEN).setOnTop(true).build();
++
++        final ActivityRecord activity = new ActivityBuilder(mAtm).setParentTask(
++                fullscreenRootTask).setCreateTask(true).build();
++
++        SafeActivityOptions safeOptions = SafeActivityOptions.fromBundle(
++                ActivityOptions.makeBasic().toBundle(),
++                Binder.getCallingPid(), Binder.getCallingUid());
++
++        doNothing().when(mSupervisor.mService).moveTaskToFrontLocked(eq(null), eq(null), anyInt(),
++                anyInt(), any());
++
++        mSupervisor.startActivityFromRecents(DEFAULT_CALLING_PID, DEFAULT_CALLING_UID,
++                activity.getRootTaskId(), safeOptions);
++
++        verify(mAtm).moveTaskToFrontLocked(any(), eq(null), anyInt(), anyInt(), eq(safeOptions));
++        verify(mRootWindowContainer.getDefaultTaskDisplayArea()).moveHomeRootTaskToFront(any());
++        verify(fullscreenRootTask.getDisplayArea()).moveHomeRootTaskToFront(any());
++    }
+ }

@@ -1,0 +1,69 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: fukiame <fukiame@proton.me>
+Date: Wed, 18 Nov 2026 08:01:39 +0700
+Subject: [PATCH] Revert "releasetools: bind installtools to backup"
+
+This reverts commit f11e16a0b9084b79fd621d0df34855cdbfd0e445.
+
+diff --git a/tools/releasetools/non_ab_ota.py b/tools/releasetools/non_ab_ota.py
+index 99b3b22712bfcb09c52fad0f814a4c6cc6247f66..bc9818780cbd9d366cac712b1dcd9b800283cc79 100644
+--- a/tools/releasetools/non_ab_ota.py
++++ b/tools/releasetools/non_ab_ota.py
+@@ -118,7 +118,7 @@ def CopyInstallTools(output_zip):
+       output_zip.write(install_source, install_target)
+ 
+ 
+-def WriteFullOTAPackage(input_zip, output_file, ship_installtools):
++def WriteFullOTAPackage(input_zip, output_file):
+   target_info = common.BuildInfo(OPTIONS.info_dict, OPTIONS.oem_dicts)
+ 
+   # We don't know what version it will be installed on top of. We expect the API
+@@ -216,11 +216,10 @@ else if get_stage("%(bcb_dev)s") == "3/3" then
+ 
+   device_specific.FullOTA_InstallBegin()
+ 
+-  if ship_installtools:
+-    CopyInstallTools(output_zip)
+-    script.UnpackPackageDir("install", "/tmp/install")
+-    script.SetPermissionsRecursive("/tmp/install", 0, 0, 0o755, 0o644, None, None)
+-    script.SetPermissionsRecursive("/tmp/install/bin", 0, 0, 0o755, 0o755, None, None)
++  CopyInstallTools(output_zip)
++  script.UnpackPackageDir("install", "/tmp/install")
++  script.SetPermissionsRecursive("/tmp/install", 0, 0, 0o755, 0o644, None, None)
++  script.SetPermissionsRecursive("/tmp/install/bin", 0, 0, 0o755, 0o755, None, None)
+ 
+   if OPTIONS.backuptool:
+     script.RunBackup("backup", target_info.get('use_dynamic_partitions') == "true")
+@@ -573,7 +572,7 @@ endif;
+                    needed_property_files, package_key=OPTIONS.package_key)
+ 
+ 
+-def GenerateNonAbOtaPackage(target_file, output_file, source_file=None, ship_installtools=True):
++def GenerateNonAbOtaPackage(target_file, output_file, source_file=None):
+   """Generates a non-A/B OTA package."""
+   # Check the loaded info dicts first.
+   if OPTIONS.info_dict.get("no_recovery") == "true":
+@@ -628,8 +627,7 @@ def GenerateNonAbOtaPackage(target_file, output_file, source_file=None, ship_ins
+     with zipfile.ZipFile(target_file) as input_zip:
+       WriteFullOTAPackage(
+           input_zip,
+-          output_file,
+-          ship_installtools)
++          output_file)
+ 
+   # Generate an incremental OTA.
+   else:
+diff --git a/tools/releasetools/ota_from_target_files.py b/tools/releasetools/ota_from_target_files.py
+index 79abfe25414c9806db828f2220bc0e68fcebbb0e..9b564ad6692702a7b0d6d85192ec96c7fca8ef91 100755
+--- a/tools/releasetools/ota_from_target_files.py
++++ b/tools/releasetools/ota_from_target_files.py
+@@ -1560,8 +1560,7 @@ def main(argv):
+     GenerateNonAbOtaPackage(
+         target_file=args[0],
+         output_file=args[1],
+-        source_file=OPTIONS.incremental_source,
+-        ship_installtools=OPTIONS.backuptool)
++        source_file=OPTIONS.incremental_source)
+ 
+   # Post OTA generation works.
+   if OPTIONS.incremental_source is not None and OPTIONS.log_diff:

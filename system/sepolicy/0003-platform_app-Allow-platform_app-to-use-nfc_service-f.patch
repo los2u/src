@@ -1,0 +1,104 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: "aeonsolution@protonmail.com" <aeonsolution@protonmail.com>
+Date: Mon, 14 Sep 2020 23:37:37 -0500
+Subject: [PATCH] platform_app: Allow platform_app to use nfc_service for NFC
+ tile
+
+This is already permitted for priv_app and even untrusted_app.
+
+diff --git a/prebuilts/api/202404/private/platform_app.te b/prebuilts/api/202404/private/platform_app.te
+index cd95353268b69bed91d4bc418cb36dd9dbc7695d..6857f10af1d8575d11d5396e249aa0f073e2191a 100644
+--- a/prebuilts/api/202404/private/platform_app.te
++++ b/prebuilts/api/202404/private/platform_app.te
+@@ -77,6 +77,7 @@ allow platform_app mediaserver_service:service_manager find;
+ allow platform_app mediametrics_service:service_manager find;
+ allow platform_app mediaextractor_service:service_manager find;
+ allow platform_app mediadrmserver_service:service_manager find;
++allow platform_app nfc_service:service_manager find;
+ allow platform_app persistent_data_block_service:service_manager find;
+ allow platform_app radio_service:service_manager find;
+ allow platform_app thermal_service:service_manager find;
+diff --git a/prebuilts/api/29.0/private/platform_app.te b/prebuilts/api/29.0/private/platform_app.te
+index bbba1d95c636990d24b0301615aecdce8c29b727..be2ab26f3f963fd486f44a17fa86fa658f65ab9a 100644
+--- a/prebuilts/api/29.0/private/platform_app.te
++++ b/prebuilts/api/29.0/private/platform_app.te
+@@ -60,6 +60,7 @@ allow platform_app mediametrics_service:service_manager find;
+ allow platform_app mediaextractor_service:service_manager find;
+ allow platform_app mediacodec_service:service_manager find;
+ allow platform_app mediadrmserver_service:service_manager find;
++allow platform_app nfc_service:service_manager find;
+ allow platform_app persistent_data_block_service:service_manager find;
+ allow platform_app radio_service:service_manager find;
+ allow platform_app thermal_service:service_manager find;
+diff --git a/prebuilts/api/30.0/private/platform_app.te b/prebuilts/api/30.0/private/platform_app.te
+index 3beec38e02742a98dd8f0e8e71ef3093ba8887a6..3d4aa764a6bc089dfb6eeb3f6df5a053cdbe53ef 100644
+--- a/prebuilts/api/30.0/private/platform_app.te
++++ b/prebuilts/api/30.0/private/platform_app.te
+@@ -59,6 +59,7 @@ allow platform_app mediaserver_service:service_manager find;
+ allow platform_app mediametrics_service:service_manager find;
+ allow platform_app mediaextractor_service:service_manager find;
+ allow platform_app mediadrmserver_service:service_manager find;
++allow platform_app nfc_service:service_manager find;
+ allow platform_app persistent_data_block_service:service_manager find;
+ allow platform_app radio_service:service_manager find;
+ allow platform_app thermal_service:service_manager find;
+diff --git a/prebuilts/api/31.0/private/platform_app.te b/prebuilts/api/31.0/private/platform_app.te
+index f746f1cc400505810dc68c9749228a2954866d45..8bff85d77a5479a811a6c648b7d3f93824674aad 100644
+--- a/prebuilts/api/31.0/private/platform_app.te
++++ b/prebuilts/api/31.0/private/platform_app.te
+@@ -59,6 +59,7 @@ allow platform_app mediaserver_service:service_manager find;
+ allow platform_app mediametrics_service:service_manager find;
+ allow platform_app mediaextractor_service:service_manager find;
+ allow platform_app mediadrmserver_service:service_manager find;
++allow platform_app nfc_service:service_manager find;
+ allow platform_app persistent_data_block_service:service_manager find;
+ allow platform_app radio_service:service_manager find;
+ allow platform_app thermal_service:service_manager find;
+diff --git a/prebuilts/api/32.0/private/platform_app.te b/prebuilts/api/32.0/private/platform_app.te
+index f746f1cc400505810dc68c9749228a2954866d45..8bff85d77a5479a811a6c648b7d3f93824674aad 100644
+--- a/prebuilts/api/32.0/private/platform_app.te
++++ b/prebuilts/api/32.0/private/platform_app.te
+@@ -59,6 +59,7 @@ allow platform_app mediaserver_service:service_manager find;
+ allow platform_app mediametrics_service:service_manager find;
+ allow platform_app mediaextractor_service:service_manager find;
+ allow platform_app mediadrmserver_service:service_manager find;
++allow platform_app nfc_service:service_manager find;
+ allow platform_app persistent_data_block_service:service_manager find;
+ allow platform_app radio_service:service_manager find;
+ allow platform_app thermal_service:service_manager find;
+diff --git a/prebuilts/api/33.0/private/platform_app.te b/prebuilts/api/33.0/private/platform_app.te
+index 91149f48cdf21aefe37b724a63f991c1b5125f70..0f719a4fee8d064918ac49325a2b2db12e821230 100644
+--- a/prebuilts/api/33.0/private/platform_app.te
++++ b/prebuilts/api/33.0/private/platform_app.te
+@@ -70,6 +70,7 @@ allow platform_app mediaserver_service:service_manager find;
+ allow platform_app mediametrics_service:service_manager find;
+ allow platform_app mediaextractor_service:service_manager find;
+ allow platform_app mediadrmserver_service:service_manager find;
++allow platform_app nfc_service:service_manager find;
+ allow platform_app persistent_data_block_service:service_manager find;
+ allow platform_app radio_service:service_manager find;
+ allow platform_app thermal_service:service_manager find;
+diff --git a/prebuilts/api/34.0/private/platform_app.te b/prebuilts/api/34.0/private/platform_app.te
+index 6d495020f12d9d5f23cdf830c05058211211dc2d..accb5a075d060fd528749f5df94446808ed8116f 100644
+--- a/prebuilts/api/34.0/private/platform_app.te
++++ b/prebuilts/api/34.0/private/platform_app.te
+@@ -74,6 +74,7 @@ allow platform_app mediaserver_service:service_manager find;
+ allow platform_app mediametrics_service:service_manager find;
+ allow platform_app mediaextractor_service:service_manager find;
+ allow platform_app mediadrmserver_service:service_manager find;
++allow platform_app nfc_service:service_manager find;
+ allow platform_app persistent_data_block_service:service_manager find;
+ allow platform_app radio_service:service_manager find;
+ allow platform_app thermal_service:service_manager find;
+diff --git a/private/platform_app.te b/private/platform_app.te
+index e60dcdde258763ce4b888138280d68b9041f5ace..4f344322e273f2cb02c869fe3f3e1a2e91e5480b 100644
+--- a/private/platform_app.te
++++ b/private/platform_app.te
+@@ -92,6 +92,7 @@ allow platform_app mediaserver_service:service_manager find;
+ allow platform_app mediametrics_service:service_manager find;
+ allow platform_app mediaextractor_service:service_manager find;
+ allow platform_app mediadrmserver_service:service_manager find;
++allow platform_app nfc_service:service_manager find;
+ allow platform_app persistent_data_block_service:service_manager find;
+ allow platform_app radio_service:service_manager find;
+ allow platform_app thermal_service:service_manager find;

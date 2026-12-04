@@ -1,0 +1,61 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Terminator-J <terminator_j@hotbutteredmonkey.com>
+Date: Mon, 18 Nov 2024 10:37:10 -0800
+Subject: [PATCH] SystemUI: Fixup applying statusbar extra padding
+
+The nested mSystemIconsContainer layout doesn't need `status_bar_padding_end` added to it,
+since we're already applying that to the outer mStatusIconArea layout.
+
+Finish substituting `status_bar_padding_start` in place of `keyguard_carrier_text_margin`
+in keyguard_status_bar.xml layout, so that we can still use `keyguard_carrier_text_margin`
+for extra keyguard carrier text spacing if desired...
+like for balancing out the extra few pixels that the clock is inset in statusbar when unlocked.
+
+Also bring default `ongoing_appops_dot_min_padding` value back down to something sane,
+so it's not as likely to accidentally override `rounded_corner_content_padding` and create
+asymmetrical-looking layouts by default.
+
+neobuddy89:
+* Dot padding size should not be changed by default. Otherwise, it goes off screen.
+  Devices can overlay in DT if required.
+
+diff --git a/packages/SystemUI/res/layout/keyguard_status_bar.xml b/packages/SystemUI/res/layout/keyguard_status_bar.xml
+index fe0c8e3dd31f90fa7335005185eeb0e445707f16..005dc94cb8a481b437e8147f97d22c2f8db1f5ed 100644
+--- a/packages/SystemUI/res/layout/keyguard_status_bar.xml
++++ b/packages/SystemUI/res/layout/keyguard_status_bar.xml
+@@ -71,7 +71,7 @@
+         android:layout_width="match_parent"
+         android:layout_height="match_parent"
+         android:paddingTop="@dimen/status_bar_padding_top"
+-        android:paddingStart="@dimen/keyguard_carrier_text_margin"
++        android:paddingStart="@dimen/status_bar_padding_start"
+         android:layout_toStartOf="@id/system_icons_container"
+         android:gravity="center_vertical"
+         android:ellipsize="marquee"
+diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/phone/KeyguardStatusBarView.java b/packages/SystemUI/src/com/android/systemui/statusbar/phone/KeyguardStatusBarView.java
+index 1bfb3d28876434ef57f5941c2b5f1cd7f5551f5d..c42fc26b02ba4239fea04a3d3ff85f5626856e1f 100644
+--- a/packages/SystemUI/src/com/android/systemui/statusbar/phone/KeyguardStatusBarView.java
++++ b/packages/SystemUI/src/com/android/systemui/statusbar/phone/KeyguardStatusBarView.java
+@@ -258,18 +258,12 @@ public class KeyguardStatusBarView extends RelativeLayout {
+         LinearLayout.LayoutParams lp =
+                 (LinearLayout.LayoutParams) mSystemIconsContainer.getLayoutParams();
+ 
+-        // Use status_bar_padding_end to replace original
+-        // system_icons_super_container_avatarless_margin_end to prevent different end alignment
+-        // between PhoneStatusBarView and KeyguardStatusBarView
+-        int baseMarginEnd = mStatusBarPaddingEnd;
++        // Don't use status_bar_padding_end here after all, since this is the nested system icon container,
++        // and we're going to be applying extra padding to the outer status_icon_area view instead.
+         int marginEnd =
+-                mKeyguardUserSwitcherEnabled ? mSystemIconsSwitcherHiddenExpandedMargin
+-                        : baseMarginEnd;
+-
+-        // Align PhoneStatusBar right margin/padding, only use
+-        // 1. status bar layout: mPadding(consider round_corner + privacy dot)
+-        // 2. icon container: R.dimen.status_bar_padding_end
++                mKeyguardUserSwitcherEnabled ? mSystemIconsSwitcherHiddenExpandedMargin : 0;
+ 
++        // Align PhoneStatusBar right margin/padding
+         if (marginEnd != lp.getMarginEnd()) {
+             lp.setMarginEnd(marginEnd);
+             mSystemIconsContainer.setLayoutParams(lp);

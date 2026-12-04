@@ -1,0 +1,20 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: fusionjack <dogfight60-fusionjack@yahoo.de>
+Date: Sat, 31 May 2014 17:53:55 +0200
+Subject: [PATCH] ResourceTypes: Don't spam logcat
+
+Change-Id: I47fee6a90c9c88fe451b4c35182ed8601d6b326d
+
+diff --git a/libs/androidfw/ResourceTypes.cpp b/libs/androidfw/ResourceTypes.cpp
+index 1bec4616bdb9a61efdcc4c984d1c7a011666c025..fe25151b77dabb1fe55605c56a96c423fb0878ec 100644
+--- a/libs/androidfw/ResourceTypes.cpp
++++ b/libs/androidfw/ResourceTypes.cpp
+@@ -4554,7 +4554,7 @@ bool ResTable::getResourceName(uint32_t resID, bool allowUtf8, resource_name* ou
+ 
+     if (p < 0) {
+         if (Res_GETPACKAGE(resID)+1 == 0) {
+-            ALOGW("No package identifier when getting name for resource number 0x%08x", resID);
++            ALOGV("No package identifier when getting name for resource number 0x%08x", resID);
+         } else {
+ #ifndef STATIC_ANDROIDFW_FOR_TOOLS
+             ALOGW("No known package when getting name for resource number 0x%08x", resID);

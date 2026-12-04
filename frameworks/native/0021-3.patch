@@ -1,0 +1,28 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: fukiame <fukiame@proton.me>
+Date: Sun, 11 Jan 2026 16:52:50 +0700
+Subject: [PATCH] 3
+
+Change-Id: Iae44ce1613f7952e52ae64348997e05786aff810
+Signed-off-by: fukiame <fukiame@proton.me>
+
+diff --git a/libs/input/VelocityTracker.cpp b/libs/input/VelocityTracker.cpp
+index 5157e31cb8ef1d88770f4a1f5d72bdd67af97d8c..a269519d21ba862b58cac1590786b6ec22a964ad 100644
+--- a/libs/input/VelocityTracker.cpp
++++ b/libs/input/VelocityTracker.cpp
+@@ -108,6 +108,7 @@ static float vectorNorm(const float* a, uint32_t m) {
+     return sqrtf(r);
+ }
+ 
++#ifndef NDEBUG
+ static std::string vectorToString(const float* a, uint32_t m) {
+     std::string str;
+     str += "[";
+@@ -121,7 +122,6 @@ static std::string vectorToString(const float* a, uint32_t m) {
+     return str;
+ }
+ 
+-#ifndef NDEBUG
+ static std::string vectorToString(const std::vector<float>& v) {
+     return vectorToString(v.data(), v.size());
+ }

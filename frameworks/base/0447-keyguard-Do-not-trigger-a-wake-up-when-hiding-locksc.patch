@@ -1,0 +1,37 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Arne Coucheron <arco68@gmail.com>
+Date: Tue, 30 Mar 2021 01:41:16 +0200
+Subject: [PATCH] keyguard: Do not trigger a wake up when hiding lockscreen
+
+* This piece of code was introduced in commit:
+      Swipe up to unlock when pulsing
+      Change-Id: Ida5adb6a18f3ee992b1d154e10b35ba244f5b712
+  However, it appears to not be needed and instead causes the device
+  to wakeup right after dozing with no lockscreen set.
+
+* Remove it and test with:
+  adb shell am broadcast -a com.android.systemui.doze.pulse com.android.systemui
+  The device can still be unlocked from pulsing state.
+
+Change-Id: Ib5c2f930bd4de04cbf8f89f12d046f30c9b32a52
+Signed-off-by: Mohammad Hasan Keramat J <ikeramat@protonmail.com>
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+
+diff --git a/packages/SystemUI/src/com/android/systemui/keyguard/KeyguardViewMediator.java b/packages/SystemUI/src/com/android/systemui/keyguard/KeyguardViewMediator.java
+index 6f363a53a170139c328d19897dc1d842817e2322..cecc07ea07c22397634ae25367675e1ca87468f4 100644
+--- a/packages/SystemUI/src/com/android/systemui/keyguard/KeyguardViewMediator.java
++++ b/packages/SystemUI/src/com/android/systemui/keyguard/KeyguardViewMediator.java
+@@ -3242,13 +3242,6 @@ public class KeyguardViewMediator implements CoreStartable, Dumpable,
+     private void handleHide() {
+         Trace.beginSection("KeyguardViewMediator#handleHide");
+ 
+-        // It's possible that the device was unlocked (via BOUNCER) while dozing. It's time to
+-        // wake up.
+-        if (mAodShowing) {
+-            mPM.wakeUp(mSystemClock.uptimeMillis(), PowerManager.WAKE_REASON_GESTURE,
+-                    "com.android.systemui:BOUNCER_DOZING");
+-        }
+-
+         synchronized (KeyguardViewMediator.this) {
+             if (DEBUG) Log.d(TAG, "handleHide");
+ 

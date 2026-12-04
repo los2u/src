@@ -1,0 +1,59 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: fukiame <fukiame@proton.me>
+Date: Sun, 11 Jan 2026 16:46:16 +0700
+Subject: [PATCH] nde
+
+Change-Id: I612ea77e398c28f35e2be197125780f55040ca90
+Signed-off-by: fukiame <fukiame@proton.me>
+
+diff --git a/libs/input/VelocityTracker.cpp b/libs/input/VelocityTracker.cpp
+index 613a0df040f340828342f510fe343bde71f38117..5157e31cb8ef1d88770f4a1f5d72bdd67af97d8c 100644
+--- a/libs/input/VelocityTracker.cpp
++++ b/libs/input/VelocityTracker.cpp
+@@ -82,12 +82,14 @@ static const std::set<int32_t> DIFFERENTIAL_AXES = {AMOTION_EVENT_AXIS_SCROLL};
+ // velocity after the pointer starts moving again.
+ static const std::chrono::duration ASSUME_POINTER_STOPPED_TIME = 40ms;
+ 
++#ifndef NDEBUG
+ static std::string toString(std::chrono::nanoseconds t) {
+     std::stringstream stream;
+     stream.precision(1);
+     stream << std::fixed << std::chrono::duration<float, std::milli>(t).count() << " ms";
+     return stream.str();
+ }
++#endif
+ 
+ static float vectorDot(const float* a, const float* b, uint32_t m) {
+     float r = 0;
+@@ -119,9 +121,11 @@ static std::string vectorToString(const float* a, uint32_t m) {
+     return str;
+ }
+ 
++#ifndef NDEBUG
+ static std::string vectorToString(const std::vector<float>& v) {
+     return vectorToString(v.data(), v.size());
+ }
++#endif
+ 
+ static std::string matrixToString(const float* a, uint32_t m, uint32_t n, bool rowMajor) {
+     std::string str;
+diff --git a/libs/input/VirtualInputDevice.cpp b/libs/input/VirtualInputDevice.cpp
+index 51edbf15331ce1a063f0a0d54b693f0d24f075ea..fea6c0809497ccd514f0448a7aac5671fab3fd34 100644
+--- a/libs/input/VirtualInputDevice.cpp
++++ b/libs/input/VirtualInputDevice.cpp
+@@ -31,6 +31,7 @@ using android::base::unique_fd;
+ 
+ namespace {
+ 
++#ifndef NDEBUG
+ /**
+  * Log debug messages about native virtual input devices.
+  * Enable this via "adb shell setprop log.tag.VirtualInputDevice DEBUG"
+@@ -38,6 +39,7 @@ namespace {
+ bool isDebug() {
+     return __android_log_is_loggable(ANDROID_LOG_DEBUG, LOG_TAG, ANDROID_LOG_INFO);
+ }
++#endif
+ 
+ unique_fd invalidFd() {
+     return unique_fd(-1);

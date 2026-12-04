@@ -1,0 +1,37 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: wangyue <v-wangyue17@xiaomi.corp-partner.google.com>
+Date: Thu, 20 Feb 2025 17:07:24 +0800
+Subject: [PATCH] [Bugfix]Fix NPE for PackageInstallerSession
+
+The IntentSender could be null, so it is necessary to add a null check.
+
+Bug: 397855638
+Flag: EXEMPT bugfix
+Change-Id: I5ea32b975ba82b61c75bebf306fc4f25b27417ab
+
+diff --git a/services/core/java/com/android/server/pm/PackageInstallerSession.java b/services/core/java/com/android/server/pm/PackageInstallerSession.java
+index 891d66a5d2381977753435e2772751410fb8f7ac..c799b8b969c8406def88c48fabc783da5e38dd29 100644
+--- a/services/core/java/com/android/server/pm/PackageInstallerSession.java
++++ b/services/core/java/com/android/server/pm/PackageInstallerSession.java
+@@ -5218,7 +5218,9 @@ public class PackageInstallerSession extends IPackageInstallerSession.Stub {
+                     "Session " + sessionId + " is a parent of multi-package session and "
+                             + "requestUserPreapproval on the parent session isn't supported.");
+         }
+-
++        if (statusReceiver == null) {
++            throw new IllegalArgumentException("Status receiver cannot be null.");
++        }
+         synchronized (mLock) {
+             assertPreparedAndNotSealedLocked("request of session " + sessionId);
+             mPreapprovalDetails = details;
+@@ -5571,6 +5573,10 @@ public class PackageInstallerSession extends IPackageInstallerSession.Stub {
+      */
+     private static void sendOnUserActionRequired(Context context, IntentSender target,
+             int sessionId, Intent intent) {
++        if (target == null) {
++            Slog.e(TAG, "Missing receiver for pending user action.");
++            return;
++        }
+         final Intent fillIn = new Intent();
+         fillIn.putExtra(PackageInstaller.EXTRA_SESSION_ID, sessionId);
+         fillIn.putExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_PENDING_USER_ACTION);

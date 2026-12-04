@@ -1,0 +1,22 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Alexander Winkowski <dereference23@outlook.com>
+Date: Sun, 1 Oct 2023 18:56:21 +0000
+Subject: [PATCH] Allow permissive domains on user builds for recovery
+
+Change-Id: Icd8fe51d5af74d62219cdb227b3f59952f0a5623
+
+diff --git a/Android.bp b/Android.bp
+index 558810cb8fb011a6ebfd36b49e24fb53b2c25760..2b9d77f2ecb60cc461876f7b3f5d83acfcd96d4d 100644
+--- a/Android.bp
++++ b/Android.bp
+@@ -733,6 +733,10 @@ se_policy_binary {
+     srcs: [":recovery_sepolicy.cil"],
+     stem: "sepolicy",
+     recovery: true,
++    permissive_domains_on_user_builds: [
++        "backuptool",
++        "recovery",
++    ],
+ }
+ 
+ //////////////////////////////////

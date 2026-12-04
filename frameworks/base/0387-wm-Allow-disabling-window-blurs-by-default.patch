@@ -1,0 +1,31 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: basamaryan <basam.aryan@gmail.com>
+Date: Sun, 14 Dec 2025 18:41:47 -0800
+Subject: [PATCH] wm: Allow disabling window blurs by default
+
+Change-Id: Ia2c921435e5eae33be450e7ddb48ac41e75c3961
+
+diff --git a/services/core/java/com/android/server/wm/BlurController.java b/services/core/java/com/android/server/wm/BlurController.java
+index 41d9dbf894f48f57f0ec32ecbe8516a566d5c3ff..3a907d37b17f26d5391c7a96546c9ac29f842621 100644
+--- a/services/core/java/com/android/server/wm/BlurController.java
++++ b/services/core/java/com/android/server/wm/BlurController.java
+@@ -28,6 +28,7 @@ import android.net.ConnectivityManager;
+ import android.os.PowerManager;
+ import android.os.RemoteCallbackList;
+ import android.os.RemoteException;
++import android.os.SystemProperties;
+ import android.provider.Settings;
+ import android.view.ICrossWindowBlurEnabledListener;
+ import android.view.TunnelModeEnabledListener;
+@@ -144,7 +145,10 @@ final class BlurController {
+     }
+ 
+     private boolean getBlurDisabledSetting() {
++        boolean disableByDefault = SystemProperties.getBoolean("ro.surface_flinger.blur_disabled_by_default", false);
++        int defaultValue = disableByDefault ? 1 : 0;
++
+         return Settings.Global.getInt(mContext.getContentResolver(),
+-                Settings.Global.DISABLE_WINDOW_BLURS, 0) == 1;
++                Settings.Global.DISABLE_WINDOW_BLURS, defaultValue) == 1;
+     }
+ }

@@ -1,0 +1,36 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: minaripenguin <minaripenguin@users.noreply.github.com>
+Date: Sun, 1 Sep 2024 12:58:41 +0000
+Subject: [PATCH] base: Do not reset keyguard going away state - Fixes the
+ flicker on turning of the screen when udfps is enabled
+
+Co-authored-by: Blaster4385 <venkateshchaturvedi12@gmail.com>
+Change-Id: I9960b4e2f3ad5fbb04969224bd8c2eec1cd1f1ee
+Signed-off-by: minaripenguin <minaripenguin@users.noreply.github.com>
+Signed-off-by: penglezos <panagiotisegl@gmail.com>
+
+diff --git a/packages/SystemUI/src/com/android/systemui/keyguard/KeyguardViewMediator.java b/packages/SystemUI/src/com/android/systemui/keyguard/KeyguardViewMediator.java
+index 33f5e9d2e92c5cacb84da9bb5312bd87d124715b..6f363a53a170139c328d19897dc1d842817e2322 100644
+--- a/packages/SystemUI/src/com/android/systemui/keyguard/KeyguardViewMediator.java
++++ b/packages/SystemUI/src/com/android/systemui/keyguard/KeyguardViewMediator.java
+@@ -123,6 +123,7 @@ import com.android.internal.policy.IKeyguardExitCallback;
+ import com.android.internal.policy.IKeyguardStateCallback;
+ import com.android.internal.policy.ScreenDecorationsUtils;
+ import com.android.internal.statusbar.IStatusBarService;
++import com.android.internal.util.ArrayUtils;
+ import com.android.internal.util.LatencyTracker;
+ import com.android.internal.widget.LockPatternUtils;
+ import com.android.keyguard.KeyguardConstants;
+@@ -1859,7 +1860,11 @@ public class KeyguardViewMediator implements CoreStartable, Dumpable,
+         // explicitly DO NOT want to call
+         // mKeyguardViewControllerLazy.get().setKeyguardGoingAwayState(false)
+         // here, since that will mess with the device lock state.
+-        mUpdateMonitor.dispatchKeyguardGoingAway(false);
++        int[] udfpsProps = mContext.getResources().getIntArray(
++                com.android.internal.R.array.config_udfps_sensor_props);
++        if (ArrayUtils.isEmpty(udfpsProps)) {
++            mUpdateMonitor.dispatchKeyguardGoingAway(false);
++        }
+ 
+         notifyStartedGoingToSleep();
+     }

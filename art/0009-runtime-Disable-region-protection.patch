@@ -1,0 +1,20 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: rmp22 <195054967+rmp22@users.noreply.github.com>
+Date: Sat, 8 Feb 2025 14:09:44 +0800
+Subject: [PATCH] runtime: Disable region protection
+
+Change-Id: I557d9c75a8a357848044fb470d3e80125f40f00e
+
+diff --git a/runtime/gc/space/region_space.cc b/runtime/gc/space/region_space.cc
+index e891739ec7b8647245123025e1c85239a5eba09b..f0de4f9cbb102f142ecb2e04fd26924d6d0901d1 100644
+--- a/runtime/gc/space/region_space.cc
++++ b/runtime/gc/space/region_space.cc
+@@ -33,7 +33,7 @@ namespace space {
+ static constexpr uint kEvacuateLivePercentThreshold = 75U;
+ 
+ // Whether we protect the unused and cleared regions.
+-static constexpr bool kProtectClearedRegions = kIsDebugBuild;
++static constexpr bool kProtectClearedRegions = false;
+ 
+ // Wether we poison memory areas occupied by dead objects in unevacuated regions.
+ static constexpr bool kPoisonDeadObjectsInUnevacuatedRegions = kIsDebugBuild;

@@ -1,0 +1,35 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: rmp22 <195054967+rmp22@users.noreply.github.com>
+Date: Mon, 14 Apr 2025 07:51:42 +0800
+Subject: [PATCH] AudioEffect: avoid crashing system when loaded effect is not
+ supported
+
+Change-Id: I9935d2e30e87b03f40dd77c20066b429d84ae068
+Signed-off-by: rmp22 <195054967+rmp22@users.noreply.github.com>
+
+diff --git a/media/java/android/media/audiofx/AudioEffect.java b/media/java/android/media/audiofx/AudioEffect.java
+index b0eb3e25433afd0a858f56a9d4d3553f0144c93c..e665da518dde2eec6eac09da15fb0d7b0548abfd 100644
+--- a/media/java/android/media/audiofx/AudioEffect.java
++++ b/media/java/android/media/audiofx/AudioEffect.java
+@@ -534,15 +534,14 @@ public class AudioEffect {
+                     + " when initializing AudioEffect.");
+             switch (initResult) {
+             case ERROR_BAD_VALUE:
+-                throw (new IllegalArgumentException("Effect type: " + type
+-                        + " not supported."));
++                Log.e(TAG, "Effect type: " + type + " is not supported.");
++                return;
+             case ERROR_INVALID_OPERATION:
+-                throw (new UnsupportedOperationException(
+-                        "Effect library not loaded"));
++                Log.e(TAG, "Effect library not loaded.");
++                return;
+             default:
+-                throw (new RuntimeException(
+-                        "Cannot initialize effect engine for type: " + type
+-                                + " Error: " + initResult));
++                Log.e(TAG, "Cannot initialize effect engine for type: " + type + " Error: " + initResult);
++                return;
+             }
+         }
+         mId = id[0];

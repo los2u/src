@@ -1,0 +1,51 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Dmitry Muhomor <muhomor.dmitry@gmail.com>
+Date: Tue, 22 Oct 2024 20:25:38 +0300
+Subject: [PATCH] don't remove app widgets from user's home screen when the
+ user stops
+
+onUserStopped() method name was misleading, it's called from onUserStopping(), while the user is
+still running.
+
+Initial research was done by maade93791 <70593890+maade69@users.noreply.github.com>
+
+Co-authored-by: maade93791 <70593890+maade69@users.noreply.github.com>
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+
+diff --git a/services/appwidget/java/com/android/server/appwidget/AppWidgetService.java b/services/appwidget/java/com/android/server/appwidget/AppWidgetService.java
+index 3562205834b4bc1888b6aa8262294c8987fe937c..4bc7e6565977287b6157712446a24a914c788efb 100644
+--- a/services/appwidget/java/com/android/server/appwidget/AppWidgetService.java
++++ b/services/appwidget/java/com/android/server/appwidget/AppWidgetService.java
+@@ -52,7 +52,7 @@ public class AppWidgetService extends SystemService {
+ 
+     @Override
+     public void onUserStopping(@NonNull TargetUser user) {
+-        mImpl.onUserStopped(user.getUserIdentifier());
++        mImpl.onUserStopping(user.getUserIdentifier());
+     }
+ 
+     @Override
+diff --git a/services/appwidget/java/com/android/server/appwidget/AppWidgetServiceImpl.java b/services/appwidget/java/com/android/server/appwidget/AppWidgetServiceImpl.java
+index 60c04aec1e3172717ffa6845beb489244e4e6efa..c71f836c199e5c26353f8761e086cc8b5bed6c50 100644
+--- a/services/appwidget/java/com/android/server/appwidget/AppWidgetServiceImpl.java
++++ b/services/appwidget/java/com/android/server/appwidget/AppWidgetServiceImpl.java
+@@ -4498,7 +4498,7 @@ class AppWidgetServiceImpl extends IAppWidgetService.Stub implements WidgetBacku
+         return new AtomicFile(new File(Environment.getUserSystemDirectory(userId), STATE_FILENAME));
+     }
+ 
+-    void onUserStopped(int userId) {
++    void onUserStopping(int userId) {
+         if (DEBUG) {
+             Slog.i(TAG, "onUserStopped() " + userId);
+         }
+@@ -4518,6 +4518,10 @@ class AppWidgetServiceImpl extends IAppWidgetService.Stub implements WidgetBacku
+                 // as we do not want to make host callbacks and provider broadcasts
+                 // as the host and the provider will be killed.
+                 if (hostInUser && (!hasProvider || providerInUser)) {
++                    // The user's app widget host (i.e. the launcher) is usually still running at
++                    // this point. Don't notify it that the widget is removed to avoid affecting
++                    // homescreen configuration
++                    widget.host.callbacks = null;
+                     removeWidgetLocked(widget);
+                     widget.host.widgets.remove(widget);
+                     widget.host = null;

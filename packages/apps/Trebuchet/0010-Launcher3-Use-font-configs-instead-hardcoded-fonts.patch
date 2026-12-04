@@ -1,0 +1,237 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Pranav Vashi <neobuddy89@gmail.com>
+Date: Fri, 9 May 2025 21:40:29 +0800
+Subject: [PATCH] Launcher3: Use font configs instead hardcoded fonts
+
+Change-Id: Ia9a954cd3fe3e2b56d791f3fc88283603a342664
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>1
+
+diff --git a/go/quickstep/res/values/styles.xml b/go/quickstep/res/values/styles.xml
+index 2524c760f400dc882371a90e2dd39203b62fbaf1..296cf3eba9b20be29abb45c000c0a33fd3bf4aa8 100644
+--- a/go/quickstep/res/values/styles.xml
++++ b/go/quickstep/res/values/styles.xml
+@@ -41,7 +41,7 @@
+     </style>
+ 
+     <style name="GoOverviewActionButtonCaption">
+-        <item name="android:fontFamily">sans-serif-medium</item>
++        <item name="android:fontFamily">@*android:string/config_bodyFontFamilyMedium</item>
+         <item name="android:textSize">14dp</item>
+         <item name="android:textColor">?attr/overviewButtonTextColor</item>
+         <item name="android:lineHeight">20dp</item>
+@@ -61,7 +61,7 @@
+ 
+     <!-- Modal Dialogs -->
+     <style name="ModalDialogTitle">
+-        <item name="android:fontFamily">sans-serif-medium</item>
++        <item name="android:fontFamily">@*android:string/config_bodyFontFamilyMedium</item>
+         <item name="android:textSize">20sp</item>
+         <item name="android:textColor">?android:attr/textColorPrimary</item>
+         <item name="android:lineHeight">24dp</item>
+@@ -71,7 +71,7 @@
+     </style>
+ 
+     <style name="ModalDialogText">
+-        <item name="android:fontFamily">sans-serif-medium</item>
++        <item name="android:fontFamily">@*android:string/config_bodyFontFamilyMedium</item>
+         <item name="android:textSize">16sp</item>
+         <item name="android:textColor">?android:attr/textColorTertiary</item>
+         <item name="android:lineHeight">24dp</item>
+diff --git a/quickstep/res/layout/predicted_hotseat_edu.xml b/quickstep/res/layout/predicted_hotseat_edu.xml
+index f0c12f10294ab45c04c33dc9eadd6afbd9fbfe84..9b5fb13ea9030f6dd048ae70874c4511edfa58c1 100644
+--- a/quickstep/res/layout/predicted_hotseat_edu.xml
++++ b/quickstep/res/layout/predicted_hotseat_edu.xml
+@@ -42,7 +42,7 @@
+             android:paddingLeft="@dimen/bottom_sheet_edu_padding"
+             android:paddingRight="@dimen/bottom_sheet_edu_padding"
+             android:text="@string/hotseat_edu_title_migrate"
+-            android:fontFamily="google-sans"
++            android:fontFamily="@*android:string/config_bodyFontFamily"
+             android:textAlignment="center"
+             android:textColor="@android:color/white"
+             android:textSize="20sp" />
+diff --git a/quickstep/res/values/styles.xml b/quickstep/res/values/styles.xml
+index 5f2a63dc4f5233c2ad7be242dabce4283c9aabe8..3060d5a10cc8c8acd9ceee0768bf2c49932f29ca 100644
+--- a/quickstep/res/values/styles.xml
++++ b/quickstep/res/values/styles.xml
+@@ -42,7 +42,7 @@
+         parent="TextAppearance.GestureTutorial">
+         <item name="android:gravity">start</item>
+         <item name="android:textColor">?android:attr/textColorPrimary</item>
+-        <item name="android:fontFamily">google-sans</item>
++        <item name="android:fontFamily">@*android:string/config_bodyFontFamily</item>
+         <item name="android:letterSpacing">0.03</item>
+         <item name="android:textSize">36sp</item>
+         <item name="android:lineHeight">44sp</item>
+@@ -79,7 +79,7 @@
+     <style name="TextAppearance.GestureTutorial.Dialog.Title"
+         parent="TextAppearance.GestureTutorial.Feedback.Title">
+         <item name="android:gravity">center_horizontal</item>
+-        <item name="android:fontFamily">google-sans</item>
++        <item name="android:fontFamily">@*android:string/config_bodyFontFamily</item>
+         <item name="android:lineHeight">32sp</item>
+         <item name="android:textSize">24sp</item>
+     </style>
+@@ -88,7 +88,7 @@
+         parent="TextAppearance.GestureTutorial">
+         <item name="android:gravity">start</item>
+         <item name="android:textColor">?android:attr/textColorPrimary</item>
+-        <item name="android:fontFamily">google-sans-text</item>
++        <item name="android:fontFamily">@*android:string/config_bodyFontFamily</item>
+         <item name="android:letterSpacing">0.03</item>
+         <item name="android:textSize">14sp</item>
+         <item name="android:lineHeight">20sp</item>
+@@ -103,7 +103,7 @@
+     <style name="TextAppearance.GestureTutorial.Dialog.Subtitle"
+         parent="TextAppearance.GestureTutorial.Feedback.Subtitle">
+         <item name="android:gravity">center_horizontal</item>
+-        <item name="android:fontFamily">google-sans-text</item>
++        <item name="android:fontFamily">@*android:string/config_bodyFontFamily</item>
+         <item name="android:letterSpacing">0.025</item>
+         <item name="android:lineHeight">20sp</item>
+         <item name="android:textSize">14sp</item>
+@@ -128,7 +128,7 @@
+         <item name="android:letterSpacing">0.02</item>
+         <item name="android:textSize">16sp</item>
+         <item name="android:textAllCaps">false</item>
+-        <item name="android:fontFamily">google-sans-text-medium</item>
++        <item name="android:fontFamily">@*android:string/config_bodyFontFamilyMedium</item>
+     </style>
+ 
+     <style name="TextAppearance.GestureTutorial.ButtonLabel.Home"
+@@ -164,7 +164,7 @@
+     <style name="TextAppearance.GestureTutorial.MainTitle"
+         parent="TextAppearance.GestureTutorial">
+         <item name="android:textSize">36sp</item>
+-        <item name="android:fontFamily">google-sans</item>
++        <item name="android:fontFamily">@*android:string/config_bodyFontFamily</item>
+     </style>
+ 
+     <style name="TextAppearance.GestureTutorial.MainTitle.Home"
+@@ -201,7 +201,7 @@
+         parent="TextAppearance.GestureTutorial.Subtitle">
+         <item name="android:textSize">16sp</item>
+         <item name="android:letterSpacing">0.02</item>
+-        <item name="android:fontFamily">google-sans-text</item>
++        <item name="android:fontFamily">@*android:string/config_bodyFontFamily</item>
+         <item name="android:textColor">?attr/tutorialSubtitle</item>
+     </style>
+ 
+@@ -256,18 +256,18 @@
+ 
+     <style name="TextAppearance.TaskbarEduTooltip.Title" parent="@android:style/TextAppearance.DeviceDefault.DialogWindowTitle">
+         <item name="android:gravity">center_horizontal</item>
+-        <item name="android:fontFamily">google-sans</item>
++        <item name="android:fontFamily">@*android:string/config_bodyFontFamily</item>
+         <item name="android:textSize">24sp</item>
+     </style>
+ 
+     <style name="TextAppearance.TaskbarEduTooltip.Subtext" parent="android:TextAppearance.Material.Body1">
+         <item name="android:layout_marginTop">16dp</item>
+-        <item name="android:fontFamily">google-sans-text</item>
++        <item name="android:fontFamily">@*android:string/config_bodyFontFamily</item>
+         <item name="android:textSize">14sp</item>
+     </style>
+ 
+     <style name="KeyboardQuickSwitchText">
+-        <item name="fontFamily">google-sans-text</item>
++        <item name="fontFamily">@*android:string/config_bodyFontFamily</item>
+         <item name="android:textSize">14sp</item>
+         <item name="android:textColor">@color/materialColorOnSurface</item>
+         <item name="lineHeight">20sp</item>
+@@ -318,7 +318,7 @@
+     </style>
+ 
+     <style name="IconAppChipMenuTextStyle">
+-        <item name="android:fontFamily">google-sans-text-medium</item>
++        <item name="android:fontFamily">@*android:string/config_bodyFontFamilyMedium</item>
+         <item name="android:textSize">@dimen/task_thumbnail_icon_menu_text_size</item>
+         <item name="android:textColor">@color/materialColorOnSurface</item>
+         <item name="android:letterSpacing">0.025</item>
+diff --git a/quickstep/src/com/android/launcher3/appprediction/AppsDividerView.java b/quickstep/src/com/android/launcher3/appprediction/AppsDividerView.java
+index e1e3eec7900aa8716e6b47bc182851c77e5c5529..4c37f343d25d78a956837c585d4fbb0e1e860657 100644
+--- a/quickstep/src/com/android/launcher3/appprediction/AppsDividerView.java
++++ b/quickstep/src/com/android/launcher3/appprediction/AppsDividerView.java
+@@ -211,7 +211,7 @@ public class AppsDividerView extends View implements FloatingHeaderRow {
+     private Layout getAllAppsLabelLayout() {
+         if (mAllAppsLabelLayout == null) {
+             mPaint.setAntiAlias(true);
+-            mPaint.setTypeface(Typeface.create("google-sans", Typeface.NORMAL));
++            mPaint.setTypeface(Typeface.create("@*android:string/config_bodyFontFamily", Typeface.NORMAL));
+             mPaint.setTextSize(
+                     getResources().getDimensionPixelSize(R.dimen.all_apps_label_text_size));
+ 
+diff --git a/res/layout/all_apps_empty_search.xml b/res/layout/all_apps_empty_search.xml
+index 463adac0c6ef4e3a5dd0c03d7fbea8123068b386..1e890ca4ac52ac4e652339f066aea9c23db8a087 100644
+--- a/res/layout/all_apps_empty_search.xml
++++ b/res/layout/all_apps_empty_search.xml
+@@ -23,7 +23,7 @@
+     android:paddingBottom="8dp"
+     android:paddingLeft="16dp"
+     android:paddingRight="16dp"
+-    android:fontFamily="sans-serif-medium"
++    android:fontFamily="@*android:string/config_bodyFontFamilyMedium"
+     android:textSize="14sp"
+     android:textColor="?android:attr/textColorTertiary"
+     android:focusable="false" />
+diff --git a/res/layout/drop_target_tool_tip.xml b/res/layout/drop_target_tool_tip.xml
+index a3efec4e31288fc71dfd8e5077a01e1a5d59906b..2e33b87631e838c36c38916cd57006adb78b2d28 100644
+--- a/res/layout/drop_target_tool_tip.xml
++++ b/res/layout/drop_target_tool_tip.xml
+@@ -27,5 +27,5 @@
+     android:paddingStart="16dp"
+     android:paddingTop="6.5dp"
+     android:textSize="14sp"
+-    android:fontFamily="sans-serif"
++    android:fontFamily="@*android:string/config_bodyFontFamily"
+     android:textColor="?android:attr/colorForeground" />
+diff --git a/res/values-v31/styles.xml b/res/values-v31/styles.xml
+index c27cead87b6615a1a02a45582a109247ec1e655e..5c874c22cb74e1421a572967d63e5afdd40956ea 100644
+--- a/res/values-v31/styles.xml
++++ b/res/values-v31/styles.xml
+@@ -38,7 +38,7 @@
+         <item name="preferenceScreenStyle">@style/HomeSettings.PreferenceScreenStyle</item>
+         <item name="preferenceStyle">@style/HomeSettings.PreferenceStyle</item>
+         <item name="switchPreferenceCompatStyle">@style/HomeSettings.SwitchPreferenceStyle</item>
+-        <item name="android:fontFamily">google-sans-text</item>
++        <item name="android:fontFamily">@*android:string/config_bodyFontFamily</item>
+     </style>
+ 
+     <style name="HomeSettings.CategoryStyle" parent="@style/Preference.Category.Material">
+@@ -63,12 +63,12 @@
+ 
+     <style name="HomeSettings.PreferenceTitle"
+             parent="@android:style/TextAppearance.Material.Subhead">
+-        <item name="android:fontFamily">google-sans</item>
++        <item name="android:fontFamily">@*android:string/config_bodyFontFamily</item>
+         <item name="android:textSize">20sp</item>
+     </style>
+ 
+     <style name="HomeSettings.CategoryTitle" parent="@android:style/TextAppearance.Material.Body2">
+-        <item name="android:fontFamily">google-sans-text-medium</item>
++        <item name="android:fontFamily">@*android:string/config_bodyFontFamilyMedium</item>
+     </style>
+ 
+     <style name="HomeSettings.CollapsingToolbar" parent="@style/Theme.MaterialComponents.DayNight">
+@@ -80,7 +80,7 @@
+ 
+     <style name="HomeSettings.CollapsedToolbarTitle"
+             parent="@android:style/TextAppearance.DeviceDefault.Widget.ActionBar.Title">
+-        <item name="android:fontFamily">google-sans</item>
++        <item name="android:fontFamily">@*android:string/config_bodyFontFamily</item>
+         <item name="android:textSize">20sp</item>
+     </style>
+ 
+diff --git a/res/values/styles.xml b/res/values/styles.xml
+index 069721ab18dfba8c49c6ef9cf6397e9cd185e6c6..17ec4c8c428cf075e0dc666e12829c0073e7b218 100644
+--- a/res/values/styles.xml
++++ b/res/values/styles.xml
+@@ -438,7 +438,7 @@
+     <style name="PrivateSpaceHeaderTextStyle">
+         <item name="android:textSize">16sp</item>
+         <item name="android:textColor">@color/materialColorOnSurface</item>
+-        <item name="android:fontFamily">google-sans-text-medium</item>
++        <item name="android:fontFamily">@*android:string/config_bodyFontFamilyMedium</item>
+         <item name="android:ellipsize">end</item>
+     </style>
+ </resources>

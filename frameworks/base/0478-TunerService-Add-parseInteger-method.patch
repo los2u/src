@@ -1,0 +1,24 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Pranav Vashi <neobuddy89@gmail.com>
+Date: Wed, 10 Jan 2024 02:02:40 +0530
+Subject: [PATCH] TunerService: Add parseInteger method
+
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+
+diff --git a/packages/SystemUI/src/com/android/systemui/tuner/TunerService.java b/packages/SystemUI/src/com/android/systemui/tuner/TunerService.java
+index 5d09e064604a4af17e592225da4cb86add3a8e67..b3bd5206cd8ec7aceb44561a10966f4e640af198 100644
+--- a/packages/SystemUI/src/com/android/systemui/tuner/TunerService.java
++++ b/packages/SystemUI/src/com/android/systemui/tuner/TunerService.java
+@@ -75,4 +75,12 @@ public abstract class TunerService {
+             return defaultValue;
+         }
+     }
++
++    public static int parseInteger(String value, int defaultValue) {
++        try {
++            return value != null ? Integer.parseInt(value) : defaultValue;
++        } catch (NumberFormatException e) {
++            return defaultValue;
++        }
++    }
+ }

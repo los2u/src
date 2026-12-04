@@ -1,0 +1,48 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: minaripenguin <minaripenguin@users.noreply.github.com>
+Date: Tue, 9 Apr 2024 07:56:03 +0800
+Subject: [PATCH] Launcher3: Fix all apps drawer themed icons toggle
+
+* fixes: prediction row and all apps search icon not showing as themed icons
+
+test: m Launcher3QuickStep, install apk, visuals
+
+Signed-off-by: minaripenguin <minaripenguin@users.noreply.github.com>
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+
+diff --git a/src/com/android/launcher3/BubbleTextView.java b/src/com/android/launcher3/BubbleTextView.java
+index b71d5b2886ac658cd2c17ed5a86831ae02b02971..1f14e7c06111e9b1e2776aa12825c2bf62c689de 100644
+--- a/src/com/android/launcher3/BubbleTextView.java
++++ b/src/com/android/launcher3/BubbleTextView.java
+@@ -265,8 +265,7 @@ public class BubbleTextView extends TextView implements ItemInfoUpdateReceiver,
+             defaultIconSize = mDeviceProfile.iconSizePx;
+             setCenterVertically(mDeviceProfile.iconCenterVertically);
+             mShouldShowLabel = prefs.getBoolean(KEY_SHOW_DESKTOP_LABELS, true);
+-        } else if (mDisplay == DISPLAY_ALL_APPS || mDisplay == DISPLAY_PREDICTION_ROW
+-                || mDisplay == DISPLAY_SEARCH_RESULT_APP_ROW) {
++        } else if (displayIsAppDrawer()) {
+             setTextSize(TypedValue.COMPLEX_UNIT_PX, mDeviceProfile.allAppsIconTextSizePx);
+             setCompoundDrawablePadding(mDeviceProfile.allAppsIconDrawablePaddingPx);
+             defaultIconSize = mDeviceProfile.allAppsIconSizePx;
+@@ -323,6 +322,12 @@ public class BubbleTextView extends TextView implements ItemInfoUpdateReceiver,
+         setAccessibilityDelegate(mActivity.getAccessibilityDelegate());
+         setTextAlpha(1f);
+     }
++    
++    private boolean displayIsAppDrawer() {
++        return (mDisplay == DISPLAY_ALL_APPS 
++                || mDisplay == DISPLAY_PREDICTION_ROW
++                || mDisplay == DISPLAY_SEARCH_RESULT_APP_ROW);
++    }
+ 
+     @Override
+     protected void onFocusChanged(boolean focused, int direction, Rect previouslyFocusedRect) {
+@@ -502,7 +507,7 @@ public class BubbleTextView extends TextView implements ItemInfoUpdateReceiver,
+     protected boolean shouldUseTheme() {
+         return (mDisplay == DISPLAY_WORKSPACE || mDisplay == DISPLAY_FOLDER
+                 || mDisplay == DISPLAY_TASKBAR
+-                || (mThemeAllAppsIcons && mDisplay == DISPLAY_ALL_APPS))
++                || (mThemeAllAppsIcons && displayIsAppDrawer()))
+                 && Themes.isThemedIconEnabled(getContext());
+     }
+ 

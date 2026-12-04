@@ -1,0 +1,94 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Pranav Vashi <neobuddy89@gmail.com>
+Date: Mon, 6 Dec 2021 01:59:47 +0530
+Subject: [PATCH] Settings: Fix up panel theme and layout
+
+* Ref: https://github.com/omnirom/android_packages_apps_Settings/commit/1f7b774ff240f3b5f5c8087d3a259a9bb31fd0aa
+* The reference commit is incomplete.
+
+Change-Id: I2f623b24447b5d8c3988a0061294faf471818c51
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+
+diff --git a/res/drawable/settings_panel_background.xml b/res/drawable/settings_panel_background.xml
+index adb4646ccc3323e1a6b2c6c05ba4e97fe7701c77..15821f692725a1953685a714adff7ae0641b4421 100644
+--- a/res/drawable/settings_panel_background.xml
++++ b/res/drawable/settings_panel_background.xml
+@@ -16,7 +16,7 @@
+ 
+ <inset xmlns:android="http://schemas.android.com/apk/res/android" android:inset="4dp">
+     <shape android:shape="rectangle">
+-        <corners android:radius="?android:attr/dialogCornerRadius" />
+-        <solid android:color="?android:attr/colorBackground" />
++        <corners android:radius="@*android:dimen/config_dialogCornerRadius" />
++        <solid android:color="@color/contextual_card_background" />
+     </shape>
+-</inset>
+\ No newline at end of file
++</inset>
+diff --git a/res/drawable/settings_panel_rounded_top_corner_background.xml b/res/drawable/settings_panel_rounded_top_corner_background.xml
+index 1c234cca9b363d7b5c29048221cd9d171796eabc..06eae8b2818388a43201d0d5f3d8ec0894b795bf 100644
+--- a/res/drawable/settings_panel_rounded_top_corner_background.xml
++++ b/res/drawable/settings_panel_rounded_top_corner_background.xml
+@@ -21,6 +21,6 @@
+             android:topRightRadius="@dimen/settings_panel_corner_radius"
+             android:bottomLeftRadius="0dp"
+             android:bottomRightRadius="0dp"/>
+-        <solid android:color="?android:attr/colorBackground" />
++        <solid android:color="@color/contextual_card_background" />
+     </shape>
+-</inset>
+\ No newline at end of file
++</inset>
+diff --git a/res/values-night/colors.xml b/res/values-night/colors.xml
+index 69f17f64b8859d8885f86e3e218080583e2ee8d8..8e662a94a9b5afb8724474c884d11563a497f6df 100644
+--- a/res/values-night/colors.xml
++++ b/res/values-night/colors.xml
+@@ -18,7 +18,8 @@
+     xmlns:androidprv="http://schemas.android.com/apk/prv/res/android">
+     <color name="homepage_accessibility_background">#783BE5</color>
+     <color name="homepage_support_background">#3F5FBD</color>
+-    <color name="contextual_card_background">@*android:color/material_grey_900</color>
++    <color name="contextual_card_dismissal_background">@*android:color/background_device_default_dark</color>
++    <color name="contextual_card_background">@*android:color/background_device_default_dark</color>
+     <color name="search_bar_background">?androidprv:attr/materialColorSurfaceBright</color>
+     <color name="notification_importance_button_unselected">#5F6368</color>
+ 
+diff --git a/res/values/colors.xml b/res/values/colors.xml
+index 91598fe6309fe137ff9d7885e4b761f533fdb759..00127f3307a9ca6a1d365c616d4b09cb0cbee5ee 100644
+--- a/res/values/colors.xml
++++ b/res/values/colors.xml
+@@ -68,7 +68,7 @@
+     <color name="homepage_location_background">#2EC7DC</color>
+     <color name="homepage_about_background">#6F86DA</color>
+ 
+-    <color name="contextual_card_dismissal_background">@*android:color/material_grey_100</color>
++    <color name="contextual_card_dismissal_background">@*android:color/background_device_default_light</color>
+     <color name="contextual_card_background">@*android:color/background_device_default_light</color>
+     <!-- End of dashboard/homepage icon background colors -->
+ 
+diff --git a/res/values/dimens.xml b/res/values/dimens.xml
+index d202f850a11146efdeb2b6be093a041bfa36d710..e42a00ae9af3efe1eb03ad68626f3c4954b3e4e8 100755
+--- a/res/values/dimens.xml
++++ b/res/values/dimens.xml
+@@ -413,7 +413,7 @@
+     <dimen name="notif_channel_panel_max_height">600dp</dimen>
+ 
+     <!-- Settings panel related dimensions -->
+-    <dimen name="settings_panel_corner_radius">28dp</dimen>
++    <dimen name="settings_panel_corner_radius">@*android:dimen/config_dialogCornerRadius</dimen>
+     <dimen name="settings_panel_title_margin">24dp</dimen>
+     <dimen name="settings_panel_title_margin_bottom">16dp</dimen>
+     <dimen name="settings_panel_width">@dimen/match_parent</dimen>
+diff --git a/res/values/styles.xml b/res/values/styles.xml
+index ec0d97d974e820d6059221e4cf5b06dd2c74d553..b651d03685fc0134d7b2df9a937f8411aca55b99 100644
+--- a/res/values/styles.xml
++++ b/res/values/styles.xml
+@@ -505,7 +505,7 @@
+     <style name="Widget.SliceView.Panel">
+         <item name="titleSize">16sp</item>
+         <item name="rowStyle">@style/SliceRow</item>
+-        <item name="android:background">?android:attr/colorBackgroundFloating</item>
++        <item name="android:background">@color/contextual_card_background</item>
+     </style>
+ 
+     <style name="Widget.SliceView.Panel.Slider">

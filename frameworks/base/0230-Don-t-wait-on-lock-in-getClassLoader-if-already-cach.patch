@@ -1,0 +1,24 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Sam Maier <smaier@google.com>
+Date: Thu, 28 Nov 2024 16:52:42 +0000
+Subject: [PATCH] Don't wait on lock in getClassLoader if already cached.
+
+Currently, we are blocking on a lock which is not necessary if we have already cached the value. Chrome is seeing real-world pain from this - we have a background task that sits for a while in constructSplit (spinning up a large ClassLoader), and our main thread is blocking on this mLock for absolutely no purpose.
+
+Change-Id: I9ddadde23ffd9e04988c8f1933d2c8652bc5f222
+
+diff --git a/core/java/android/app/LoadedApk.java b/core/java/android/app/LoadedApk.java
+index 5398f574bf3ed74ec1d9f4d86f4a5a8ab8b6c040..6f3b9078b8061481f00ff43df35afe6a85e0c833 100644
+--- a/core/java/android/app/LoadedApk.java
++++ b/core/java/android/app/LoadedApk.java
+@@ -1129,6 +1129,10 @@ public final class LoadedApk {
+ 
+     @UnsupportedAppUsage
+     public ClassLoader getClassLoader() {
++        ClassLoader ret = mClassLoader;
++        if (ret != null) {
++            return ret;
++        }
+         synchronized (mLock) {
+             if (mClassLoader == null) {
+                 createOrUpdateClassLoaderLocked(null /*addedPaths*/);

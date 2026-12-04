@@ -1,0 +1,30 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ReallySnow <reallysnow233@gmail.com>
+Date: Tue, 7 Feb 2023 22:27:04 +0000
+Subject: [PATCH] Launcher3: Transparency recents overview
+
+Change-Id: Ie97f80f0a67a18ec0741e8656adacf9291a2f9ea
+
+diff --git a/quickstep/src/com/android/launcher3/uioverrides/states/OverviewState.java b/quickstep/src/com/android/launcher3/uioverrides/states/OverviewState.java
+index c48ba4f11bb1ad271b6c1864f331e653b303521c..8ff9e9a110affeab46ad7c1bec4f2bc25666aed8 100644
+--- a/quickstep/src/com/android/launcher3/uioverrides/states/OverviewState.java
++++ b/quickstep/src/com/android/launcher3/uioverrides/states/OverviewState.java
+@@ -24,6 +24,8 @@ import android.content.Context;
+ import android.graphics.Rect;
+ import android.os.SystemProperties;
+ 
++import androidx.core.graphics.ColorUtils;
++
+ import com.android.launcher3.DeviceProfile;
+ import com.android.launcher3.Launcher;
+ import com.android.launcher3.LauncherState;
+@@ -157,7 +159,8 @@ public class OverviewState extends LauncherState {
+ 
+     @Override
+     public int getWorkspaceScrimColor(Launcher launcher) {
+-        return Themes.getAttrColor(launcher, R.attr.overviewScrimColor);
++        return ColorUtils.setAlphaComponent(
++                Themes.getAttrColor(launcher, R.attr.overviewScrimColor), 100);
+     }
+ 
+     @Override

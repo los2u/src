@@ -1,0 +1,28 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: bengris32 <bengris32@protonmail.ch>
+Date: Sat, 7 Oct 2023 17:37:35 +0100
+Subject: [PATCH] media: Fix vtservice CPU hogging
+
+* fixes vtservice cpu hogging
+
+Change-Id: Ief25e83c5b4d40e56da8487eef52574a969af9ca
+
+diff --git a/media/module/foundation/AHandler.cpp b/media/module/foundation/AHandler.cpp
+index d8b0aaf2a3a7edd8494e7dc2cf21fe5f0ee28ef5..a708786421eccfd31dd8d47b3c960e574a57e980 100644
+--- a/media/module/foundation/AHandler.cpp
++++ b/media/module/foundation/AHandler.cpp
+@@ -41,14 +41,12 @@ void AHandler::deliverMessage(const sp<AMessage> &msg) {
+ }
+ 
+ void AHandler::setDeliveryStatus(bool delivering, uint32_t what, int64_t startUs) {
+-    AutoMutex autoLock(mLock);
+     mDeliveringMessage = delivering;
+     mCurrentMessageWhat = what;
+     mCurrentMessageStartTimeUs = startUs;
+ }
+ 
+ void AHandler::getDeliveryStatus(bool& delivering, uint32_t& what, int64_t& durationUs) {
+-    AutoMutex autoLock(mLock);
+     delivering = mDeliveringMessage;
+     what = mCurrentMessageWhat;
+     durationUs = mCurrentMessageStartTimeUs == 0 ?

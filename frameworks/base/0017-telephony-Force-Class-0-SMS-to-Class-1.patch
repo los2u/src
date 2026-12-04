@@ -1,0 +1,22 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Adithya R <gh0strider.2k18.reborn@gmail.com>
+Date: Fri, 13 Oct 2023 11:06:13 +0800
+Subject: [PATCH] telephony: Force Class 0 SMS to Class 1
+
+This kills Flash SMS messages. Fuck you airtel
+
+Change-Id: Ifb0c9e8bae5c12868d178fbdaeceb2cc72a0ffb6
+
+diff --git a/telephony/java/com/android/internal/telephony/gsm/SmsMessage.java b/telephony/java/com/android/internal/telephony/gsm/SmsMessage.java
+index 09ead31a3670345296fd505659c5c0110fe5e828..b31da30a4cb3a2e434fe20d7e5a3522d925aa652 100644
+--- a/telephony/java/com/android/internal/telephony/gsm/SmsMessage.java
++++ b/telephony/java/com/android/internal/telephony/gsm/SmsMessage.java
+@@ -1671,8 +1671,6 @@ public class SmsMessage extends SmsMessageBase {
+         } else {
+             switch (mDataCodingScheme & 0x3) {
+             case 0:
+-                messageClass = MessageClass.CLASS_0;
+-                break;
+             case 1:
+                 messageClass = MessageClass.CLASS_1;
+                 break;

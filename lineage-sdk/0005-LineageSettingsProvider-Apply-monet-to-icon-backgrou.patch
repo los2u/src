@@ -1,0 +1,19 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: someone5678 <59456192+someone5678@users.noreply.github.com>
+Date: Fri, 10 Jan 2025 15:33:15 +0900
+Subject: [PATCH] LineageSettingsProvider: Apply monet to icon background
+
+Change-Id: I3de8b753c8d67df2af2efecf964f2a0ac53bc49f
+
+diff --git a/packages/LineageSettingsProvider/res/mipmap-anydpi/ic_launcher.xml b/packages/LineageSettingsProvider/res/mipmap-anydpi/ic_launcher.xml
+index 3d90bc5c3365d4775bbf1cccb9e699f0f1d06931..4fd268c8ddc42a72bed0dc7f29657ce39f11f931 100644
+--- a/packages/LineageSettingsProvider/res/mipmap-anydpi/ic_launcher.xml
++++ b/packages/LineageSettingsProvider/res/mipmap-anydpi/ic_launcher.xml
+@@ -4,6 +4,6 @@
+      SPDX-License-Identifier: Apache-2.0
+ -->
+ <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+-    <background android:drawable="@drawable/ic_launcher_background"/>
++    <background android:drawable="@*android:color/accent_device_default_light"/>
+     <foreground android:drawable="@drawable/ic_launcher_foreground"/>
+ </adaptive-icon>

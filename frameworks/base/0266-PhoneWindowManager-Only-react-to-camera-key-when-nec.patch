@@ -1,0 +1,70 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Michael W <baddaemon87@gmail.com>
+Date: Wed, 27 Jan 2021 18:34:01 +0100
+Subject: [PATCH] PhoneWindowManager: Only react to camera key when necessary
+
+* With the camera already open, long pressing the camera key opens
+  another instance of the cam app in front
+* each of the newly started instances get added to the stack
+* no need to pause the current one and bring another one to the front
+  when we are already at the desired state
+
+Change-Id: Ieaf50cc9bbec92da19787928b48d1f3806efb6b4
+Signed-off-by: donjohanliebert <donjohanliebert@gmail.com>
+
+diff --git a/services/core/java/com/android/server/policy/PhoneWindowManager.java b/services/core/java/com/android/server/policy/PhoneWindowManager.java
+index 96184458f6b2aa6704de4315e36a21f405dd73e6..b74555630beb7a21610e38c7a2a58b49c9283111 100644
+--- a/services/core/java/com/android/server/policy/PhoneWindowManager.java
++++ b/services/core/java/com/android/server/policy/PhoneWindowManager.java
+@@ -6111,8 +6111,10 @@ public class PhoneWindowManager implements WindowManagerPolicy {
+                         } else {
+                             intent = new Intent(MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA);
+                         }
+-                        isWakeKey = true;
+-                        startActivityAsUser(intent, UserHandle.CURRENT_OR_SELF);
++                        if (!isAlreadyRunning(intent)) {
++                            isWakeKey = true;
++                            startActivityAsUser(intent, UserHandle.CURRENT_OR_SELF);
++                        }
+                     }
+                 }
+                 break;
+@@ -6468,6 +6470,38 @@ public class PhoneWindowManager implements WindowManagerPolicy {
+         return true;
+     }
+ 
++    /**
++     * Check if an activity requested via an intent is already the current top / focused one
++     * @param intent
++     */
++    private boolean isAlreadyRunning(Intent intent) {
++        // When the screen is not on, we consider the activity to be not running
++        if (!isScreenOn()) {
++            return false;
++        }
++
++        ResolveInfo info = mPackageManager.resolveActivityAsUser(intent,
++                PackageManager.MATCH_DEFAULT_ONLY,
++                mCurrentUserId);
++        if (info == null || info.activityInfo == null || info.activityInfo.packageName == null) {
++            return false;
++        }
++
++        String resolvedName = info.activityInfo.packageName;
++
++        try {
++            final ActivityTaskManager.RootTaskInfo focusedStack =
++                    ActivityTaskManager.getService().getFocusedRootTaskInfo();
++            if (focusedStack != null && focusedStack.topActivity != null) {
++                return resolvedName.equals(focusedStack.topActivity.getPackageName());
++            }
++        } catch (Exception e) {
++            // ignore
++        }
++
++        return false;
++    }
++
+     /**
+      * Handle statusbar expansion events.
+      * @param event

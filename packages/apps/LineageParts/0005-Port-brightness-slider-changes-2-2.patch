@@ -1,0 +1,84 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Pranav Vashi <neobuddy89@gmail.com>
+Date: Thu, 6 Jan 2022 22:57:33 +0530
+Subject: [PATCH] Port brightness slider changes [2/2]
+
+Change-Id: I3b2236e69e6fa714f658f9535678d376d8c72f3e
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+Signed-off-by: fukiame <fukiame@proton.me>
+
+diff --git a/res/values/arrays.xml b/res/values/arrays.xml
+index 1821f6a9e9f0e5c611be2de8eeab542d187f73c2..d83aa0038cf17fa72f61e2b91d61b8eae0d6b614 100644
+--- a/res/values/arrays.xml
++++ b/res/values/arrays.xml
+@@ -275,12 +275,24 @@
+         <item>@string/status_bar_brightness_slider_show_never</item>
+         <item>@string/status_bar_brightness_slider_show_expanded</item>
+         <item>@string/status_bar_brightness_slider_show_always</item>
++        <item>@string/status_bar_brightness_slider_show_not_expanded</item>
+     </string-array>
+ 
+     <string-array name="status_bar_brightness_slider_values" translatable="false">
+         <item>0</item>
+         <item>1</item>
+         <item>2</item>
++        <item>3</item>
++    </string-array>
++
++    <string-array name="qs_brightness_slider_position_entries" translatable="false">
++        <item>@string/qs_brightness_slider_position_top</item>
++        <item>@string/qs_brightness_slider_position_bottom</item>
++    </string-array>
++
++    <string-array name="qs_brightness_slider_position_values" translatable="false">
++        <item>0</item>
++        <item>1</item>
+     </string-array>
+ 
+     <!-- Quick pulldown -->
+diff --git a/res/values/strings.xml b/res/values/strings.xml
+index d3cc7340ed9f4fe0110dd6f1ae8b6760793fc3ef..b2f44b2883fffbf8272631f023125946808443cf 100644
+--- a/res/values/strings.xml
++++ b/res/values/strings.xml
+@@ -497,6 +497,11 @@
+     <string name="status_bar_brightness_slider_show_never">Never show</string>
+     <string name="status_bar_brightness_slider_show_expanded">Show when expanded</string>
+     <string name="status_bar_brightness_slider_show_always">Show always</string>
++    <string name="status_bar_brightness_slider_show_not_expanded">Show when not expanded</string>
++
++    <string name="qs_brightness_slider_position_title">Position</string>
++    <string name="qs_brightness_slider_position_top">Top</string>
++    <string name="qs_brightness_slider_position_bottom">Bottom</string>
+ 
+     <!-- Status bar - Network Traffic -->
+     <string name="network_traffic_settings_title">Network traffic monitor</string>
+diff --git a/res/xml/status_bar_settings.xml b/res/xml/status_bar_settings.xml
+index 50933eae33a9f8b6550675fc4593fd8b31d7197c..27efb1db38354a275b13898a1d83b95713fb8a8e 100644
+--- a/res/xml/status_bar_settings.xml
++++ b/res/xml/status_bar_settings.xml
+@@ -97,11 +97,21 @@
+     <PreferenceCategory
+         android:title="@string/status_bar_brightness_category">
+ 
+-        <lineageos.preference.LineageSecureSettingSwitchPreference
++        <lineageos.preference.LineageSecureSettingListPreference
+             android:key="qs_show_brightness_slider"
+-            android:title="@string/status_bar_brightness_slider_title"
+-            android:summary="@string/status_bar_brightness_slider_summary"
+-            android:defaultValue="true" />
++            android:title="@string/qs_show_brightness_slider_title"
++            android:entries="@array/qs_show_brightness_slider_entries"
++            android:entryValues="@array/qs_show_brightness_slider_values"
++            android:defaultValue="1" />
++
++        <lineageos.preference.LineageSecureSettingListPreference
++            android:key="qs_brightness_slider_position"
++            android:title="@string/qs_brightness_slider_position_title"
++            android:summary="%s"
++            android:dialogTitle="@string/qs_brightness_slider_position_title"
++            android:entries="@array/qs_brightness_slider_position_entries"
++            android:entryValues="@array/qs_brightness_slider_position_values"
++            android:defaultValue="0" />
+ 
+         <lineageos.preference.LineageSecureSettingSwitchPreference
+             android:key="qs_show_auto_brightness"

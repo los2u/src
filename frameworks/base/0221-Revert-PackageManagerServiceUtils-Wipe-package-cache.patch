@@ -1,0 +1,21 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: fukiame <fukiame@proton.me>
+Date: Mon, 16 Nov 2026 18:02:54 +0700
+Subject: [PATCH] Revert "PackageManagerServiceUtils: Wipe package cache on
+ upgrade even on user build"
+
+This reverts commit baa6455dbaa1f771c55d2b9535ecb9acd2912c37.
+
+diff --git a/services/core/java/com/android/server/pm/PackageManagerServiceUtils.java b/services/core/java/com/android/server/pm/PackageManagerServiceUtils.java
+index 9f3a4b8e11d983571094083f95e8496cc650bc16..4bd83e739a52f6a2f6e5a94cf6129f2ed2dd81c6 100644
+--- a/services/core/java/com/android/server/pm/PackageManagerServiceUtils.java
++++ b/services/core/java/com/android/server/pm/PackageManagerServiceUtils.java
+@@ -1399,7 +1399,7 @@ public class PackageManagerServiceUtils {
+         // NOTE: When no BUILD_NUMBER is set by the build system, it defaults to a build
+         // that starts with "eng." to signify that this is an engineering build and not
+         // destined for release.
+-        if (incrementalVersion.startsWith("eng.")) {
++        if (isUserDebugBuild && incrementalVersion.startsWith("eng.")) {
+             // Heuristic: If the /system directory has been modified recently due to an "adb sync"
+             // or a regular make, then blow away the cache. Note that mtimes are *NOT* reliable
+             // in general and should not be used for production changes. In this specific case,

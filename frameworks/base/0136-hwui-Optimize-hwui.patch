@@ -1,0 +1,41 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: 1582130940 <19632674+1582130940@users.noreply.github.com>
+Date: Tue, 16 May 2023 15:22:51 +0800
+Subject: [PATCH] hwui: Optimize hwui
+
+* Compile for performance
+* Remove deprecated perf flags
+Vaisakh Murali <mvaisakh@statixos.com>
+
+* Compile without no-omit-frame-pointer
+Sourajit Karmakar <sourajitk@statixos.com>
+
+Co-authored-by: Vaisakh Murali <mvaisakh@statixos.com>
+Co-authored-by: Sourajit Karmakar <sourajitk@statixos.com>
+
+diff --git a/libs/hwui/Android.bp b/libs/hwui/Android.bp
+index e2db2c9e38276a2dfac3f0fb157457587429c04f..7bb519a42af3dd5c50d84632a9d9d64f08335d19 100644
+--- a/libs/hwui/Android.bp
++++ b/libs/hwui/Android.bp
+@@ -50,7 +50,7 @@ cc_defaults {
+         "hwui_static_deps",
+         "skia_deps",
+         //"hwui_bugreport_font_cache_usage",
+-        //"hwui_compile_for_perf",
++        "hwui_compile_for_perf",
+         "hwui_lto",
+     ],
+ 
+@@ -173,12 +173,6 @@ cc_defaults {
+ 
+ cc_defaults {
+     name: "hwui_compile_for_perf",
+-    // TODO: Non-arm?
+-    cflags: [
+-        "-fno-omit-frame-pointer",
+-        "-marm",
+-        "-mapcs",
+-    ],
+ }
+ 
+ // Build hwui library with ThinLTO by default.

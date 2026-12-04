@@ -1,0 +1,85 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Andrzej Perczak <linux@andrzejperczak.com>
+Date: Wed, 5 Mar 2025 10:08:34 +0800
+Subject: [PATCH] oom: Enable proactive kills only on modern kernels
+
+Proactive Kills feature helps with mm especially after long uptimes. I
+observed that zram usage goes up to 100% usage after a few days which
+causes unneded kills and worser multitasking. Proactive kills help
+mitigate this issue, however, this mechanism should be used only on
+modern kernel, ie. with in-kernel LMK disabled, PSI and MGLRU enabled.
+It was observed that on older devices kills are excessive and
+multitasking becomes worse.
+
+To fix this enable PK only on modern kernels, simple path checks should
+be enough to differentiate between supported features.
+
+Change-Id: I8d4c74a42e3b15264b2cc68b4ab455dbc0f867a2
+Signed-off-by: Andrzej Perczak <linux@andrzejperczak.com>
+Co-authored-by: rmp22 <195054967+rmp22@users.noreply.github.com>
+Signed-off-by: rmp22 <195054967+rmp22@users.noreply.github.com>
+
+diff --git a/services/core/java/com/android/server/am/OomAdjuster.java b/services/core/java/com/android/server/am/OomAdjuster.java
+index 78403e59363bafcb77bf83d2e43821712b42ba55..68080a6fa41f1c967638f628cad3c8e1506071ad 100644
+--- a/services/core/java/com/android/server/am/OomAdjuster.java
++++ b/services/core/java/com/android/server/am/OomAdjuster.java
+@@ -154,6 +154,7 @@ import android.os.IBinder;
+ import android.os.PowerManagerInternal;
+ import android.os.Process;
+ import android.os.RemoteException;
++import android.os.StrictMode;
+ import android.os.SystemClock;
+ import android.os.Trace;
+ import android.os.UserHandle;
+@@ -170,6 +171,7 @@ import com.android.server.am.PlatformCompatCache.CachedCompatChangeId;
+ import com.android.server.wm.ActivityServiceConnectionsHolder;
+ import com.android.server.wm.WindowProcessController;
+ 
++import java.io.File;
+ import java.io.PrintWriter;
+ import java.util.ArrayDeque;
+ import java.util.ArrayList;
+@@ -423,6 +425,8 @@ public class OomAdjuster {
+     protected int mLastReason;
+ 
+     private final OomAdjusterDebugLogger mLogger;
++    
++    private Boolean mProactiveKillsEnabled = null;
+ 
+     /**
+      * The process state of the current TOP app.
+@@ -530,6 +534,25 @@ public class OomAdjuster {
+                 / CACHED_APP_IMPORTANCE_LEVELS;
+     }
+ 
++    private boolean conditionallyEnableProactiveKills() {
++        if (mProactiveKillsEnabled != null) {
++            return mProactiveKillsEnabled;
++        }
++        boolean isModernKernel = false;
++        StrictMode.ThreadPolicy oldPolicy = StrictMode.allowThreadDiskReads();
++        try {
++            final File mglru = new File("/sys/kernel/mm/lru_gen/enabled");
++            final File psi = new File("/proc/pressure/memory");
++            isModernKernel = mglru.exists() && psi.exists();
++        } catch (Exception e) {
++            Slog.w(TAG, "Error checking kernel features", e);
++        } finally {
++            StrictMode.setThreadPolicy(oldPolicy);
++        }
++        mProactiveKillsEnabled = isModernKernel;
++        return isModernKernel;
++    }
++
+     void setProcessGroup(int pid, int group, String processName) {
+         if (pid == ActivityManagerService.MY_PID) {
+             // Skip setting the process group for system_server, keep it as default.
+@@ -1367,7 +1390,7 @@ public class OomAdjuster {
+         int numEmpty = 0;
+         int numTrimming = 0;
+ 
+-        boolean proactiveKillsEnabled = mConstants.PROACTIVE_KILLS_ENABLED;
++        boolean proactiveKillsEnabled = conditionallyEnableProactiveKills();
+         double lowSwapThresholdPercent = mConstants.LOW_SWAP_THRESHOLD_PERCENT;
+         double freeSwapPercent =  proactiveKillsEnabled ? getFreeSwapPercent() : 1.00;
+         ProcessRecord lruCachedApp = null;

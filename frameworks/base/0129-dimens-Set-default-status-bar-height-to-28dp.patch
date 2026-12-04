@@ -1,0 +1,33 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Michael Bestas <mkbestas@lineageos.org>
+Date: Mon, 13 Mar 2023 16:25:16 +0800
+Subject: [PATCH] dimens: Set default status bar height to 28dp
+
+The default 24dp looks too thin after Android 12L.
+This matches Pixel status bar height and makes status bar look
+slightly better on devices without a cutout/notch and landscape mode.
+
+Change-Id: I5907d6ca19613e4c8bc186a9eca01d11730733b0
+
+diff --git a/core/res/res/values/dimens.xml b/core/res/res/values/dimens.xml
+index 51bd4cc6cc8a0fc96f9219fa0fd6ab7cd11a2b2c..8d770741ae176cfb1c53a2300e66334a5fb80f94 100644
+--- a/core/res/res/values/dimens.xml
++++ b/core/res/res/values/dimens.xml
+@@ -41,7 +41,7 @@
+ 
+     <!-- The default height of the status bar used in {@link SystemBarUtils#getStatusBarHeight} to
+          calculate the status bar height. -->
+-    <dimen name="status_bar_height_default">24dp</dimen>
++    <dimen name="status_bar_height_default">28dp</dimen>
+     <!-- Height of the status bar.
+          Do not read this dimen directly. Use {@link SystemBarUtils#getStatusBarHeight} instead.
+          -->
+@@ -49,7 +49,7 @@
+     <!-- Height of the status bar in portrait.
+          Do not read this dimen directly. Use {@link SystemBarUtils#getStatusBarHeight} instead.
+          -->
+-    <dimen name="status_bar_height_portrait">24dp</dimen>
++    <dimen name="status_bar_height_portrait">28dp</dimen>
+     <!-- Height of the status bar in landscape.
+          Do not read this dimen directly. Use {@link SystemBarUtils#getStatusBarHeight} instead.
+          -->

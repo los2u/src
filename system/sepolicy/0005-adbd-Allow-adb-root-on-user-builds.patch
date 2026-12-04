@@ -1,0 +1,177 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Alexander Winkowski <dereference23@outlook.com>
+Date: Tue, 30 Jan 2024 11:41:17 +0800
+Subject: [PATCH] adbd: Allow adb root on user builds
+
+Change-Id: I90c5e19a67a194488002a4f442c01af6fe36aa05
+
+diff --git a/prebuilts/api/202404/private/adbd.te b/prebuilts/api/202404/private/adbd.te
+index e735222b97d78452eb1d9ae452ff4da7669c8ce9..7b33d122e4444e2f47de6e6a2ad8bc1d4f266e00 100644
+--- a/prebuilts/api/202404/private/adbd.te
++++ b/prebuilts/api/202404/private/adbd.te
+@@ -7,10 +7,8 @@ init_daemon_domain(adbd)
+ 
+ domain_auto_trans(adbd, shell_exec, shell)
+ 
+-userdebug_or_eng(`
+   allow adbd self:process setcurrent;
+   allow adbd su:process dyntransition;
+-')
+ 
+ # When 'adb shell' is executed in recovery mode, adbd explicitly
+ # switches into shell domain using setcon() because the shell executable
+@@ -238,4 +236,4 @@ allow adbd tombstone_data_file:file r_file_perms;
+ # transitions to the shell domain (except when it crashes). In particular, we
+ # never want to see a transition from adbd to su (aka "adb root")
+ neverallow adbd { domain -crash_dump -shell }:process transition;
+-neverallow adbd { domain userdebug_or_eng(`-su') recovery_only(`-shell') }:process dyntransition;
++neverallow adbd { domain -su recovery_only(`-shell') }:process dyntransition;
+diff --git a/prebuilts/api/29.0/private/adbd.te b/prebuilts/api/29.0/private/adbd.te
+index ea9fb1e5f61e5e43cd7fd96254461643aac964f7..9eb7abdddda0063447d41f4cebeee2a76de5562d 100644
+--- a/prebuilts/api/29.0/private/adbd.te
++++ b/prebuilts/api/29.0/private/adbd.te
+@@ -7,10 +7,8 @@ init_daemon_domain(adbd)
+ 
+ domain_auto_trans(adbd, shell_exec, shell)
+ 
+-userdebug_or_eng(`
+   allow adbd self:process setcurrent;
+   allow adbd su:process dyntransition;
+-')
+ 
+ # When 'adb shell' is executed in recovery mode, adbd explicitly
+ # switches into shell domain using setcon() because the shell executable
+@@ -194,4 +192,4 @@ allow adbd shell:fd use;
+ # transitions to the shell domain (except when it crashes). In particular, we
+ # never want to see a transition from adbd to su (aka "adb root")
+ neverallow adbd { domain -crash_dump -shell }:process transition;
+-neverallow adbd { domain userdebug_or_eng(`-su') recovery_only(`-shell') }:process dyntransition;
++neverallow adbd { domain -su recovery_only(`-shell') }:process dyntransition;
+diff --git a/prebuilts/api/30.0/private/adbd.te b/prebuilts/api/30.0/private/adbd.te
+index e81aac7de4f5f9679ada018c598ef05735055793..7944f86d365e88fb3af825dda81ec7f408ef9650 100644
+--- a/prebuilts/api/30.0/private/adbd.te
++++ b/prebuilts/api/30.0/private/adbd.te
+@@ -7,10 +7,8 @@ init_daemon_domain(adbd)
+ 
+ domain_auto_trans(adbd, shell_exec, shell)
+ 
+-userdebug_or_eng(`
+   allow adbd self:process setcurrent;
+   allow adbd su:process dyntransition;
+-')
+ 
+ # When 'adb shell' is executed in recovery mode, adbd explicitly
+ # switches into shell domain using setcon() because the shell executable
+@@ -205,4 +203,4 @@ allow adbd shell:fd use;
+ # transitions to the shell domain (except when it crashes). In particular, we
+ # never want to see a transition from adbd to su (aka "adb root")
+ neverallow adbd { domain -crash_dump -shell }:process transition;
+-neverallow adbd { domain userdebug_or_eng(`-su') recovery_only(`-shell') }:process dyntransition;
++neverallow adbd { domain -su recovery_only(`-shell') }:process dyntransition;
+diff --git a/prebuilts/api/31.0/private/adbd.te b/prebuilts/api/31.0/private/adbd.te
+index 42739957e3269788ffa5a1163f5cb60b104dd630..40966471ae1f0c82682051c12837536fbb75d1e2 100644
+--- a/prebuilts/api/31.0/private/adbd.te
++++ b/prebuilts/api/31.0/private/adbd.te
+@@ -7,10 +7,8 @@ init_daemon_domain(adbd)
+ 
+ domain_auto_trans(adbd, shell_exec, shell)
+ 
+-userdebug_or_eng(`
+   allow adbd self:process setcurrent;
+   allow adbd su:process dyntransition;
+-')
+ 
+ # When 'adb shell' is executed in recovery mode, adbd explicitly
+ # switches into shell domain using setcon() because the shell executable
+@@ -231,4 +229,4 @@ allow adbd apex_info_file:file r_file_perms;
+ # transitions to the shell domain (except when it crashes). In particular, we
+ # never want to see a transition from adbd to su (aka "adb root")
+ neverallow adbd { domain -crash_dump -shell }:process transition;
+-neverallow adbd { domain userdebug_or_eng(`-su') recovery_only(`-shell') }:process dyntransition;
++neverallow adbd { domain -su recovery_only(`-shell') }:process dyntransition;
+diff --git a/prebuilts/api/32.0/private/adbd.te b/prebuilts/api/32.0/private/adbd.te
+index 42739957e3269788ffa5a1163f5cb60b104dd630..40966471ae1f0c82682051c12837536fbb75d1e2 100644
+--- a/prebuilts/api/32.0/private/adbd.te
++++ b/prebuilts/api/32.0/private/adbd.te
+@@ -7,10 +7,8 @@ init_daemon_domain(adbd)
+ 
+ domain_auto_trans(adbd, shell_exec, shell)
+ 
+-userdebug_or_eng(`
+   allow adbd self:process setcurrent;
+   allow adbd su:process dyntransition;
+-')
+ 
+ # When 'adb shell' is executed in recovery mode, adbd explicitly
+ # switches into shell domain using setcon() because the shell executable
+@@ -231,4 +229,4 @@ allow adbd apex_info_file:file r_file_perms;
+ # transitions to the shell domain (except when it crashes). In particular, we
+ # never want to see a transition from adbd to su (aka "adb root")
+ neverallow adbd { domain -crash_dump -shell }:process transition;
+-neverallow adbd { domain userdebug_or_eng(`-su') recovery_only(`-shell') }:process dyntransition;
++neverallow adbd { domain -su recovery_only(`-shell') }:process dyntransition;
+diff --git a/prebuilts/api/33.0/private/adbd.te b/prebuilts/api/33.0/private/adbd.te
+index 48fa849cd8c80d73a576eb0e276d1b3bedf4f08e..05805330aef0a09aa50f58357c03be4fd50531b1 100644
+--- a/prebuilts/api/33.0/private/adbd.te
++++ b/prebuilts/api/33.0/private/adbd.te
+@@ -7,10 +7,8 @@ init_daemon_domain(adbd)
+ 
+ domain_auto_trans(adbd, shell_exec, shell)
+ 
+-userdebug_or_eng(`
+   allow adbd self:process setcurrent;
+   allow adbd su:process dyntransition;
+-')
+ 
+ # When 'adb shell' is executed in recovery mode, adbd explicitly
+ # switches into shell domain using setcon() because the shell executable
+@@ -232,4 +230,4 @@ allow adbd apex_info_file:file r_file_perms;
+ # transitions to the shell domain (except when it crashes). In particular, we
+ # never want to see a transition from adbd to su (aka "adb root")
+ neverallow adbd { domain -crash_dump -shell }:process transition;
+-neverallow adbd { domain userdebug_or_eng(`-su') recovery_only(`-shell') }:process dyntransition;
++neverallow adbd { domain -su recovery_only(`-shell') }:process dyntransition;
+diff --git a/prebuilts/api/34.0/private/adbd.te b/prebuilts/api/34.0/private/adbd.te
+index d72d5b118f9c721d03b3ec7942f5817d15afe348..3ba0eabe9c7f65f7fcbd04a4c4e23d6388aa051a 100644
+--- a/prebuilts/api/34.0/private/adbd.te
++++ b/prebuilts/api/34.0/private/adbd.te
+@@ -7,10 +7,8 @@ init_daemon_domain(adbd)
+ 
+ domain_auto_trans(adbd, shell_exec, shell)
+ 
+-userdebug_or_eng(`
+   allow adbd self:process setcurrent;
+   allow adbd su:process dyntransition;
+-')
+ 
+ # When 'adb shell' is executed in recovery mode, adbd explicitly
+ # switches into shell domain using setcon() because the shell executable
+@@ -234,4 +232,4 @@ allow adbd apex_info_file:file r_file_perms;
+ # transitions to the shell domain (except when it crashes). In particular, we
+ # never want to see a transition from adbd to su (aka "adb root")
+ neverallow adbd { domain -crash_dump -shell }:process transition;
+-neverallow adbd { domain userdebug_or_eng(`-su') recovery_only(`-shell') }:process dyntransition;
++neverallow adbd { domain -su recovery_only(`-shell') }:process dyntransition;
+diff --git a/private/adbd.te b/private/adbd.te
+index b87b31916ced0cb560f4ac0dd76d6803f90692ea..4eba70445cf835d481aad158083b465e07bde16f 100644
+--- a/private/adbd.te
++++ b/private/adbd.te
+@@ -12,9 +12,7 @@ domain_auto_trans(adbd, shell_exec, shell)
+ allow adbd self:process setcurrent;
+ allow adbd adbd_tradeinmode:process dyntransition;
+ 
+-userdebug_or_eng(`
+   allow adbd su:process dyntransition;
+-')
+ 
+ # When 'adb shell' is executed in recovery mode, adbd explicitly
+ # switches into shell domain using setcon() because the shell executable
+@@ -220,7 +218,7 @@ allow adbd shell_test_data_file:lnk_file create_file_perms;
+ neverallow adbd { domain -crash_dump -shell -adbd_tradeinmode }:process transition;
+ neverallow adbd {
+     domain
+-    userdebug_or_eng(`-su')
++    -su
+     recovery_only(`-shell')
+     -adbd_tradeinmode
+ }:process dyntransition;

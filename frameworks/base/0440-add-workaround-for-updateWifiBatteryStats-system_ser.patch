@@ -1,0 +1,30 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Dmitry Muhomor <muhomor.dmitry@gmail.com>
+Date: Mon, 6 Jan 2025 22:35:48 +0200
+Subject: [PATCH] add workaround for updateWifiBatteryStats() system_server
+ crash
+
+
+diff --git a/services/core/java/com/android/server/power/stats/BatteryStatsImpl.java b/services/core/java/com/android/server/power/stats/BatteryStatsImpl.java
+index 9598175c2d5ad9e78eaf638c2b5086e067deda08..eee6e1b9296349b6434ad08f428b37e6da6a02b2 100644
+--- a/services/core/java/com/android/server/power/stats/BatteryStatsImpl.java
++++ b/services/core/java/com/android/server/power/stats/BatteryStatsImpl.java
+@@ -12742,11 +12742,13 @@ public class BatteryStatsImpl extends BatteryStats {
+ 
+                 // Distribute the remaining Tx power appropriately between all apps that transmitted
+                 // packets.
+-                for (int i = 0; i < txPackets.size(); i++) {
+-                    final int uid = txPackets.keyAt(i);
+-                    final long myTxTimeMs = (txPackets.valueAt(i) * leftOverTxTimeMs)
+-                            / totalTxPackets;
+-                    txTimesMs.incrementValue(uid, myTxTimeMs);
++                if (totalTxPackets > 0) { // see https://github.com/GrapheneOS/os-issue-tracker/issues/4627
++                    for (int i = 0; i < txPackets.size(); i++) {
++                        final int uid = txPackets.keyAt(i);
++                        final long myTxTimeMs = (txPackets.valueAt(i) * leftOverTxTimeMs)
++                                / totalTxPackets;
++                        txTimesMs.incrementValue(uid, myTxTimeMs);
++                    }
+                 }
+ 
+                 // Distribute the remaining Rx power appropriately between all apps that received

@@ -1,0 +1,72 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Oliver Scott <olivercscott@gmail.com>
+Date: Thu, 1 Jul 2021 23:18:48 -0400
+Subject: [PATCH] Pause apps feature
+
+Enforce INTERACT_ACROSS_USERS to suspend apps and grant it to Launcher3 to allow it to suspend apps in other users
+
+Also includes:
+  Author:     Tommy Webb <tommy@calyxinstitute.org>
+  AuthorDate: 2023-04-02 09:49:53 -0400
+
+  Prevent non-system packages from spoofing the calling package
+  arbitrarily, as was already prevented prior to the change this is
+  fixing. This helps avoid unintended consequences caused by, for
+  example, setting the calling package to the platform package and
+  attempting to add or to remove system-level suspensions, which
+  should not be allowed.
+
+  If the caller is from a different user than the one whose suspensions
+  it wants to change, ensure that it has permission to interact across
+  users. If it is not calling from the parent user, it must have the
+  full permission.
+
+  Issue: calyxos#1599
+  Change-Id: Ifb1bbd3cc495c6e7682908d46e41cce2fa1f5cf4
+
+Change-Id: I96d3ffe2b0768cd9f3df1c0312f0a715087a4754
+
+diff --git a/data/etc/com.android.launcher3.xml b/data/etc/com.android.launcher3.xml
+index af86e4a37dbce506dff4f20175a00863aa5e1ff2..4eb700678f0d6031f0edf7e22f7b49a311f98e81 100644
+--- a/data/etc/com.android.launcher3.xml
++++ b/data/etc/com.android.launcher3.xml
+@@ -25,6 +25,7 @@
+         <permission name="android.permission.EXPAND_STATUS_BAR"/>
+         <permission name="android.permission.FORCE_STOP_PACKAGES"/>
+         <permission name="android.permission.GET_ACCOUNTS_PRIVILEGED"/>
++        <permission name="android.permission.INTERACT_ACROSS_USERS"/>
+         <permission name="android.permission.WRITE_SECURE_SETTINGS"/>
+         <permission name="android.permission.BROADCAST_CLOSE_SYSTEM_DIALOGS"/>
+         <permission name="android.permission.INTERACT_ACROSS_USERS"/>
+diff --git a/services/core/java/com/android/server/pm/PackageManagerService.java b/services/core/java/com/android/server/pm/PackageManagerService.java
+index e97dbcbb320a24a9733e5a11f68b71edccfd24a9..fae5a07def68f107caf0f167da6b53578b9a33fd 100644
+--- a/services/core/java/com/android/server/pm/PackageManagerService.java
++++ b/services/core/java/com/android/server/pm/PackageManagerService.java
+@@ -3219,7 +3219,27 @@ public class PackageManagerService implements PackageSender, TestUtilityService
+                         + " in user " + targetUserId + " does not belong to calling uid "
+                         + callingUid);
+             }
++       }
++
++        final int packageUid = snapshot.getPackageUid(suspender.packageName, 0, targetUserId);
++        if (packageUid == callingUid) {
++            return;
++        }
++
++        final String callerMismatchMessage = "Suspending package " + suspender.packageName
++                + " in user " + targetUserId + " does not belong to calling uid " + callingUid;
++        if (!UserHandle.isSameApp(packageUid, callingUid)) {
++            throw new SecurityException(callerMismatchMessage);
+         }
++
++        final UserManagerService ums = UserManagerService.getInstance();
++        final UserInfo parent = ums != null ? ums.getProfileParent(targetUserId) : null;
++
++        // If calling from a parent, we only need INTERACT_ACROSS_USERS, not full.
++        final boolean requireFullPermission = parent == null
++                || callingUid != snapshot.getPackageUid(suspender.packageName, 0, parent.id);
++        snapshot.enforceCrossUserPermission(callingUid, targetUserId, requireFullPermission,
++                false /* checkShell */, callerMismatchMessage);
+     }
+ 
+     /**

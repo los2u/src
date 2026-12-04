@@ -1,0 +1,43 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Junichi Uekawa <uekawa@google.com>
+Date: Fri, 14 Mar 2025 11:33:41 +0900
+Subject: [PATCH] init: flush ext4 file system on shutdown
+
+Previously, only f2fs /data filesystems were shutdown using the
+F2FS_IOC_SHUTDOWN ioctl. This change adds support for shutting down ext4
+/data filesystem with the EXT4_IOC_SHUTDOWN ioctl.
+
+Bug: 403381187
+Test: Verify /data was clean after reboot on desktop
+Test: Verify e2fsck returns immediately when booting on desktop
+
+Change-Id: I08208888d839649efe54fcab5d73177e9e06ec88
+
+diff --git a/init/reboot.cpp b/init/reboot.cpp
+index 6251dbd1dd579612a46bff5ed21febd5d079a93f..603a3b3f76aadcb105bf1c497126515c76164dc6 100644
+--- a/init/reboot.cpp
++++ b/init/reboot.cpp
+@@ -18,6 +18,7 @@
+ 
+ #include <dirent.h>
+ #include <fcntl.h>
++#include <linux/ext4.h>
+ #include <linux/f2fs.h>
+ #include <linux/fs.h>
+ #include <linux/loop.h>
+@@ -783,6 +784,15 @@ static void DoReboot(unsigned int cmd, const std::string& reason, const std::str
+         } else {
+             LOG(INFO) << "Shutdown /data";
+         }
++    } else if (IsDataMounted("ext4")) {
++        uint32_t flag = EXT4_GOING_FLAGS_DEFAULT;
++        unique_fd fd(TEMP_FAILURE_RETRY(open("/data", O_RDONLY)));
++        int ret = ioctl(fd.get(), EXT4_IOC_SHUTDOWN, &flag);
++        if (ret) {
++            PLOG(ERROR) << "Shutdown /data: ";
++        } else {
++            LOG(INFO) << "Shutdown /data";
++        }
+     }
+     RebootSystem(cmd, reboot_target, reason);
+     abort();

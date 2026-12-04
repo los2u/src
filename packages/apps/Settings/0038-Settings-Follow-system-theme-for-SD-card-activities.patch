@@ -1,0 +1,46 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Michael W <baddaemon87@gmail.com>
+Date: Thu, 8 May 2025 15:30:44 +0800
+Subject: [PATCH] Settings: Follow system theme for SD card activities
+
+* Setting up a new SD card is currently using light theme, no matter
+  the system setting
+* Convert to DayNight to have it follow system theme
+
+Change-Id: Iaf41c95a03859f40f9895b713c26ee76ff01fed6
+
+diff --git a/AndroidManifest.xml b/AndroidManifest.xml
+index 9e9733cd1a28e92bee0c072443c614f8bfb90925..382d27608f5d3823191f9fc2371defb99bde074e 100644
+--- a/AndroidManifest.xml
++++ b/AndroidManifest.xml
+@@ -3103,24 +3103,24 @@
+ 
+         <!-- Exported for SystemUI to launch into -->
+         <activity android:name=".deviceinfo.StorageWizardInit"
+-                android:theme="@style/GlifTheme.Light"
++                android:theme="@style/GlifTheme.DayNight"
+                 android:exported="true"
+                 android:permission="android.permission.MOUNT_UNMOUNT_FILESYSTEMS" />
+         <activity android:name=".deviceinfo.StorageWizardFormatProgress"
+-                android:theme="@style/GlifTheme.Light"
++                android:theme="@style/GlifTheme.DayNight"
+                 android:exported="false"/>
+         <activity android:name=".deviceinfo.StorageWizardFormatSlow"
+-                android:theme="@style/GlifTheme.Light"
++                android:theme="@style/GlifTheme.DayNight"
+                 android:exported="false"/>
+         <activity android:name=".deviceinfo.StorageWizardMigrateConfirm"
+-                android:theme="@style/GlifTheme.Light"
++                android:theme="@style/GlifTheme.DayNight"
+                 android:exported="false"/>
+         <activity android:name=".deviceinfo.StorageWizardMigrateProgress"
+-                android:theme="@style/GlifTheme.Light"
++                android:theme="@style/GlifTheme.DayNight"
+                 android:exported="true"
+                 android:permission="android.permission.MOUNT_UNMOUNT_FILESYSTEMS" />
+         <activity android:name=".deviceinfo.StorageWizardReady"
+-                android:theme="@style/GlifTheme.Light"
++                android:theme="@style/GlifTheme.DayNight"
+                 android:exported="true"
+                 android:permission="android.permission.MOUNT_UNMOUNT_FILESYSTEMS" />
+ 

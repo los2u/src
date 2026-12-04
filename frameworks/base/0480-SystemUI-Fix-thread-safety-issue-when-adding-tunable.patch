@@ -1,0 +1,35 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: minaripenguin <minaripenguin@users.noreply.github.com>
+Date: Sat, 6 Apr 2024 08:22:07 +0800
+Subject: [PATCH] SystemUI: Fix thread safety issue when adding tunables
+
+04-05 20:55:11.791  1923  1923 E AndroidRuntime: Caused by: java.util.ConcurrentModificationException
+04-05 20:55:11.791  1923  1923 E AndroidRuntime: 	at android.util.ArrayMap.put(ArrayMap.java:626)
+04-05 20:55:11.791  1923  1923 E AndroidRuntime: 	at com.android.systemui.tuner.TunerServiceImpl.addTunable(TunerServiceImpl.java:342)
+04-05 20:55:11.791  1923  1923 E AndroidRuntime: 	at com.android.systemui.tuner.TunerServiceImpl.addTunable(TunerServiceImpl.java:314)
+04-05 20:55:11.791  1923  1923 E AndroidRuntime: 	at com.android.systemui.volume.VolumeDialogComponent.<init>(VolumeDialogComponent.java:137)
+
+Signed-off-by: minaripenguin <minaripenguin@users.noreply.github.com>
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+
+diff --git a/packages/SystemUI/src/com/android/systemui/tuner/TunerServiceImpl.java b/packages/SystemUI/src/com/android/systemui/tuner/TunerServiceImpl.java
+index 3305b4fc280a3135e90c4ec965a36eff1c5dc5d0..6b91eb9033e27e6667daf9808fa25ca1aae54b09 100644
+--- a/packages/SystemUI/src/com/android/systemui/tuner/TunerServiceImpl.java
++++ b/packages/SystemUI/src/com/android/systemui/tuner/TunerServiceImpl.java
+@@ -335,10 +335,12 @@ public class TunerServiceImpl extends TunerService {
+         } else {
+             uri = Settings.Secure.getUriFor(key);
+         }
+-        if (!mListeningUris.containsKey(uri)) {
+-            mListeningUris.put(uri, key);
+-            mContentResolver.registerContentObserver(uri, false, mObserver,
+-                    isLineageGlobal(key) ? UserHandle.USER_ALL : mCurrentUser);
++        synchronized (this) {
++            if (!mListeningUris.containsKey(uri)) {
++                mListeningUris.put(uri, key);
++                mContentResolver.registerContentObserver(uri, false, mObserver,
++                        isLineageGlobal(key) ? UserHandle.USER_ALL : mCurrentUser);
++            }
+         }
+         // Send the first state.
+         String value = DejankUtils.whitelistIpcs(() -> getValue(key));

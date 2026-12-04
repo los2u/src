@@ -1,0 +1,87 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Pranav Vashi <neobuddy89@gmail.com>
+Date: Tue, 15 Apr 2025 00:07:02 +0530
+Subject: [PATCH] ChargingControl: Prevent crash against null provider
+
+Log:
+--------- beginning of crash
+04-02 19:21:34.470  1264  1901 E AndroidRuntime: *** FATAL EXCEPTION IN SYSTEM PROCESS: LineageHealth
+04-02 19:21:34.470  1264  1901 E AndroidRuntime: java.lang.NullPointerException: Attempt to invoke virtual method 'boolean org.lineageos.platform.internal.health.ccprovider.ChargingControlProvider.isChargingControlModeSupported(int)' on a null object reference
+04-02 19:21:34.470  1264  1901 E AndroidRuntime: 	at org.lineageos.platform.internal.health.ChargingControlController.isProvideSupportCCMode(ChargingControlController.java:431)
+04-02 19:21:34.470  1264  1901 E AndroidRuntime: 	at org.lineageos.platform.internal.health.ChargingControlController.handleSettingChange(ChargingControlController.java:437)
+04-02 19:21:34.470  1264  1901 E AndroidRuntime: 	at org.lineageos.platform.internal.health.ChargingControlController.onSettingsChanged(ChargingControlController.java:452)
+04-02 19:21:34.470  1264  1901 E AndroidRuntime: 	at org.lineageos.platform.internal.LineageBaseFeature$SettingsObserver.onChange(LineageBaseFeature.java:108)
+
+Ref:
+https://github.com/AxionAOSP/android_lineage-sdk/commit/931f9745fcbc56b4e798ffceeb8682faa3174618
+
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+
+diff --git a/lineage/lib/main/java/org/lineageos/platform/internal/health/ChargingControlController.java b/lineage/lib/main/java/org/lineageos/platform/internal/health/ChargingControlController.java
+index 2ce219329a89d42c7911b527d68585c14fbcb009..a3859f2669593ef6eee68de9a35d4351de4bcc6d 100644
+--- a/lineage/lib/main/java/org/lineageos/platform/internal/health/ChargingControlController.java
++++ b/lineage/lib/main/java/org/lineageos/platform/internal/health/ChargingControlController.java
+@@ -274,7 +274,7 @@ public class ChargingControlController extends LineageHealthFeature {
+ 
+     @Override
+     public void onStart() {
+-        if (mChargingControl == null) {
++        if (mCurrentProvider == null || mChargingControl == null) {
+             return;
+         }
+ 
+@@ -293,6 +293,10 @@ public class ChargingControlController extends LineageHealthFeature {
+     }
+ 
+     protected void resetInternalState() {
++        if (mCurrentProvider == null) {
++            return;
++        }
++
+         mIsControlCancelledOnce = false;
+         mChargingNotification.cancel();
+ 
+@@ -300,6 +304,10 @@ public class ChargingControlController extends LineageHealthFeature {
+     }
+ 
+     protected void setChargingCancelledOnce() {
++        if (mCurrentProvider == null) {
++            return;
++        }
++
+         mIsControlCancelledOnce = true;
+ 
+         if (mCurrentProvider.requiresBatteryLevelMonitoring()) {
+@@ -411,6 +419,10 @@ public class ChargingControlController extends LineageHealthFeature {
+     }
+ 
+     protected void updateChargeControl() {
++        if (mCurrentProvider == null) {
++            return;
++        }
++
+         if (!isEnabled() || mIsControlCancelledOnce || !mIsPowerConnected) {
+             mCurrentProvider.disable();
+             mChargingNotification.cancel();
+@@ -468,6 +480,10 @@ public class ChargingControlController extends LineageHealthFeature {
+      *     - ${@link lineageos.health.HealthInterface#MODE_LIMIT}
+      */
+     private boolean isProvideSupportCCMode(int mode) {
++        if (mCurrentProvider == null) {
++            return false;
++        }
++
+         return mCurrentProvider.isChargingControlModeSupported(mode);
+     }
+ 
+@@ -534,7 +550,9 @@ public class ChargingControlController extends LineageHealthFeature {
+         pw.println("  mIsDoneNotification: " + mChargingNotification.isDoneNotification());
+         pw.println("  mIsControlCancelledOnce: " + mIsControlCancelledOnce);
+         pw.println();
+-        mCurrentProvider.dump(pw);
++        if (mCurrentProvider != null) {
++            mCurrentProvider.dump(pw);
++        }
+     }
+ 
+     /* Battery Broadcast Receiver */

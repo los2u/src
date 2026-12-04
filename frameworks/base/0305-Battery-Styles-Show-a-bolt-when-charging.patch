@@ -1,0 +1,31 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ezio84 <brabus84@gmail.com>
+Date: Tue, 25 Mar 2025 19:34:40 +0800
+Subject: [PATCH] =?UTF-8?q?Battery=20Styles:=20Show=20a=20bolt=20=E2=9A=A1?=
+ =?UTF-8?q?=20when=20charging?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+* neobuddy89: Only for text battery styles.
+
+Change-Id: I27f745e3458fda7c415a75d6e52f183e327cb498
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+Signed-off-by: rmp22 <195054967+rmp22@users.noreply.github.com>
+
+diff --git a/packages/SystemUI/src/com/android/systemui/battery/BatteryMeterView.java b/packages/SystemUI/src/com/android/systemui/battery/BatteryMeterView.java
+index 2b858f58b81980b0bae236a61c057c20c391f3c9..0e75a58cbfdaaa3ef920dff6595d64aeb94ce748 100644
+--- a/packages/SystemUI/src/com/android/systemui/battery/BatteryMeterView.java
++++ b/packages/SystemUI/src/com/android/systemui/battery/BatteryMeterView.java
+@@ -508,7 +508,10 @@ public class BatteryMeterView extends LinearLayout implements DarkReceiver {
+     private void setPercentTextAtCurrentLevel() {
+         if (mBatteryPercentView != null) {
+             mEstimateText = null;
+-            String percentText = NumberFormat.getPercentInstance().format(mLevel / 100f);
++            String text = NumberFormat.getPercentInstance().format(mLevel / 100f);
++            String bolt = "\u26A1\uFE0E";
++            CharSequence mChargeIndicator = isCharging() && getBatteryStyle() == BATTERY_STYLE_TEXT ? (bolt + " ") : "";
++            String percentText = mChargeIndicator + text;
+             // Setting text actually triggers a layout pass (because the text view is set to
+             // wrap_content width and TextView always relayouts for this). Avoid needless
+             // relayout if the text didn't actually change.

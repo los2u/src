@@ -1,0 +1,33 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Abhishek Gadewar <abhishekgadewar@meta.com>
+Date: Thu, 21 Nov 2024 14:27:50 -0800
+Subject: [PATCH] Checking whether ComponentName with current InputMethod is
+ not null
+
+Summary : Sometime Settings.Secure.DEFAULT_INPUT_METHOD may actually not be set or set wrongly and that may actually cause unflattenFromString to return null.
+
+Test: Build passes
+
+Google: 3367881
+Change-Id: I86c6cb9a32ebbeb7cb09730c9888e756f49b2b37
+Signed-off-by: Abhishek Gadewar <abhishekgadewar@meta.com>
+
+diff --git a/services/core/java/com/android/server/sensorprivacy/SensorPrivacyService.java b/services/core/java/com/android/server/sensorprivacy/SensorPrivacyService.java
+index 81217014bafe4acb6a576bac9667fbe5a096cdbf..16658e360cba599c45bf394f8f103a0d1eb02e6b 100644
+--- a/services/core/java/com/android/server/sensorprivacy/SensorPrivacyService.java
++++ b/services/core/java/com/android/server/sensorprivacy/SensorPrivacyService.java
+@@ -536,8 +536,12 @@ public final class SensorPrivacyService extends SystemService {
+                     user.getIdentifier());
+             String inputMethodPackageName = null;
+             if (inputMethodComponent != null) {
+-                inputMethodPackageName = ComponentName.unflattenFromString(
+-                        inputMethodComponent).getPackageName();
++                ComponentName component = ComponentName.unflattenFromString(inputMethodComponent);
++                if (component != null) {
++                    inputMethodPackageName = component.getPackageName();
++                } else {
++                    Log.w(TAG, "Failed to parse inputMethodComponent: " + inputMethodComponent);
++                }
+             }
+ 
+             int capability;

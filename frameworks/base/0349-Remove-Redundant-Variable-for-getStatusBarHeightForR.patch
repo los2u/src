@@ -1,0 +1,33 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Weihao Xia <xiaweihao@xiaomi.corp-partner.google.com>
+Date: Tue, 25 Mar 2025 01:24:03 -0700
+Subject: [PATCH] Remove Redundant Variable for getStatusBarHeightForRotation
+
+The bug 404727504 was solved by aligning the direction transformation
+calculation with the current local width and height. After the fix,
+variable info from DisplayInfo is no longer usfull.
+
+Bug: 404727504
+Change-Id: I150d1a23ebf30700f1e2d9b28eb1c2f1b52e751c
+
+diff --git a/core/java/com/android/internal/policy/SystemBarUtils.java b/core/java/com/android/internal/policy/SystemBarUtils.java
+index 4ed15faf8b89585b95f9722480950be8d4ffed09..705fdb58308d8f63f2e7e7e2decdee3870d4bc4c 100644
+--- a/core/java/com/android/internal/policy/SystemBarUtils.java
++++ b/core/java/com/android/internal/policy/SystemBarUtils.java
+@@ -21,7 +21,6 @@ import android.content.res.Resources;
+ import android.graphics.Insets;
+ import android.view.Display;
+ import android.view.DisplayCutout;
+-import android.view.DisplayInfo;
+ import android.view.Surface;
+ 
+ import com.android.internal.R;
+@@ -60,8 +59,6 @@ public final class SystemBarUtils {
+         final Display display = context.getDisplay();
+         final int rotation = display.getRotation();
+         final DisplayCutout cutout = display.getCutout();
+-        DisplayInfo info = new DisplayInfo();
+-        display.getDisplayInfo(info);
+         Insets insets;
+         Insets waterfallInsets;
+         if (cutout == null) {

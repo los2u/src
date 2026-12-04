@@ -1,0 +1,28 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: JerryHsu <kaichun@realtek.com>
+Date: Fri, 28 Apr 2023 17:49:55 +0800
+Subject: [PATCH] media: Reduce kSmoothnessFactor value
+
+  Reduce kSmoothnessFactor value to decrease min input buffer count.
+Encoder/Decoder can increase input/output buffer count with
+input/output delay or even pipeline delay. And input buffer count
+would be at least the value of kSmoothnessFactor=4. However, 4 input
+buffers are too much in our platform, that is such a memory waste.
+
+Bug: 280024277
+
+Change-Id: I4f2252d0060f67c59ead62e3eff9819162168dd4
+
+diff --git a/media/codec2/sfplugin/CCodecBufferChannel.cpp b/media/codec2/sfplugin/CCodecBufferChannel.cpp
+index 834926e4da0efc4b4c0b64abaf7edd5767fbb8df..124a9b62ce52f92e2906110e9603c126a61b0873 100644
+--- a/media/codec2/sfplugin/CCodecBufferChannel.cpp
++++ b/media/codec2/sfplugin/CCodecBufferChannel.cpp
+@@ -84,7 +84,7 @@ using DrmBufferType = hardware::drm::V1_0::BufferType;
+ 
+ namespace {
+ 
+-constexpr size_t kSmoothnessFactor = 4;
++constexpr size_t kSmoothnessFactor = 2;
+ 
+ // This is for keeping IGBP's buffer dropping logic in legacy mode other
+ // than making it non-blocking. Do not change this value.

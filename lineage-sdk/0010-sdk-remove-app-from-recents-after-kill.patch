@@ -1,0 +1,22 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Ghosuto <clash.raja10@gmail.com>
+Date: Thu, 14 Aug 2025 03:14:25 +0000
+Subject: [PATCH] sdk: remove app from recents after kill
+
+Change-Id: I88615b04bc4479304e26bb3481362f9b2b79e46a
+Signed-off-by: Ghosuto <clash.raja10@gmail.com>
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+
+diff --git a/sdk/src/java/org/lineageos/internal/util/ActionUtils.java b/sdk/src/java/org/lineageos/internal/util/ActionUtils.java
+index 45f4874f709baa116de687071d9cccd8f9600fbd..cc8ca5f4b270f56795624edcc4ec8b7b3600f946 100644
+--- a/sdk/src/java/org/lineageos/internal/util/ActionUtils.java
++++ b/sdk/src/java/org/lineageos/internal/util/ActionUtils.java
+@@ -68,6 +68,8 @@ public class ActionUtils {
+         final IActivityManager am = ActivityManagerNative.getDefault();
+         am.forceStopPackage(packageName, foregroundTask.userId);
+ 
++	    am.removeTask(foregroundTask.taskId);
++
+         new Handler(Looper.getMainLooper()).post(() -> {
+             Toast.makeText(context, R.string.app_killed_message, Toast.LENGTH_SHORT).show();
+         });

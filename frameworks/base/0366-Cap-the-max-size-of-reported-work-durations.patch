@@ -1,0 +1,26 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Matt Buckley <mattbuckley@google.com>
+Date: Tue, 15 Apr 2025 14:10:31 -0700
+Subject: [PATCH] Cap the max size of reported work durations
+
+Bug: 406377213
+Test: manual
+Change-Id: I4377263b8cf011223f0b22ebee0e08ea10cb421c
+
+diff --git a/native/android/performance_hint.cpp b/native/android/performance_hint.cpp
+index 4359908237700ba8bee64b0f9393d48e52173660..fb8d76e9cccbe8cc1e529783f7dc1fa3c844e4a5 100644
+--- a/native/android/performance_hint.cpp
++++ b/native/android/performance_hint.cpp
+@@ -687,6 +687,12 @@ int APerformanceHintSession::reportActualWorkDurationInternal(AWorkDuration* wor
+     std::scoped_lock lock(sHintMutex);
+     mActualWorkDurations.push_back(std::move(*workDuration));
+ 
++    const int overflow = mActualWorkDurations.size() - 50;
++    if (overflow > 0) {
++        mActualWorkDurations.erase(mActualWorkDurations.begin(),
++                                    mActualWorkDurations.begin() + overflow);
++    }
++
+     if (actualTotalDurationNanos >= mTargetDurationNanos) {
+         // Reset timestamps if we are equal or over the target.
+         mFirstTargetMetTimestamp = 0;

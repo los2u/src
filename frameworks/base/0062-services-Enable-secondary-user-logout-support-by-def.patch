@@ -1,0 +1,38 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Daniel Micay <danielmicay@gmail.com>
+Date: Sun, 4 Oct 2020 19:02:09 -0400
+Subject: [PATCH] services: Enable secondary user logout support by default
+
+Change-Id: I97620578ab8a34506b6bdf0cfe91c2f34000f58e
+
+diff --git a/services/devicepolicy/java/com/android/server/devicepolicy/ActiveAdmin.java b/services/devicepolicy/java/com/android/server/devicepolicy/ActiveAdmin.java
+index 76d16e19e7743e50e44e9c02d5118268df087740..b174bc76ace7286aa01adf6098b458f206d9007a 100644
+--- a/services/devicepolicy/java/com/android/server/devicepolicy/ActiveAdmin.java
++++ b/services/devicepolicy/java/com/android/server/devicepolicy/ActiveAdmin.java
+@@ -234,7 +234,7 @@ class ActiveAdmin {
+     boolean requireAutoTime = false;
+     boolean forceEphemeralUsers = false;
+     boolean isNetworkLoggingEnabled = false;
+-    boolean isLogoutEnabled = false;
++    boolean isLogoutEnabled = true;
+ 
+     // one notification after enabling + one more after reboots
+     static final int DEF_MAXIMUM_NETWORK_LOGGING_NOTIFICATIONS_SHOWN = 2;
+diff --git a/services/devicepolicy/java/com/android/server/devicepolicy/DevicePolicyManagerService.java b/services/devicepolicy/java/com/android/server/devicepolicy/DevicePolicyManagerService.java
+index e717c4c62a81ac7863b42946c6e0c322afd307f2..2b190d18d69a80a0e31589f741f98ce89c9f4e2d 100644
+--- a/services/devicepolicy/java/com/android/server/devicepolicy/DevicePolicyManagerService.java
++++ b/services/devicepolicy/java/com/android/server/devicepolicy/DevicePolicyManagerService.java
+@@ -19603,11 +19603,11 @@ public class DevicePolicyManagerService extends IDevicePolicyManager.Stub {
+     @Override
+     public boolean isLogoutEnabled() {
+         if (!mHasFeature) {
+-            return false;
++            return true;
+         }
+         synchronized (getLockObject()) {
+             ActiveAdmin deviceOwner = getDeviceOwnerAdminLocked();
+-            return (deviceOwner != null) && deviceOwner.isLogoutEnabled;
++            return (deviceOwner == null) || deviceOwner.isLogoutEnabled;
+         }
+     }
+ 

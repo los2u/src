@@ -1,0 +1,25 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Manikanta Kanamarlapudi <kmanikan@codeaurora.org>
+Date: Mon, 30 Apr 2018 12:34:40 +0530
+Subject: [PATCH] libstagefright: Allow HFR-60 in HAL-3 recording
+
+Time stamp manipulation is needed to support HFR-60
+since timePerFrame and timePerCapture are different.
+Made changes for the same.
+
+CRs-Fixed: 2105921
+Change-Id: I0a23423ad980f70ed4ac3ada99c56e49033150dc
+
+diff --git a/media/module/bqhelper/GraphicBufferSource.cpp b/media/module/bqhelper/GraphicBufferSource.cpp
+index c9082f20ff3907a3bc7d9467dc9c39310cb08f0b..d0f9a1ad61f416bc123d6524fc957e3afec5c2fd 100644
+--- a/media/module/bqhelper/GraphicBufferSource.cpp
++++ b/media/module/bqhelper/GraphicBufferSource.cpp
+@@ -811,7 +811,7 @@ bool GraphicBufferSource::calculateCodecTimestamp_l(
+ 
+     if (mCaptureFps > 0.
+             && (mFps > 2 * mCaptureFps
+-            || mCaptureFps > 2 * mFps)) {
++            || mCaptureFps > mFps)) {
+         // Time lapse or slow motion mode
+         if (mPrevCaptureUs < 0LL) {
+             // first capture

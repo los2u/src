@@ -1,0 +1,24 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Matt Buckley <mattbuckley@google.com>
+Date: Wed, 2 Apr 2025 00:48:59 -0700
+Subject: [PATCH] Fix FMQ to use correct total duration
+
+Bug: 400564582
+Test: atest PerformanceHintNativeTestCases
+Flag: EXEMPT bugfix
+Merged-In: I055f36496da4e88da04c21ef4f042dfd220af390
+Change-Id: I055f36496da4e88da04c21ef4f042dfd220af390
+
+diff --git a/native/android/performance_hint.cpp b/native/android/performance_hint.cpp
+index 0db99ffd208a0b7220c97a12c7229604433a5064..4359908237700ba8bee64b0f9393d48e52173660 100644
+--- a/native/android/performance_hint.cpp
++++ b/native/android/performance_hint.cpp
+@@ -865,7 +865,7 @@ void FMQWrapper::writeBuffer<HalChannelMessageContents::workDuration>(hal::WorkD
+                 .timeStampNanos = (i == count - 1) ? now : message.timeStampNanos,
+                 .data = HalChannelMessageContents::make<HalChannelMessageContents::workDuration,
+                                                         hal::WorkDurationFixedV1>({
+-                        .durationNanos = message.cpuDurationNanos,
++                        .durationNanos = message.durationNanos,
+                         .workPeriodStartTimestampNanos = message.workPeriodStartTimestampNanos,
+                         .cpuDurationNanos = message.cpuDurationNanos,
+                         .gpuDurationNanos = message.gpuDurationNanos,

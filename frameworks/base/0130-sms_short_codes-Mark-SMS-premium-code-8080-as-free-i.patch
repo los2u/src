@@ -1,0 +1,29 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Jaros=C5=82aw=20Jedynak?= <enterlastnamejarek@gmail.com>
+Date: Tue, 19 Sep 2023 13:36:22 +0200
+Subject: [PATCH] sms_short_codes: Mark SMS premium code 8080 as free in Poland
+
+Act of July 28, 2023 on combating fraud in electronic communications,
+article 5, paragraph 2 specifies that the Polish telecommunication
+companies must provide the number 8080 for free to report phishing
+text messages to CSIRT NASK.
+
+Related legal text (in Polish): https://isap.sejm.gov.pl/isap.nsf/download.xsp/WDU20230001703/T/D20231703L.pdf
+
+Test: I didn't test this change.
+
+Change-Id: Ie05441669301a886e3e5fa48f67f5865aa51a775
+
+diff --git a/core/res/res/xml/sms_short_codes.xml b/core/res/res/xml/sms_short_codes.xml
+index bb5380e1312d5fb5edc272e754142a2ad60cefe4..582670e7c48ba36963f9a5f81e8a6f2c120438b6 100644
+--- a/core/res/res/xml/sms_short_codes.xml
++++ b/core/res/res/xml/sms_short_codes.xml
+@@ -271,7 +271,7 @@
+     <shortcode country="py" pattern="\\d{6}" free="191289" />
+ 
+     <!-- Poland: 4-5 digits (not confirmed), known premium codes listed, plus EU -->
+-    <shortcode country="pl" pattern="\\d{4,5}" premium="74240|79(?:10|866)|92525" free="116\\d{3}|8012|80921" />
++    <shortcode country="pl" pattern="\\d{4,5}" premium="74240|79(?:10|866)|92525" free="116\\d{3}|8012|80921|8080" />
+ 
+     <!-- Portugal: 5 digits, plus EU:
+          http://clients.txtnation.com/entries/158326-portugal-premium-sms-short-code-regulations -->

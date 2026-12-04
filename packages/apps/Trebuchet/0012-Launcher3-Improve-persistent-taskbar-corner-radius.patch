@@ -1,0 +1,22 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Abhay Singh Gill <abhaygill017@gmail.com>
+Date: Wed, 1 Jan 2025 22:36:12 +0530
+Subject: [PATCH] Launcher3: Improve persistent taskbar corner radius
+
+Follows device rounded corner value now.
+
+Signed-off-by: Abhay Singh Gill <abhaygill017@gmail.com>
+
+diff --git a/res/values/dimens.xml b/res/values/dimens.xml
+index a61c1a40e384b8198e96aab563444386d9241317..862bd45f016063198f0aa7ca3bca1d12815f42db 100644
+--- a/res/values/dimens.xml
++++ b/res/values/dimens.xml
+@@ -476,7 +476,7 @@
+     <dimen name="enforced_rounded_corner_max_radius">16dp</dimen>
+ 
+     <!-- Size of the radius for the rounded corners of Persistent Taskbar. -->
+-    <dimen name="persistent_taskbar_corner_radius">16dp</dimen>
++    <dimen name="persistent_taskbar_corner_radius">@*android:dimen/rounded_corner_radius</dimen>
+ 
+     <!-- Base Swipe Detector, speed in dp/s -->
+     <dimen name="base_swift_detector_fling_release_velocity">1dp</dimen>

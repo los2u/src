@@ -1,0 +1,23 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Adithya R <gh0strider.2k18.reborn@gmail.com>
+Date: Thu, 13 Apr 2023 07:44:21 +0530
+Subject: [PATCH] DocumentsUI: Directly disable LauncherActivity via resources
+
+Don't rely on PreBootReceiver to disable it manually, since preboot
+intent is not broadcasted at times leading to 2 files apps in the
+launcher.
+
+Change-Id: I0d35162bfd558fb8dd4a7369941290bd3204e19a
+
+diff --git a/AndroidManifest.xml b/AndroidManifest.xml
+index f538a2da105d871262b5b3b994a0b1cf408cbe88..17db083175d9f69bb688c308d1464ce22c45bb1d 100644
+--- a/AndroidManifest.xml
++++ b/AndroidManifest.xml
+@@ -108,6 +108,7 @@
+             android:targetActivity=".files.LauncherActivity"
+             android:label="@string/launcher_label"
+             android:exported="true"
++            android:enabled="@bool/is_launcher_enabled"
+             android:icon="@drawable/launcher_icon" >
+             <intent-filter>
+                 <action android:name="android.intent.action.MAIN" />

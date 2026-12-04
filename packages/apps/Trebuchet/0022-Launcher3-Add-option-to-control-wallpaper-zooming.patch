@@ -1,0 +1,87 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Nauval Rizky <enuma.alrizky@gmail.com>
+Date: Mon, 17 Mar 2025 21:37:50 +0800
+Subject: [PATCH] Launcher3: Add option to control wallpaper zooming
+
+neobuddy89: Updated for A13 QPR1, A15
+
+Change-Id: I09aadf708e9bf00f5cc0f856e606671c75ad3b8f
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+Signed-off-by: rmp22 <195054967+rmp22@users.noreply.github.com>
+Signed-off-by: fukiame <fukiame@proton.me>
+
+diff --git a/quickstep/src/com/android/quickstep/util/BaseDepthController.java b/quickstep/src/com/android/quickstep/util/BaseDepthController.java
+index 138a7262dcfb52784ee6896665f4f09a2ff33fa2..b42a4cf18280b86c586e2345ebc9e52b7730c1f6 100644
+--- a/quickstep/src/com/android/quickstep/util/BaseDepthController.java
++++ b/quickstep/src/com/android/quickstep/util/BaseDepthController.java
+@@ -133,12 +133,14 @@ public class BaseDepthController {
+         IBinder windowToken = mLauncher.getRootView().getWindowToken();
+         if (windowToken != null) {
+             if (enableScalingRevealHomeAnimation()) {
+-                mWallpaperManager.setWallpaperZoomOut(windowToken, depth);
++                mWallpaperManager.setWallpaperZoomOut(windowToken,
++                            Utilities.canZoomWallpaper(mLauncher) ? depth : 1);
+             } else {
+                 // The API's full zoom-out is three times larger than the zoom-out we apply to the
+                 // icons. To keep the two consistent throughout the animation while keeping
+                 // Launcher's concept of full depth unchanged, we divide the depth by 3 here.
+-                mWallpaperManager.setWallpaperZoomOut(windowToken, depth / 3);
++                mWallpaperManager.setWallpaperZoomOut(windowToken,
++                            Utilities.canZoomWallpaper(mLauncher) ? depth / 3 : 1);
+             }
+         }
+ 
+diff --git a/res/values/lineage_strings.xml b/res/values/lineage_strings.xml
+index db8529dc5820f39534c1d7b66388d1915d714b61..e5547a72d6ecc9ef95e6fc2e68111ff541a35fd3 100644
+--- a/res/values/lineage_strings.xml
++++ b/res/values/lineage_strings.xml
+@@ -64,4 +64,8 @@
+     <!-- Wallpaper scrolling -->
+     <string name="allow_wallpaper_scrolling">Wallpaper scrolling</string>
+     <string name="allow_wallpaper_scrolling_summary">Wallpaper scrolling effect for multiple screens</string>
++
++    <!-- Wallpaper zooming -->
++    <string name="allow_wallpaper_zooming">Wallpaper zooming</string>
++    <string name="allow_wallpaper_zooming_summary">Zoom in or out the wallpaper when using drawer or recent apps</string>
+ </resources>
+diff --git a/res/xml/launcher_preferences.xml b/res/xml/launcher_preferences.xml
+index 9bcf00ac781e4f716a2f777f31c2fcea352e70dd..4c77e15e3f73dda714539ad0d6631e46f28a672d 100644
+--- a/res/xml/launcher_preferences.xml
++++ b/res/xml/launcher_preferences.xml
+@@ -65,6 +65,13 @@
+          android:defaultValue="true"
+          launcher:iconSpaceReserved="false" />
+ 
++    <SwitchPreferenceCompat
++         android:key="pref_allow_wallpaper_zooming"
++         android:title="@string/allow_wallpaper_zooming"
++         android:summary="@string/allow_wallpaper_zooming_summary"
++         android:defaultValue="true"
++         launcher:iconSpaceReserved="false" />
++
+     <SwitchPreferenceCompat
+         android:defaultValue="true"
+         android:key="pref_enable_minus_one"
+diff --git a/src/com/android/launcher3/Utilities.java b/src/com/android/launcher3/Utilities.java
+index 630bb89d09bc0492d6f0960d3c3750f6fd45db2e..5c34699dd1ad3dbf9b58ef2b961b88e3c3542d76 100644
+--- a/src/com/android/launcher3/Utilities.java
++++ b/src/com/android/launcher3/Utilities.java
+@@ -146,6 +146,8 @@ public final class Utilities {
+     public static final boolean SHOULD_SHOW_FIRST_PAGE_WIDGET =
+             enableSmartspaceAsAWidget() && WIDGET_ON_FIRST_SCREEN;
+ 
++    public static final String KEY_ALLOW_WALLPAPER_ZOOMING = "pref_allow_wallpaper_zooming";
++
+     @IntDef({TRANSLATE_UP, TRANSLATE_DOWN, TRANSLATE_LEFT, TRANSLATE_RIGHT})
+     public @interface AdjustmentDirection{}
+ 
+@@ -944,4 +946,9 @@ public final class Utilities {
+         SharedPreferences prefs = LauncherPrefs.getPrefs(context.getApplicationContext());
+         return !prefs.getBoolean(InvariantDeviceProfile.KEY_WORKSPACE_LOCK, false);
+     }
++
++    public static boolean canZoomWallpaper(Context context) {
++        SharedPreferences prefs = LauncherPrefs.getPrefs(context.getApplicationContext());
++        return prefs.getBoolean(KEY_ALLOW_WALLPAPER_ZOOMING, true);
++    }
+ }

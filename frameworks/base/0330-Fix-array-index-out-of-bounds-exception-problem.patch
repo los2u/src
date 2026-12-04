@@ -1,0 +1,30 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: lijilou <lijilou@xiaomi.corp-partner.google.com>
+Date: Thu, 27 Feb 2025 16:40:36 +0800
+Subject: [PATCH] Fix array index out of bounds exception problem.
+
+The getPrimaryPointerId method may return the  INVALID_POINTER_ID(-1) value and result to  array index out of bounds exception.The crash log:
+java.lang.ArrayIndexOutOfBoundsException: length=32; index=-1
+at com.android.server.accessibility.gestures.TouchState$ReceivedPointerTracker.getReceivedPointerDownX(TouchState.java:482)
+at com.android.server.accessibility.gestures.TouchExplorer.handleActionMoveStateTouchExploring(TouchExplorer.java:910)
+.....
+
+Test: monkey test
+Flag: EXEMPT bugfix
+Bug: 399557645
+Change-Id: Ib0b14471953d8f78cf98122dd868be8b80059a75
+
+diff --git a/services/accessibility/java/com/android/server/accessibility/gestures/TouchExplorer.java b/services/accessibility/java/com/android/server/accessibility/gestures/TouchExplorer.java
+index 0cbbf6da022b770c0fcdb0a73932f7035adff862..ea9160d87e51a565c1ec79569370ee3d49b5b29d 100644
+--- a/services/accessibility/java/com/android/server/accessibility/gestures/TouchExplorer.java
++++ b/services/accessibility/java/com/android/server/accessibility/gestures/TouchExplorer.java
+@@ -895,6 +895,9 @@ public class TouchExplorer extends BaseEventStreamTransformation
+                     mSendHoverEnterAndMoveDelayed.cancel();
+                     mSendHoverExitDelayed.cancel();
+                 }
++                if (pointerIndex < 0) {
++                    return;
++                }
+                 // If the user is touch exploring the second pointer may be
+                 // performing a double tap to activate an item without need
+                 // for the user to lift their exploring finger.

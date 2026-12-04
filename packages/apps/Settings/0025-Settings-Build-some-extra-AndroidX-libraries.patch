@@ -1,0 +1,28 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Maitreya29 <maitreyapatni30@gmail.com>
+Date: Fri, 30 Jul 2021 07:35:25 +0200
+Subject: [PATCH] Settings: Build some extra AndroidX libraries
+
+* Some are needed for Wallpaper based accent previews and some would be used in the future (probably)
+
+diff --git a/Android.bp b/Android.bp
+index a9ead689e092ec0bdf0d4c9ade756c8dcce7e95e..b2c28554b5ee0fb6eabfc6ea79cefe877c014a89 100644
+--- a/Android.bp
++++ b/Android.bp
+@@ -67,11 +67,16 @@ android_library {
+     ],
+     static_libs: [
+         // External dependencies
++        "androidx.leanback_leanback",
++        "androidx.legacy_legacy-preference-v14",
++        "androidx.legacy_legacy-support-v4",
+         "androidx.navigation_navigation-fragment-ktx",
++        "androidx.palette_palette",
+         "androidx.slice_slice-builders",
+         "androidx.slice_slice-core",
+         "androidx.slice_slice-view",
+         "androidx.window_window-java",
++        "androidx.viewpager2_viewpager2",
+         "gson",
+         "guava",
+ 

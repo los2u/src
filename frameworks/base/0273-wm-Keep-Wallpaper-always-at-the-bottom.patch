@@ -1,0 +1,40 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Jagdish Prajapati <quic_jprajapa@quicinc.com>
+Date: Wed, 26 Jun 2024 03:45:46 +0530
+Subject: [PATCH] wm: Keep Wallpaper always at the bottom
+
+Restore wallpaper transition handling as per last android version
+to fix certain unexpected wallpaper transition behavior.
+
+Bug: 349420127
+Change-Id: I1e19740e4a9a1015625907f0b9957da826cb00fe
+CRs-Fixed: 3786167
+
+diff --git a/libs/WindowManager/Shell/src/com/android/wm/shell/transition/Transitions.java b/libs/WindowManager/Shell/src/com/android/wm/shell/transition/Transitions.java
+index d8b3a879dffe172a45b442bcaaf426e3ab4606a8..9be86f0cb7773820e7b3ec256e14d63a7b3d9487 100644
+--- a/libs/WindowManager/Shell/src/com/android/wm/shell/transition/Transitions.java
++++ b/libs/WindowManager/Shell/src/com/android/wm/shell/transition/Transitions.java
+@@ -37,6 +37,7 @@ import static android.window.TransitionInfo.FLAG_IS_OCCLUDED;
+ import static android.window.TransitionInfo.FLAG_IS_WALLPAPER;
+ import static android.window.TransitionInfo.FLAG_NO_ANIMATION;
+ import static android.window.TransitionInfo.FLAG_STARTING_WINDOW_TRANSFER_RECIPIENT;
++import static android.window.TransitionInfo.FLAG_IS_WALLPAPER;
+ 
+ import static com.android.systemui.shared.Flags.returnAnimationFrameworkLongLived;
+ import static com.android.window.flags.Flags.ensureWallpaperInTransitions;
+@@ -604,7 +605,14 @@ public class Transitions implements RemoteCallable<Transitions>,
+         final boolean isClosing = isClosingType(transitType);
+         final int mode = change.getMode();
+         // Put all the OPEN/SHOW on top
+-        if (mode == TRANSIT_OPEN || mode == TRANSIT_TO_FRONT) {
++        if ((change.getFlags() & FLAG_IS_WALLPAPER) != 0) {
++            // Wallpaper is always at the bottom, opening wallpaper on top of closing one.
++            if (mode == TRANSIT_OPEN || mode == TRANSIT_TO_FRONT) {
++                return -zSplitLine + numChanges - i;
++            } else {
++                return -zSplitLine - i;
++            }
++        } else if (mode == TRANSIT_OPEN || mode == TRANSIT_TO_FRONT) {
+             if (isOpening) {
+                 // put on top
+                 return zSplitLine + numChanges - i;

@@ -1,0 +1,28 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: DennySPb <dennyspb@gmail.com>
+Date: Fri, 16 Oct 2020 08:57:00 +0300
+Subject: [PATCH] AndroidManifest: Relax LOCATION_BACKGROUND_PERMISSION
+
+Google marked it as hard restricted permission on A11.
+I have no clue how we can baypass this restriction for system app.
+Whitelistening, default-permissions, lowering SDK doesn't works for system app.
+Suppose that something broken about hard restricted permissions for now.
+So, let's remove this restriction for now
+
+Signed-off-by: DennySPb <dennyspb@gmail.com>
+Change-Id: Ic18f48c80419fa0de1c551a324d4ba787edd2e98
+Signed-off-by: DennySPb <dennyspb@gmail.com>
+Signed-off-by: Joey Huab <joey@evolution-x.org>
+
+diff --git a/core/res/AndroidManifest.xml b/core/res/AndroidManifest.xml
+index 81c2af8c8d563243bb1cfbd12a6bd60a6f6ca290..01fa5737a0a732331104fda44ed6f04e641dfc7c 100644
+--- a/core/res/AndroidManifest.xml
++++ b/core/res/AndroidManifest.xml
+@@ -1425,7 +1425,6 @@
+     <permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION"
+         android:permissionGroup="android.permission-group.UNDEFINED"
+         android:label="@string/permlab_accessBackgroundLocation"
+-        android:permissionFlags="hardRestricted"
+         android:description="@string/permdesc_accessBackgroundLocation"
+         android:protectionLevel="dangerous|instant" />
+ 

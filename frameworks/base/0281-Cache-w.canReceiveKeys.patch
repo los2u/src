@@ -1,0 +1,31 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: luanzhuang <luanzhuang@xiaomi.corp-partner.google.com>
+Date: Mon, 17 Feb 2025 15:27:42 +0800
+Subject: [PATCH] Cache w.canReceiveKeys().
+
+Bug: none
+Flag: EXEMPT minor optimization
+
+Google: 3496493
+Change-Id: I46f503c8ed43c46438751cb27c11b42729d2e7e5
+Signed-off-by: luanzhuang <luanzhuang@xiaomi.corp-partner.google.com>
+
+diff --git a/services/core/java/com/android/server/wm/DisplayContent.java b/services/core/java/com/android/server/wm/DisplayContent.java
+index c2141a7103be1a7266ce3289c7cc0988c386936e..9302d73cbae9040c246017942cc23fd52db819c7 100644
+--- a/services/core/java/com/android/server/wm/DisplayContent.java
++++ b/services/core/java/com/android/server/wm/DisplayContent.java
+@@ -841,11 +841,12 @@ class DisplayContent extends RootDisplayArea implements WindowManagerPolicy.Disp
+      */
+     private final ToBooleanFunction<WindowState> mFindFocusedWindow = w -> {
+         final ActivityRecord focusedApp = mFocusedApp;
++        final boolean canReceiveKeys = w.canReceiveKeys();
+         ProtoLog.v(WM_DEBUG_FOCUS, "Looking for focus: %s, flags=%d, canReceive=%b, reason=%s",
+-                w, w.mAttrs.flags, w.canReceiveKeys(),
++                w, w.mAttrs.flags, canReceiveKeys,
+                 w.canReceiveKeysReason(false /* fromUserTouch */));
+ 
+-        if (!w.canReceiveKeys()) {
++        if (!canReceiveKeys) {
+             return false;
+         }
+ 

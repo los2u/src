@@ -1,0 +1,26 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Dan Pasanen <dan.pasanen@gmail.com>
+Date: Fri, 29 Dec 2017 11:08:39 -0600
+Subject: [PATCH] init: Always allow local.prop overrides
+
+* Many people use this for more than just debugging. Let's allow
+  it to work in non-debuggable situations too.
+
+Change-Id: Ifb0d0e636c225ff8830154a49a182a034332056b
+Signed-off-by: Jason Edson <jaysonedson@gmail.com>
+
+Former-commit-id: d5fbdb3a6c448163f85b2fb8c93a8a2676d49eff
+
+diff --git a/init/Android.bp b/init/Android.bp
+index cde3a051733c1e73c93a996fcdd45237637941e6..e5319c2c0e5fc91307f1c5aee8e6161c940e74ef 100644
+--- a/init/Android.bp
++++ b/init/Android.bp
+@@ -106,7 +106,7 @@ libinit_cc_defaults {
+     },
+     cflags: [
+         "-DALLOW_FIRST_STAGE_CONSOLE=0",
+-        "-DALLOW_LOCAL_PROP_OVERRIDE=0",
++        "-DALLOW_LOCAL_PROP_OVERRIDE=1",
+         "-DALLOW_PERMISSIVE_SELINUX=0",
+         "-DANDROID_BASE_UNIQUE_FD_DISABLE_IMPLICIT_CONVERSION",
+         "-DDUMP_ON_UMOUNT_FAILURE=0",

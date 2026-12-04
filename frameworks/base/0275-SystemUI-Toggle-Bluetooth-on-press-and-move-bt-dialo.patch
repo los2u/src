@@ -1,0 +1,38 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: minaripenguin <minaripenguin@users.noreply.github.com>
+Date: Fri, 3 Jan 2025 08:07:26 +0800
+Subject: [PATCH] SystemUI: Toggle Bluetooth on press and move bt dialog to
+ long-press
+
+Signed-off-by: minaripenguin <minaripenguin@users.noreply.github.com>
+
+diff --git a/packages/SystemUI/src/com/android/systemui/qs/tiles/BluetoothTile.java b/packages/SystemUI/src/com/android/systemui/qs/tiles/BluetoothTile.java
+index 7eb0aaabb7e150538b476a13405976201af1d1a0..164d03ec94def68ac3c0b65351ae19c19b978edb 100644
+--- a/packages/SystemUI/src/com/android/systemui/qs/tiles/BluetoothTile.java
++++ b/packages/SystemUI/src/com/android/systemui/qs/tiles/BluetoothTile.java
+@@ -139,19 +139,17 @@ public class BluetoothTile extends QSTileImpl<BooleanState> {
+     }
+ 
+     private void handleClickEvent(@Nullable Expandable expandable) {
+-        if (mFeatureFlags.isEnabled(Flags.BLUETOOTH_QS_TILE_DIALOG)) {
+-            mDialogViewModel.showDialog(expandable);
+-        } else {
+-            // Secondary clicks are header clicks, just toggle.
+-            toggleBluetooth();
+-        }
++        toggleBluetooth();
+     }
+ 
+-
++    @Override
++    protected void handleLongClick(@Nullable Expandable expandable) {
++        mDialogViewModel.showDialog(expandable);
++    }
+ 
+     @Override
+     public Intent getLongClickIntent() {
+-        return new Intent(Settings.ACTION_BLUETOOTH_SETTINGS);
++        return null;
+     }
+ 
+     @Override

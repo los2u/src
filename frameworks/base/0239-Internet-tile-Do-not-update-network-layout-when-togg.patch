@@ -1,0 +1,36 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: minaripenguin <minaripenguin@users.noreply.github.com>
+Date: Sun, 19 Jan 2025 18:07:41 +0800
+Subject: [PATCH] Internet tile: Do not update network layout when toggling
+ hotspot
+
+reference issue: https://github.com/RisingTechOSS/issue_tracker/issues/88
+
+test: manual
+
+diff --git a/packages/SystemUI/src/com/android/systemui/qs/tiles/dialog/InternetDialogDelegate.java b/packages/SystemUI/src/com/android/systemui/qs/tiles/dialog/InternetDialogDelegate.java
+index 0df7615c18c9ee242df4c08ad5a9bbee77aa6b49..5da4b8e7d9b8edf615e68ed73826af67e43847a2 100644
+--- a/packages/SystemUI/src/com/android/systemui/qs/tiles/dialog/InternetDialogDelegate.java
++++ b/packages/SystemUI/src/com/android/systemui/qs/tiles/dialog/InternetDialogDelegate.java
+@@ -329,7 +329,8 @@ public class InternetDialogDelegate implements
+         mWifiRecyclerView.setLayoutManager(new LinearLayoutManager(context));
+         mWifiRecyclerView.setAdapter(mAdapter);
+ 
+-        updateDialogUI(getWifiNetworkContent(), true);
++        updateDialogUI(getWifiNetworkContent(), false);
++        setHotspotLayout();
+     }
+ 
+     @Override
+@@ -415,7 +416,10 @@ public class InternetDialogDelegate implements
+                 internetContent.mIsAirplaneModeEnabled ? View.VISIBLE : View.GONE);
+ 
+         updateEthernet(internetContent);
+-        setMobileDataLayout(internetContent);
++        
++        if (!shouldUpdateHotspot) {
++            setMobileDataLayout(internetContent);
++        }
+ 
+         if (shouldUpdateHotspot) {
+             setHotspotLayout();

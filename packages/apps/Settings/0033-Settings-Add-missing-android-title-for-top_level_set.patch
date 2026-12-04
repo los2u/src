@@ -1,0 +1,18 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Renlord <renlord.yang@gmail.com>
+Date: Mon, 11 Nov 2024 16:00:36 +0800
+Subject: [PATCH] Settings: Add missing android title for top_level_settings
+
+
+diff --git a/res/xml/top_level_settings.xml b/res/xml/top_level_settings.xml
+index 44fe7fcc3d3a611f0910a276085ebbe655778d99..c9c8caf79ff4c37891e242f31cf0d2269c729b91 100644
+--- a/res/xml/top_level_settings.xml
++++ b/res/xml/top_level_settings.xml
+@@ -18,6 +18,7 @@
+ <PreferenceScreen
+     xmlns:android="http://schemas.android.com/apk/res/android"
+     xmlns:settings="http://schemas.android.com/apk/res-auto"
++    android:title="Settings"
+     android:key="top_level_settings">
+ 
+     <com.android.settings.widget.HomepagePreference

@@ -1,0 +1,40 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Aditya Jadhav <aditya.jadhav@oppo.com>
+Date: Fri, 10 Jan 2025 15:06:17 +0530
+Subject: [PATCH] Fix system server crash in drag scenario with null ClipData.
+
+Problem: {
+    1. When long press is performed on any image in an application which uses webview, a drag operation with null ClipData is initiated via startDragAndDrop API in View.java
+    2. A drag operation with null ClipData is notified to the framework on Android WebView versions 131.x.x.x and later. Earlier webview versions do not notify such operations with null clipdata.
+    3. This drag event is notified to all windows in Z-order via DragState#broadcastDragStartedLocked().
+    4. Now in DragState#dragStartedLocked(), if any window has PRIVATE_FLAG_INTERCEPT_GLOBAL_DRAG_AND_DROP flag, there is a null pointer crash due to null ClipData. This exception is handled in the caller View.java
+    5. While the long press is still held(drag is in progress) and performSurfacePlacement is called, the updateInputWindows() calls DragState#sendDragStartedIfNeededLocked() for all windows.
+    6. Further in this flow, DragState#dragStartedLocked() is called and if any window has PRIVATE_FLAG_INTERCEPT_GLOBAL_DRAG_AND_DROP flag, a Null pointer crash due to null ClipData occurs.
+    7. There is no catch block to handle this exception at the caller(system server itself) and the device reboots.
+}
+
+Solution: {
+    1. When ClipData obtained in the drag operation is null and drag operation is in progress, do not notify DragState#dragStartedLocked() for any of windows to avoid this crash.
+}
+
+Google: 3446830
+Change-Id: I2f8b9ce54b229254c4ac0c688099183818114093
+Signed-off-by: Aditya Jadhav <aditya.jadhav@oppo.com>
+
+diff --git a/services/core/java/com/android/server/wm/DragState.java b/services/core/java/com/android/server/wm/DragState.java
+index 1c4e487d2e7edbdfc7d8ed0039d045a9155115bf..15fe546efd274dc5fa5a2a75044b2dabef9ab071 100644
+--- a/services/core/java/com/android/server/wm/DragState.java
++++ b/services/core/java/com/android/server/wm/DragState.java
+@@ -636,6 +636,12 @@ class DragState {
+             if (isWindowNotified(newWin)) {
+                 return;
+             }
++            if (mData == null) {
++                if (DEBUG_DRAG) {
++                    Slog.i(TAG_WM, "mData is null.");
++                }
++                return;
++            }
+             sendDragStartedLocked(newWin, mCurrentX, mCurrentY,
+                     containsApplicationExtras(mDataDescription));
+         }

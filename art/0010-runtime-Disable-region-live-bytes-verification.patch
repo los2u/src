@@ -1,0 +1,20 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: rmp22 <195054967+rmp22@users.noreply.github.com>
+Date: Sat, 8 Feb 2025 14:10:35 +0800
+Subject: [PATCH] runtime: Disable region live bytes verification
+
+Change-Id: I0ef9ab19df5f739bec3ebd1d22ce52f2cdab2feb
+
+diff --git a/runtime/gc/space/region_space.cc b/runtime/gc/space/region_space.cc
+index f0de4f9cbb102f142ecb2e04fd26924d6d0901d1..4f6c55e146c9d4751641d8fff2fcda5ca3fae91d 100644
+--- a/runtime/gc/space/region_space.cc
++++ b/runtime/gc/space/region_space.cc
+@@ -45,7 +45,7 @@ static constexpr bool kPoisonDeadObjectsInUnevacuatedRegions = kIsDebugBuild;
+ static constexpr uint32_t kPoisonDeadObject = 0xBADDB01D;  // "BADDROID"
+ 
+ // Whether we check a region's live bytes count against the region bitmap.
+-static constexpr bool kCheckLiveBytesAgainstRegionBitmap = kIsDebugBuild;
++static constexpr bool kCheckLiveBytesAgainstRegionBitmap = false;
+ 
+ MemMap RegionSpace::CreateMemMap(const std::string& name,
+                                  size_t capacity,

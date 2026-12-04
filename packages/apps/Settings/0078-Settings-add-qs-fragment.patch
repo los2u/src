@@ -1,0 +1,280 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Pranav Vashi <neobuddy89@gmail.com>
+Date: Sat, 11 Dec 2021 17:37:09 +0530
+Subject: [PATCH] Settings: add qs fragment
+
+squash of the following
+
+    From 50ac1e9138570383145b1e3a390b3c337c8b79cc Mon Sep 17 00:00:00 2001
+    From: Pranav Vashi <neobuddy89@gmail.com>
+    Date: Sat, 11 Dec 2021 17:37:09 +0530
+    Subject: [PATCH] crdroid: Add quick settings fragment
+
+    Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+
+    --
+
+    From b24210118b9c1be34b2d815663550db0f7030caa Mon Sep 17 00:00:00 2001
+    From: Pranav Vashi <neobuddy89@gmail.com>
+    Date: Sun, 28 Aug 2022 14:47:46 +0530
+    Subject: [PATCH] crdroid: Add QS tile layout settings [2/2]
+
+    Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+
+    --
+
+    From 9f81c0e64dbf02a4a4b48da4bbb9686f7b1df1d3 Mon Sep 17 00:00:00 2001
+    From: Pranav Vashi <neobuddy89@gmail.com>
+    Date: Tue, 30 Aug 2022 02:34:50 +0530
+    Subject: [PATCH] crdroid: Allow to change QS tile label text size [2/2]
+
+    Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+
+    --
+
+    From 406f72b390a395137f1519102a389741ff403572 Mon Sep 17 00:00:00 2001
+    From: Pranav Vashi <neobuddy89@gmail.com>
+    Date: Sun, 10 Dec 2023 08:39:56 +0530
+    Subject: [PATCH] Allow setting quick QS rows [2/2]
+
+    --
+
+    From 2fa0dc34a45f9c3e7ddcf515e32d32ad30d4c1d4 Mon Sep 17 00:00:00 2001
+    From: Pranav Vashi <neobuddy89@gmail.com>
+    Date: Sun, 19 Jan 2025 11:00:45 +0530
+    Subject: [PATCH] crdroid: Update for split shade QS default
+
+    Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+
+Change-Id: I6869fc670bceca9657c5200a0dda21d91359b893
+Signed-off-by: fukiame <fukiame@proton.me>
+
+diff --git a/res/values/lineage_strings.xml b/res/values/lineage_strings.xml
+index 1dc81b63a8afdf4f3dbcd1afa27f455bedbc35d7..aeabe980b302a0592d19ad6275eecea48976bc59 100644
+--- a/res/values/lineage_strings.xml
++++ b/res/values/lineage_strings.xml
+@@ -73,4 +73,26 @@
+     <string name="search">Search</string>
+     <string name="search_apps">Search apps</string>
+ 
++    <!-- QS panel -->
++    <string name="qs_panel_options_title">Quick settings</string>
++    <string name="qs_panel_options_summary">Customize quick settings tiles</string>
++    <string name="category_name_qs_tiles">QS tiles</string>
++
++    <!-- QS tiles layout  -->
++    <string name="qs_title">Quick settings</string>
++    <string name="qs_tile_label_hide_title">Hide label</string>
++    <string name="qs_tile_label_size_title">Label text size</string>
++    <string name="qs_tile_label_hide_summary">Only show icon in tile</string>
++    <string name="qs_tile_layout_title">Vertical layout</string>
++    <string name="qs_tile_layout_summary">Show label below icon instead next to icon</string>
++    <string name="qs_layout_columns_rows_title">Columns &amp; rows</string>
++    <string name="qs_layout_columns_rows_summary">Customize QS columns and rows</string>
++    <string name="qs_layout_columns_rows_footer_text">QS rows should be equal or greater than QQS rows.</string>
++    <string name="qs_columns_portrait_title">Columns (portrait)</string>
++    <string name="qs_columns_landscape_title">Columns (landscape)</string>
++    <string name="qs_rows_portrait_title">Rows (portrait)</string>
++    <string name="qs_rows_landscape_title">Rows (landscape)</string>
++    <string name="qqs_rows_portrait_title">Quick QS Rows (portrait)</string>
++    <string name="qqs_rows_landscape_title">Quick QS Rows (landscape)</string>
++
+ </resources>
+diff --git a/res/xml/display_settings.xml b/res/xml/display_settings.xml
+index 02a94e20c3eb4b67a5f99b3ba56b899d5b397438..4598e138c327efb941c07240efe84744d86d14ef 100644
+--- a/res/xml/display_settings.xml
++++ b/res/xml/display_settings.xml
+@@ -87,6 +87,13 @@
+             settings:controller="com.android.settings.display.DarkUIPreferenceController"
+             settings:keywords="@string/keywords_dark_ui_mode"/>
+ 
++        <Preference
++            android:key="qs_panel_options"
++            android:persistent="false"
++            android:title="@string/qs_panel_options_title"
++            android:summary="@string/qs_panel_options_summary"
++            android:fragment="com.crd.settings.fragments.QuickSettings" />
++
+         <Preference
+             android:fragment="com.android.settings.accessibility.TextReadingPreferenceFragment"
+             android:key="text_reading_options"
+diff --git a/res/xml/qs_panel_settings.xml b/res/xml/qs_panel_settings.xml
+new file mode 100644
+index 0000000000000000000000000000000000000000..07d267c35b050888eab53befc5270a3765de7a31
+--- /dev/null
++++ b/res/xml/qs_panel_settings.xml
+@@ -0,0 +1,81 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     Copyright (C) 2024-2025 crDroid Android Project
++
++     Licensed under the Apache License, Version 2.0 (the "License");
++     you may not use this file except in compliance with the License.
++     You may obtain a copy of the License at
++
++          http://www.apache.org/licenses/LICENSE-2.0
++
++     Unless required by applicable law or agreed to in writing, software
++     distributed under the License is distributed on an "AS IS" BASIS,
++     WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++     See the License for the specific language governing permissions and
++     limitations under the License.
++-->
++<PreferenceScreen
++    xmlns:android="http://schemas.android.com/apk/res/android"
++    xmlns:settings="http://schemas.android.com/apk/res/com.android.settings"
++    android:key="qs_panel_options"
++    android:title="@string/qs_title">
++
++    <PreferenceCategory
++        android:title="@string/category_name_qs_tiles">
++
++        <com.android.settings.support.SystemSettingSwitchPreference
++            android:key="qs_tile_label_hide"
++            android:title="@string/qs_tile_label_hide_title"
++            android:summary="@string/qs_tile_label_hide_summary"
++            android:defaultValue="false" />
++
++        <com.android.settings.support.SystemSettingSeekBarPreference
++            android:key="qs_tile_label_size"
++            android:title="@string/qs_tile_label_size_title"
++            android:max="15"
++            android:min="8"
++            android:defaultValue="14" />
++
++        <com.android.settings.support.SystemSettingSwitchPreference
++            android:key="qs_tile_vertical_layout"
++            android:title="@string/qs_tile_layout_title"
++            android:summary="@string/qs_tile_layout_summary"
++            android:defaultValue="false" />
++
++        <com.android.settings.support.SystemSettingSeekBarPreference
++            android:key="qs_layout_columns"
++            android:title="@string/qs_columns_portrait_title"
++            android:max="5"
++            android:min="2"
++            android:defaultValue="2" />
++
++        <com.android.settings.support.SystemSettingSeekBarPreference
++            android:key="qs_layout_columns_landscape"
++            android:title="@string/qs_columns_landscape_title"
++            android:max="6"
++            android:min="2"
++            android:defaultValue="2" />
++
++        <com.android.settings.support.SystemSettingSeekBarPreference
++            android:key="qs_layout_rows"
++            android:title="@string/qs_rows_portrait_title"
++            android:max="5"
++            android:min="2"
++            android:defaultValue="4" />
++
++        <com.android.settings.support.SystemSettingSeekBarPreference
++            android:key="qs_layout_rows_landscape"
++            android:title="@string/qs_rows_landscape_title"
++            android:max="3"
++            android:min="1"
++            android:defaultValue="2" />
++
++        <com.android.settings.support.SystemSettingSeekBarPreference
++            android:key="qqs_layout_rows"
++            android:title="@string/qqs_rows_portrait_title"
++            android:max="3"
++            android:min="1"
++            android:defaultValue="2" />
++
++    </PreferenceCategory>
++</PreferenceScreen>
+diff --git a/src/com/crd/settings/fragments/QuickSettings.java b/src/com/crd/settings/fragments/QuickSettings.java
+new file mode 100644
+index 0000000000000000000000000000000000000000..fe2ac3b0bc699e6b3e9a159b5a5aade179ca6fc6
+--- /dev/null
++++ b/src/com/crd/settings/fragments/QuickSettings.java
+@@ -0,0 +1,87 @@
++/*
++ * Copyright (C) 2016-2025 crDroid Android Project
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ * http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++package com.crd.settings.fragments;
++
++import android.content.ContentResolver;
++import android.content.Context;
++import android.os.Bundle;
++import android.os.UserHandle;
++import android.provider.Settings;
++
++import com.android.settings.R;
++import com.android.settings.SettingsPreferenceFragment;
++import com.android.settings.dashboard.DashboardFragment;
++import com.android.settings.search.BaseSearchIndexProvider;
++import com.android.settingslib.search.SearchIndexable;
++
++import java.util.List;
++
++@SearchIndexable
++public class QuickSettings extends DashboardFragment {
++
++    public static final String TAG = "QuickSettings";
++
++    public static void reset(Context mContext) {
++        ContentResolver resolver = mContext.getContentResolver();
++        Settings.System.putIntForUser(resolver,
++                Settings.System.QS_TILE_VERTICAL_LAYOUT, 0, UserHandle.USER_CURRENT);
++        Settings.System.putIntForUser(resolver,
++                Settings.System.QS_TILE_LABEL_HIDE, 0, UserHandle.USER_CURRENT);
++        Settings.System.putIntForUser(resolver,
++                Settings.System.QS_TILE_LABEL_SIZE, 14, UserHandle.USER_CURRENT);
++        Settings.System.putIntForUser(resolver,
++                Settings.System.QS_LAYOUT_COLUMNS, 2, UserHandle.USER_CURRENT);
++        Settings.System.putIntForUser(resolver,
++                Settings.System.QS_LAYOUT_COLUMNS_LANDSCAPE, 2, UserHandle.USER_CURRENT);
++        Settings.System.putIntForUser(resolver,
++                Settings.System.QS_LAYOUT_ROWS, 4, UserHandle.USER_CURRENT);
++        Settings.System.putIntForUser(resolver,
++                Settings.System.QS_LAYOUT_ROWS_LANDSCAPE, 2, UserHandle.USER_CURRENT);
++        Settings.System.putIntForUser(resolver,
++                Settings.System.QQS_LAYOUT_ROWS, 2, UserHandle.USER_CURRENT);
++        Settings.System.putIntForUser(resolver,
++                Settings.System.QQS_LAYOUT_ROWS_LANDSCAPE, 1, UserHandle.USER_CURRENT);
++    }
++
++    @Override
++    public int getMetricsCategory() {
++        return METRICS_CATEGORY_UNKNOWN;
++    }
++
++    @Override
++    protected String getLogTag() {
++        return TAG;
++    }
++
++    @Override
++    protected int getPreferenceScreenResId() {
++        return R.xml.qs_panel_settings;
++    }
++
++    /**
++     * For search
++     */
++    public static final BaseSearchIndexProvider SEARCH_INDEX_DATA_PROVIDER =
++            new BaseSearchIndexProvider(R.xml.qs_panel_settings) {
++
++                @Override
++                public List<String> getNonIndexableKeys(Context context) {
++                    List<String> keys = super.getNonIndexableKeys(context);
++
++                    return keys;
++                }
++            };
++}

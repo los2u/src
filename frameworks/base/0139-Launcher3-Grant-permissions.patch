@@ -1,0 +1,67 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: 1582130940 <19632674+1582130940@users.noreply.github.com>
+Date: Sat, 27 Aug 2022 23:56:48 +0800
+Subject: [PATCH] Launcher3: Grant permissions
+
+* Add new priv permission for launcher
+Ali B <abittin@gmail.com>
+
+* Add ACCESS_SURFACE_FLINGER permission for launcher
+tejasvp25 <tejasvp25@gmail.com>
+
+* Add new priv permissions for launcher
+NurKeinNeid <mralexman3000@gmail.com>
+
+* Allow Launcher3 to use android.permission.FORCE_STOP_PACKAGES
+Pranav Vashi <neobuddy89@gmail.com>
+
+* Add missing android.permission.REGISTER_STATS_PULL_ATOM
+karthik1896 <karthik1896@outlook.com>
+
+Co-authored-by: Ali B <abittin@gmail.com>
+Co-authored-by: tejasvp25 <tejasvp25@gmail.com>
+Co-authored-by: NurKeinNeid <mralexman3000@gmail.com>
+Co-authored-by: Pranav Vashi <neobuddy89@gmail.com>
+Co-authored-by: karthik1896 <karthik1896@outlook.com>
+
+diff --git a/data/etc/com.android.launcher3.xml b/data/etc/com.android.launcher3.xml
+index 47e2e3844bb9fc073fa04aae9f4a9b511ccc87ae..af86e4a37dbce506dff4f20175a00863aa5e1ff2 100644
+--- a/data/etc/com.android.launcher3.xml
++++ b/data/etc/com.android.launcher3.xml
+@@ -16,14 +16,23 @@
+   -->
+ <permissions>
+     <privapp-permissions package="com.android.launcher3">
++        <permission name="android.permission.ACCESS_SURFACE_FLINGER"/>
+         <permission name="android.permission.ALLOW_SLIPPERY_TOUCHES"/>
+         <permission name="android.permission.BIND_APPWIDGET"/>
++        <permission name="android.permission.CAMERA"/>
+         <permission name="android.permission.CONTROL_REMOTE_APP_TRANSITION_ANIMATIONS"/>
++        <permission name="android.permission.DEVICE_POWER" />
++        <permission name="android.permission.EXPAND_STATUS_BAR"/>
++        <permission name="android.permission.FORCE_STOP_PACKAGES"/>
+         <permission name="android.permission.GET_ACCOUNTS_PRIVILEGED"/>
+         <permission name="android.permission.WRITE_SECURE_SETTINGS"/>
+         <permission name="android.permission.BROADCAST_CLOSE_SYSTEM_DIALOGS"/>
++        <permission name="android.permission.INTERACT_ACROSS_USERS"/>
++        <permission name="android.permission.MANAGE_USERS"/>
++        <permission name="android.permission.REGISTER_STATS_PULL_ATOM" />
+         <permission name="android.permission.START_TASKS_FROM_RECENTS"/>
+         <permission name="android.permission.STATUS_BAR"/>
++        <permission name="android.permission.STATUS_BAR_SERVICE"/>
+         <permission name="android.permission.STOP_APP_SWITCHES"/>
+         <permission name="android.permission.ACCESS_SHORTCUTS"/>
+         <permission name="android.permission.ACCESS_HIDDEN_PROFILES_FULL"/>
+diff --git a/data/etc/privapp-permissions-platform.xml b/data/etc/privapp-permissions-platform.xml
+index 41511bd2d1b871714dda451eb33f819eb9ef08d1..60496a3aae455a6494e5114c4c05cc5e1cd552a5 100644
+--- a/data/etc/privapp-permissions-platform.xml
++++ b/data/etc/privapp-permissions-platform.xml
+@@ -54,6 +54,8 @@ applications that come with the platform
+     </privapp-permissions>
+ 
+     <privapp-permissions package="com.android.launcher3">
++        <permission name="android.permission.FORCE_STOP_PACKAGES"/>
++        <permission name="android.permission.REGISTER_STATS_PULL_ATOM"/>
+         <permission name="android.permission.WRITE_SECURE_SETTINGS"/>
+         <permission name="android.permission.READ_SYSTEM_GRAMMATICAL_GENDER"/>
+     </privapp-permissions>

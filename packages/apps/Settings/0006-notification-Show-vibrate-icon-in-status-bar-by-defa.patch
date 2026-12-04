@@ -1,0 +1,20 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: minaripenguin <minaripenguin@users.noreply.github.com>
+Date: Sun, 13 Aug 2023 13:50:11 +0800
+Subject: [PATCH] notification: Show vibrate icon in status bar by default
+
+Change-Id: I5867461d7b9c2483a500b3f2e19a4748a5340208
+
+diff --git a/src/com/android/settings/notification/VibrateIconPreferenceController.java b/src/com/android/settings/notification/VibrateIconPreferenceController.java
+index e538dd12f0f17a908ec73e1e047c3a25d4410d61..6fd3575eb05eb4d461bfb338dfe77ef39e4ec563 100644
+--- a/src/com/android/settings/notification/VibrateIconPreferenceController.java
++++ b/src/com/android/settings/notification/VibrateIconPreferenceController.java
+@@ -35,7 +35,7 @@ public class VibrateIconPreferenceController extends SettingPrefController {
+         super(context, parent, lifecycle);
+         mHasVibrator = context.getSystemService(Vibrator.class).hasVibrator();
+         mPreference = new SettingPref(
+-            TYPE_SECURE, KEY_VIBRATE_ICON, Secure.STATUS_BAR_SHOW_VIBRATE_ICON, 0 /*default off*/);
++            TYPE_SECURE, KEY_VIBRATE_ICON, Secure.STATUS_BAR_SHOW_VIBRATE_ICON, 1 /*default off*/);
+     }
+ 
+     @Override

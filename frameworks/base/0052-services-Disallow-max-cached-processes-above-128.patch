@@ -1,0 +1,33 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Pranav Vashi <neobuddy89@gmail.com>
+Date: Thu, 10 Apr 2025 01:06:39 +0800
+Subject: [PATCH] services: Disallow max cached processes above 128
+
+* No QCOM devices has value above 128. Let's prevent devices misusing device config
+  or overlay to modify no. of cached processes.
+* Shorter time to kill empty app processes.
+
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+
+diff --git a/services/core/java/com/android/server/am/ActivityManagerConstants.java b/services/core/java/com/android/server/am/ActivityManagerConstants.java
+index e9181cb40a63a483eddb54767f058267d1c7ce98..9c5411d39456039396633361f01dfa574ccddf44 100644
+--- a/services/core/java/com/android/server/am/ActivityManagerConstants.java
++++ b/services/core/java/com/android/server/am/ActivityManagerConstants.java
+@@ -181,7 +181,7 @@ final class ActivityManagerConstants extends ContentObserver {
+     static final String KEY_FOLLOW_UP_OOMADJ_UPDATE_WAIT_DURATION =
+             "follow_up_oomadj_update_wait_duration";
+ 
+-    private static final int DEFAULT_MAX_CACHED_PROCESSES = 1024;
++    private static final int DEFAULT_MAX_CACHED_PROCESSES = 128;
+     private static final boolean DEFAULT_PRIORITIZE_ALARM_BROADCASTS = true;
+     private static final long DEFAULT_FGSERVICE_MIN_SHOWN_TIME = 2*1000;
+     private static final long DEFAULT_FGSERVICE_MIN_REPORT_TIME = 3*1000;
+@@ -943,7 +943,7 @@ final class ActivityManagerConstants extends ContentObserver {
+     private static final String KEY_MAX_EMPTY_TIME_MILLIS =
+             "max_empty_time_millis";
+ 
+-    private static final long DEFAULT_MAX_EMPTY_TIME_MILLIS = 1000L * 60L * 60L * 1000L;
++    private static final long DEFAULT_MAX_EMPTY_TIME_MILLIS = 30L * 60L * 1000L;
+ 
+     volatile long mMaxEmptyTimeMillis = DEFAULT_MAX_EMPTY_TIME_MILLIS;
+ 

@@ -1,0 +1,28 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: rmp22 <195054967+rmp22@users.noreply.github.com>
+Date: Wed, 24 Sep 2025 16:38:51 +0800
+Subject: [PATCH] ShortcutService: Reduce shortcut service ram usage
+
+Change-Id: Ifa087cd09020159e4b559f35dd22091f92400f6a
+Signed-off-by: rmp22 <195054967+rmp22@users.noreply.github.com>
+
+diff --git a/services/core/java/com/android/server/pm/ShortcutService.java b/services/core/java/com/android/server/pm/ShortcutService.java
+index 2c48d579b7f61d55de63e1df8549bdd17ce670a9..54d846f1e08402e28884bd8e418e1470b0a95799 100644
+--- a/services/core/java/com/android/server/pm/ShortcutService.java
++++ b/services/core/java/com/android/server/pm/ShortcutService.java
+@@ -834,13 +834,9 @@ public class ShortcutService extends IShortcutService.Stub {
+         mMaxShortcutsPerApp = Math.max(0, (int) parser.getLong(
+                 ConfigConstants.KEY_MAX_SHORTCUTS_PER_APP, DEFAULT_MAX_SHORTCUTS_PER_APP));
+ 
+-        final int iconDimensionDp = Math.max(1, injectIsLowRamDevice()
+-                ? (int) parser.getLong(
++        final int iconDimensionDp = Math.max(1, (int) parser.getLong(
+                 ConfigConstants.KEY_MAX_ICON_DIMENSION_DP_LOWRAM,
+-                DEFAULT_MAX_ICON_DIMENSION_LOWRAM_DP)
+-                : (int) parser.getLong(
+-                ConfigConstants.KEY_MAX_ICON_DIMENSION_DP,
+-                DEFAULT_MAX_ICON_DIMENSION_DP));
++                DEFAULT_MAX_ICON_DIMENSION_LOWRAM_DP));
+ 
+         mMaxIconDimension = injectDipToPixel(iconDimensionDp);
+ 

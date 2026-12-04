@@ -1,0 +1,22 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Dmitry Muhomor <muhomor.dmitry@gmail.com>
+Date: Sun, 31 Mar 2024 19:57:38 +0300
+Subject: [PATCH] DocumentsUI: Add REQUEST_INSTALL_PACKAGES uses-permission
+
+This allows the user to install APKs from the Files app if REQUEST_INSTALL_PACKAGES is granted.
+
+APKs from the Download directory could be installed before this change, since DocumentsUI delegates
+handling of such APKs to DownloadProvider.
+
+diff --git a/AndroidManifest.xml b/AndroidManifest.xml
+index 17db083175d9f69bb688c308d1464ce22c45bb1d..d1362e6f19c52943fc24dc6a19031bd5d0f4cd72 100644
+--- a/AndroidManifest.xml
++++ b/AndroidManifest.xml
+@@ -34,6 +34,7 @@
+     <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
+     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+     <uses-permission android:name="android.permission.HIDE_OVERLAY_WINDOWS"/>
++    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+ 
+     <!-- Permissions required for reading and logging compat changes -->
+     <uses-permission android:name="android.permission.LOG_COMPAT_CHANGE"/>

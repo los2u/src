@@ -1,0 +1,36 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Abdulla Shoukathali <abdulla.muhammed.sha@volvocars.com>
+Date: Mon, 7 Jul 2025 01:44:27 -0700
+Subject: [PATCH] Fix ConcurrentModificationException in LocaleStore
+
+Language Settings crashing due to ConcurrentModificationException. The
+structure of the map used for supportedLocaleInfos is being changed
+while it's being read. One way to fix this is by creating a copy of map
+for iteration.
+
+bug: 420412904
+
+Change-Id: Ideb02ac913f474edec5bb437574fb6da94344d0f
+
+diff --git a/core/java/com/android/internal/app/LocaleStore.java b/core/java/com/android/internal/app/LocaleStore.java
+index b3b06037ec24c465694bc8d91b55a167ec1f8092..0ef249be92a70b67d0fa3158654ba55b150f1ca9 100644
+--- a/core/java/com/android/internal/app/LocaleStore.java
++++ b/core/java/com/android/internal/app/LocaleStore.java
+@@ -32,6 +32,7 @@ import com.android.internal.annotations.VisibleForTesting;
+ import java.io.Serializable;
+ import java.lang.annotation.Retention;
+ import java.lang.annotation.RetentionPolicy;
++import java.util.ArrayList;
+ import java.util.Collection;
+ import java.util.HashMap;
+ import java.util.HashSet;
+@@ -615,7 +616,8 @@ public class LocaleStore {
+         boolean hasTargetParent = parent != null;
+         String parentId = hasTargetParent ? parent.getId() : null;
+         HashSet<LocaleInfo> result = new HashSet<>();
+-        for (LocaleStore.LocaleInfo li : supportedLocaleInfos.values()) {
++        Collection<LocaleInfo> currentLocaleInfos = new ArrayList<>(supportedLocaleInfos.values());
++        for (LocaleStore.LocaleInfo li : currentLocaleInfos) {
+             if (isShallIgnore(ignorables, li, translatedOnly)) {
+                 continue;
+             }

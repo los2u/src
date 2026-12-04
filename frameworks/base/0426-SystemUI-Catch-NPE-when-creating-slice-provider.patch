@@ -1,0 +1,56 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: minaripenguin <minaripenguin@users.noreply.github.com>
+Date: Mon, 9 Dec 2024 11:24:36 +0800
+Subject: [PATCH] SystemUI: Catch NPE when creating slice provider
+
+avoid bootloop when slice provider creation fails
+
+cc: mnri
+
+Signed-off-by: minaripenguin <minaripenguin@users.noreply.github.com>
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+
+diff --git a/packages/SystemUI/src/com/android/systemui/keyguard/KeyguardSliceProvider.java b/packages/SystemUI/src/com/android/systemui/keyguard/KeyguardSliceProvider.java
+index 33e454d5c4216149577699baea2249876925f562..e9c484d65a57a1cc14e198ae01c7c437cb1a683d 100644
+--- a/packages/SystemUI/src/com/android/systemui/keyguard/KeyguardSliceProvider.java
++++ b/packages/SystemUI/src/com/android/systemui/keyguard/KeyguardSliceProvider.java
+@@ -329,21 +329,25 @@ public class KeyguardSliceProvider extends SliceProvider implements
+         mMediaWakeLock = new SettableWakeLock(
+                 WakeLock.createPartial(getContext(), mWakeLockLogger, "media"), "media");
+         synchronized (KeyguardSliceProvider.sInstanceLock) {
+-            KeyguardSliceProvider oldInstance = KeyguardSliceProvider.sInstance;
+-            if (oldInstance != null) {
+-                oldInstance.onDestroy();
++            try {
++                KeyguardSliceProvider oldInstance = KeyguardSliceProvider.sInstance;
++                if (oldInstance != null) {
++                    oldInstance.onDestroy();
++                }
++                mDatePattern = getContext().getString(R.string.system_ui_aod_date_pattern);
++                mPendingIntent = PendingIntent.getActivity(getContext(), 0,
++                        new Intent(getContext(), KeyguardSliceProvider.class),
++                        PendingIntent.FLAG_IMMUTABLE);
++                mMediaManager.addCallback(this);
++                mStatusBarStateController.addCallback(this);
++                mNextAlarmController.addCallback(this);
++                mZenModeController.addCallback(this);
++                KeyguardSliceProvider.sInstance = this;
++                registerClockUpdate();
++                updateClockLocked();
++            } catch (Exception e) {
++                return false;
+             }
+-            mDatePattern = getContext().getString(R.string.system_ui_aod_date_pattern);
+-            mPendingIntent = PendingIntent.getActivity(getContext(), 0,
+-                    new Intent(getContext(), KeyguardSliceProvider.class),
+-                    PendingIntent.FLAG_IMMUTABLE);
+-            mMediaManager.addCallback(this);
+-            mStatusBarStateController.addCallback(this);
+-            mNextAlarmController.addCallback(this);
+-            mZenModeController.addCallback(this);
+-            KeyguardSliceProvider.sInstance = this;
+-            registerClockUpdate();
+-            updateClockLocked();
+         }
+         return true;
+     }

@@ -1,0 +1,22 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: minaripenguin <minaripenguin@users.noreply.github.com>
+Date: Tue, 3 Jan 2023 07:19:15 +0800
+Subject: [PATCH] SystemUI: Reduce keyguard indication text padding
+
+* To accomodate charging info with lockscreen bottom shortcuts.
+
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+
+diff --git a/packages/SystemUI/res/values/dimens.xml b/packages/SystemUI/res/values/dimens.xml
+index f1f8b5204e1d476ec4e9f0f88ab7e6cac3c30231..3743b8b5b197c3f7e917995f822c07c2b538ff29 100644
+--- a/packages/SystemUI/res/values/dimens.xml
++++ b/packages/SystemUI/res/values/dimens.xml
+@@ -345,7 +345,7 @@
+     <dimen name="keyguard_indication_bottom_padding">16sp</dimen>
+ 
+     <!-- The padding at start and end of indication text shown on AOD -->
+-    <dimen name="keyguard_indication_text_padding">16dp</dimen>
++    <dimen name="keyguard_indication_text_padding">12dp</dimen>
+ 
+     <!-- The min height on the indication text shown on AOD -->
+     <dimen name="keyguard_indication_text_min_height">48dp</dimen>

@@ -1,0 +1,54 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: rmp22 <195054967+rmp22@users.noreply.github.com>
+Date: Wed, 18 Jun 2025 19:29:14 +0800
+Subject: [PATCH] QSAnimator: fix random crash
+
+06-18 18:54:10.747  2012  2012 E QSAnimator: Trying to create animators for empty page 2. Tiles: [internet, bt, flashlight, dnd, alarm, airplane, controls, wallet, rotation, battery, cast, screenrecord, mictoggle, cameratoggle, custom(com.android.permissioncontroller/.permission.service.v33.SafetyCenterQsTileService), nfc, dark]
+06-18 18:54:10.747  2012  2012 D AndroidRuntime: Shutting down VM
+06-18 18:54:10.748  2012  2012 E AndroidRuntime: FATAL EXCEPTION: main
+06-18 18:54:10.748  2012  2012 E AndroidRuntime: Process: com.android.systemui, PID: 2012
+06-18 18:54:10.748  2012  2012 E AndroidRuntime: java.lang.NullPointerException: Attempt to invoke virtual method 'java.lang.Class java.lang.Object.getClass()' on a null object reference
+06-18 18:54:10.748  2012  2012 E AndroidRuntime: 	at com.android.systemui.qs.TouchAnimator$Builder.addFloat(go/retraceme ebada943079844490f5faef378f5e1e2a2d320424389cf32578076b01f7391dd:153)
+06-18 18:54:10.748  2012  2012 E AndroidRuntime: 	at com.android.systemui.qs.QSAnimator.addNonFirstPageAnimators(go/retraceme ebada943079844490f5faef378f5e1e2a2d320424389cf32578076b01f7391dd:274)
+06-18 18:54:10.748  2012  2012 E AndroidRuntime: 	at com.android.systemui.qs.QSAnimator.onPageChanged(go/retraceme ebada943079844490f5faef378f5e1e2a2d320424389cf32578076b01f7391dd:20)
+06-18 18:54:10.748  2012  2012 E AndroidRuntime: 	at androidx.viewpager.widget.ViewPager.onPageScrolled(go/retraceme ebada943079844490f5faef378f5e1e2a2d320424389cf32578076b01f7391dd:175)
+06-18 18:54:10.748  2012  2012 E AndroidRuntime: 	at androidx.viewpager.widget.ViewPager.pageScrolled(go/retraceme ebada943079844490f5faef378f5e1e2a2d320424389cf32578076b01f7391dd:60)
+06-18 18:54:10.748  2012  2012 E AndroidRuntime: 	at androidx.viewpager.widget.ViewPager.scrollToItem(go/retraceme ebada943079844490f5faef378f5e1e2a2d320424389cf32578076b01f7391dd:307)
+06-18 18:54:10.748  2012  2012 E AndroidRuntime: 	at androidx.viewpager.widget.ViewPager.setCurrentItemInternal(go/retraceme ebada943079844490f5faef378f5e1e2a2d320424389cf32578076b01f7391dd:150)
+06-18 18:54:10.748  2012  2012 E AndroidRuntime: 	at com.android.systemui.qs.PagedTileLayout.setCurrentItem(go/retraceme ebada943079844490f5faef378f5e1e2a2d320424389cf32578076b01f7391dd:20)
+06-18 18:54:10.748  2012  2012 E AndroidRuntime: 	at com.android.systemui.qs.QSPanel$$ExternalSyntheticLambda2.run(go/retraceme ebada943079844490f5faef378f5e1e2a2d320424389cf32578076b01f7391dd:6)
+06-18 18:54:10.748  2012  2012 E AndroidRuntime: 	at android.os.Handler.handleCallback(Handler.java:991)
+06-18 18:54:10.748  2012  2012 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:102)
+06-18 18:54:10.748  2012  2012 E AndroidRuntime: 	at android.os.Looper.loopOnce(Looper.java:232)
+06-18 18:54:10.748  2012  2012 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:317)
+06-18 18:54:10.748  2012  2012 E AndroidRuntime: 	at android.app.ActivityThread.main(ActivityThread.java:8934)
+06-18 18:54:10.748  2012  2012 E AndroidRuntime: 	at java.lang.reflect.Method.invoke(Native Method)
+06-18 18:54:10.748  2012  2012 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:591)
+06-18 18:54:10.748  2012  2012 E AndroidRuntime: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:911)
+
+Change-Id: I2ca99915f8dcb68046862d14fa5c819570671297
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+
+diff --git a/packages/SystemUI/src/com/android/systemui/qs/QSAnimator.java b/packages/SystemUI/src/com/android/systemui/qs/QSAnimator.java
+index 0cb695cc35534d8c5a3baa2b38c401868a580db4..cc8f68e6fc44dd03843862c2fab34e52da7b0c42 100644
+--- a/packages/SystemUI/src/com/android/systemui/qs/QSAnimator.java
++++ b/packages/SystemUI/src/com/android/systemui/qs/QSAnimator.java
+@@ -221,7 +221,7 @@ public class QSAnimator implements QSHost.Callback, PagedTileLayout.PageListener
+ 
+     private void addNonFirstPageAnimators(int page) {
+         Pair<HeightExpansionAnimator, TouchAnimator> pair = createSecondaryPageAnimators(page);
+-        if (pair != null) {
++        if (pair != null && pair.second != null) {
+             // pair is null in one of two cases:
+             // * mPagedTileLayout is null, meaning we are still setting up.
+             // * the page has no tiles
+@@ -493,6 +493,9 @@ public class QSAnimator implements QSHost.Callback, PagedTileLayout.PageListener
+ 
+         for (int i = 0; i < specs.size(); i++) {
+             QSTileView tileView = mQsPanelController.getTileView(specs.get(i));
++            if (tileView == null) {
++                return null;
++            }
+             getRelativePosition(mTmpLoc2, tileView, view);
+             int diff = mTmpLoc2[1] - (mQQSTop + qqsLayout.getPhantomTopPosition(i));
+             builder.addFloat(tileView, "translationY", -diff, 0);

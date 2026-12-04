@@ -1,0 +1,55 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Shen Lin <shhenlin@gmail.com>
+Date: Thu, 2 Mar 2023 11:38:27 +0800
+Subject: [PATCH] Launcher3: Fix potential ConcurrentModificationException
+
+The workspaceItemInfos passed in may be modified elsewhere at the same
+time as this executor is running, we can introduce a new ArrayList
+object initialized with all original workspaceItemInfos to avoid
+ConcurrentModificationException as a tricky workaround.
+
+Bug: 271324475
+Test: atest
+Change-Id: I087e2b780a35743b8f9cb1371dd13fa241737f8c
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+
+diff --git a/src/com/android/launcher3/folder/FolderNameProvider.java b/src/com/android/launcher3/folder/FolderNameProvider.java
+index be5f8f76efe42bdcecf6356c71d44d91262ca8e9..c408946a933a634e8a0db93f98e2e25f4eaf00ea 100644
+--- a/src/com/android/launcher3/folder/FolderNameProvider.java
++++ b/src/com/android/launcher3/folder/FolderNameProvider.java
+@@ -48,6 +48,8 @@ import java.util.List;
+ import java.util.Objects;
+ import java.util.Optional;
+ import java.util.Set;
++import java.util.function.Function;
++import java.util.function.Predicate;
+ import java.util.stream.Collectors;
+ 
+ /**
+@@ -111,9 +113,11 @@ public class FolderNameProvider implements ResourceBasedOverride {
+             Log.d(TAG, "getSuggestedFolderName:" + nameInfos.toString());
+         }
+ 
++        // A shallow copy tring to avoid ConcurrentModificationException
++        final ArrayList<WorkspaceItemInfo> candidates = new ArrayList<>(workspaceItemInfos);
+         // If all the icons are from work profile,
+         // Then, suggest "Work" as the folder name
+-        Set<UserHandle> users = workspaceItemInfos.stream().map(w -> w.user)
++        Set<UserHandle> users = candidates.stream().map(w -> w.user)
+                 .collect(Collectors.toSet());
+         if (users.size() == 1 && !users.contains(Process.myUserHandle())) {
+             setAsLastSuggestion(nameInfos, getWorkFolderName(context));
+@@ -121,10 +125,9 @@ public class FolderNameProvider implements ResourceBasedOverride {
+ 
+         // If all the icons are from same package (e.g., main icon, shortcut, shortcut)
+         // Then, suggest the package's title as the folder name
+-        Set<String> packageNames = workspaceItemInfos.stream()
+-                .map(WorkspaceItemInfo::getTargetComponent)
+-                .filter(Objects::nonNull)
+-                .map(ComponentName::getPackageName)
++        Set<String> packageNames = candidates.stream()
++                .filter(workspaceItemInfo -> workspaceItemInfo.getTargetComponent() != null)
++                .map(workspaceItemInfo -> workspaceItemInfo.getTargetComponent().getPackageName())
+                 .collect(Collectors.toSet());
+ 
+         if (packageNames.size() == 1) {

@@ -1,0 +1,26 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: minaripenguin <minaripenguin@users.noreply.github.com>
+Date: Fri, 9 May 2025 20:20:12 +0800
+Subject: [PATCH] core: Make all list dividers transparent
+
+Signed-off-by: minaripenguin <minaripenguin@users.noreply.github.com>
+
+diff --git a/core/res/res/values/colors_device_defaults.xml b/core/res/res/values/colors_device_defaults.xml
+index 4c5a008a3402e89711944bdbe7d5c8ef3087f58b..441dbe7de44155125e15de5ab90b60340bed8308 100644
+--- a/core/res/res/values/colors_device_defaults.xml
++++ b/core/res/res/values/colors_device_defaults.xml
+@@ -69,10 +69,10 @@
+     <color name="error_color_device_default_dark">@color/error_color_material_dark</color>
+     <color name="error_color_device_default_light">@color/error_color_material_light</color>
+ 
+-    <color name="list_divider_color_light">@color/system_neutral1_200</color>
+-    <color name="list_divider_color_dark">@color/system_neutral1_700</color>
+-    <color name="list_divider_opacity_device_default_light">@android:color/white</color>
+-    <color name="list_divider_opacity_device_default_dark">@android:color/white</color>
++    <color name="list_divider_color_light">@android:color/transparent</color>
++    <color name="list_divider_color_dark">@android:color/transparent</color>
++    <color name="list_divider_opacity_device_default_light">@android:color/transparent</color>
++    <color name="list_divider_opacity_device_default_dark">@android:color/transparent</color>
+ 
+     <color name="loading_gradient_background_color_dark">#44484C</color>
+     <color name="loading_gradient_background_color_light">#F8F9FA</color>

@@ -1,0 +1,37 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: lijilou <lijilou@xiaomi.corp-partner.google.com>
+Date: Mon, 2 Dec 2024 13:42:16 +0800
+Subject: [PATCH] JobConcurrencyManager: fix the NPE problem.
+
+ mRunningJob maybe null if there is no job running.
+
+Test: OEM monkey test
+Flag: EXEMPT bugfix
+Bug: 381776408
+Change-Id: I36284ba4afe28d6da57ee79a2d27d722928747ae
+
+diff --git a/apex/jobscheduler/service/java/com/android/server/job/JobConcurrencyManager.java b/apex/jobscheduler/service/java/com/android/server/job/JobConcurrencyManager.java
+index bee1ad61038013d48679119ee5ba2cc4fbb241a0..c2d21b3e79f1143b1aa4ca8cc346a1290ffc7580 100644
+--- a/apex/jobscheduler/service/java/com/android/server/job/JobConcurrencyManager.java
++++ b/apex/jobscheduler/service/java/com/android/server/job/JobConcurrencyManager.java
+@@ -1017,7 +1017,7 @@ class JobConcurrencyManager {
+                 for (int p = preferredUidOnly.size() - 1; p >= 0; --p) {
+                     final ContextAssignment assignment = preferredUidOnly.get(p);
+                     final JobStatus runningJob = assignment.context.getRunningJobLocked();
+-                    if (runningJob.getUid() != nextPending.getUid()) {
++                    if (runningJob == null || runningJob.getUid() != nextPending.getUid()) {
+                         continue;
+                     }
+                     final int jobBias = mService.evaluateJobBiasLocked(runningJob);
+@@ -1899,8 +1899,9 @@ class JobConcurrencyManager {
+         for (int i = 0; i < mActiveServices.size(); i++) {
+             final JobServiceContext jc = mActiveServices.get(i);
+             final JobStatus js = jc.getRunningJobLocked();
+-            if (jc.stopIfExecutingLocked(pkgName, userId, namespace, matchJobId, jobId,
+-                    stopReason, internalStopReason)) {
++            if (js != null &&
++                    jc.stopIfExecutingLocked(pkgName, userId, namespace,
++                        matchJobId, jobId, stopReason, internalStopReason)) {
+                 foundSome = true;
+                 pw.print("Stopping job: ");
+                 js.printUniqueId(pw);

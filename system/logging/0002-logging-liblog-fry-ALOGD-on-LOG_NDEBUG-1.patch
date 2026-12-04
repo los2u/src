@@ -1,0 +1,48 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: fukiame <fukiame@proton.me>
+Date: Sun, 11 Jan 2026 13:33:45 +0700
+Subject: [PATCH] logging: liblog: fry ALOGD on LOG_NDEBUG=1
+
+same as ALOGV
+
+Change-Id: I94eddbadeaafb0445d3b5956284c184f370dc2d0
+Signed-off-by: fukiame <fukiame@proton.me>
+
+diff --git a/liblog/include/log/log_main.h b/liblog/include/log/log_main.h
+index 6fb1a91ada26b0fff9e6e30c16dde3e6a08d193a..2cca2fd49b6a99554d139158f42545ec8aaa4ff3 100644
+--- a/liblog/include/log/log_main.h
++++ b/liblog/include/log/log_main.h
+@@ -228,15 +228,30 @@ extern int __fake_use_va_args(int, ...);
+  * Simplified macro to send a debug log message using the current LOG_TAG.
+  */
+ #ifndef ALOGD
+-#define ALOGD(...) ((void)ALOG(LOG_DEBUG, LOG_TAG, __VA_ARGS__))
++#define __ALOGD(...) ((void)ALOG(LOG_DEBUG, LOG_TAG, __VA_ARGS__))
++#if LOG_NDEBUG
++#define ALOGD(...)                   \
++  do {                               \
++    __FAKE_USE_VA_ARGS(__VA_ARGS__); \
++    if (false) {                     \
++      __ALOGD(__VA_ARGS__);          \
++    }                                \
++  } while (false)
++#else
++#define ALOGD(...) __ALOGD(__VA_ARGS__)
++#endif
+ #endif
+ 
+ #ifndef ALOGD_IF
+-#define ALOGD_IF(cond, ...)                                                             \
+-  ((__predict_false(cond))                                                              \
++#if LOG_NDEBUG
++#define ALOGD_IF(cond, ...) __FAKE_USE_VA_ARGS(__VA_ARGS__)
++#else
++#define ALOGD_IF(cond, ...)                                                               \
++  ((__predict_false(cond))                                                                \
+        ? (__FAKE_USE_VA_ARGS(__VA_ARGS__), (void)ALOG(LOG_DEBUG, LOG_TAG, __VA_ARGS__)) \
+        : ((void)0))
+ #endif
++#endif
+ 
+ /*
+  * Simplified macro to send an info log message using the current LOG_TAG.

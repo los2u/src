@@ -1,0 +1,60 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Pranav Vashi <neobuddy89@gmail.com>
+Date: Fri, 21 Mar 2025 09:51:26 +0800
+Subject: [PATCH] Launcher3: Make it a platform package
+
+Change-Id: Ie76d2a7681e091b4e39829e0e61667b58e77f55c
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+Signed-off-by: rmp22 <195054967+rmp22@users.noreply.github.com>
+
+diff --git a/Android.bp b/Android.bp
+index be3ee928ac30dbf6acb67d61a1a4a6fa4b1b9015..e1d0e2ca16f4a878504b4d4413feea79c6eb42b0 100644
+--- a/Android.bp
++++ b/Android.bp
+@@ -453,6 +453,7 @@ android_app {
+     min_sdk_version: min_launcher3_sdk_version,
+     target_sdk_version: "current",
+     plugins: ["dagger2-compiler"],
++    certificate: "platform",
+     privileged: true,
+     system_ext_specific: true,
+ 
+@@ -586,6 +587,7 @@ android_app {
+     min_sdk_version: "current",
+     target_sdk_version: "current",
+ 
++    certificate: "platform",
+     privileged: true,
+     system_ext_specific: true,
+     overrides: [
+@@ -641,6 +643,7 @@ android_app {
+         shrink_resources: true,
+     },
+ 
++    certificate: "platform",
+     privileged: true,
+     system_ext_specific: true,
+     overrides: [
+@@ -683,6 +686,7 @@ android_app {
+         shrink_resources: true,
+     },
+ 
++    certificate: "platform",
+     privileged: true,
+     system_ext_specific: true,
+     overrides: [
+diff --git a/AndroidManifest-common.xml b/AndroidManifest-common.xml
+index fd5c646725ec07093148ee0b7344e617d81b6c96..f3d7127526dc3d03eaf649dde774f8ddbab2f095 100644
+--- a/AndroidManifest-common.xml
++++ b/AndroidManifest-common.xml
+@@ -20,7 +20,9 @@
+ <manifest
+     xmlns:android="http://schemas.android.com/apk/res/android"
+     xmlns:tools="http://schemas.android.com/tools"
+-    package="com.android.launcher3">
++    package="com.android.launcher3"
++    coreApp="true"
++    android:sharedUserId="android.uid.system">
+ 
+     <!--
+     The manifest defines the common entries that should be present in any derivative of Launcher3.

@@ -1,0 +1,138 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: 1582130940 <19632674+1582130940@users.noreply.github.com>
+Date: Sun, 14 Aug 2022 10:07:15 +0800
+Subject: [PATCH] SystemUI: Grant permissions
+
+* Grant READ_PHONE_STATE permission
+Martin Bouchet <tincho5588@gmail.com>
+
+* Set android.permission.HIGH_SAMPLING_RATE_SENSORS
+Jayant-Deshmukh <jayantdeshmuk008@gmail.com>
+
+* Remove duplicate uses-permission
+"dooyoung.hwang" <dooyoung.hwang@lge.com>
+
+* Grant INTERACT_ACROSS_USERS_FULL permission for smartspace
+cjh1249131356 <cjh1249131356@gmail.com>
+
+* Grant additional permissions for smartspace
+Andrzej Perczak <linux@andrzejperczak.com>
+
+* Provide missing permissions for SystemUI
+johnmart19 <johnivan19999@gmail.com>
+
+* Add "android.permission.READ_PHONE_STATE" to manifest
+Janson Kang <temasek71@gmail.com>
+
+* Add missing systemui permissions
+Pranav Temkar <pranavtemkar@gmail.com>
+
+* Add required priv-app permissions for SystemUIGoogle
+Pranav Vashi <neobuddy89@gmail.com>
+
+Co-authored-by: Martin Bouchet <tincho5588@gmail.com>
+Co-authored-by: Jayant-Deshmukh <jayantdeshmuk008@gmail.com>
+Co-authored-by: "dooyoung.hwang" <dooyoung.hwang@lge.com>
+Co-authored-by: cjh1249131356 <cjh1249131356@gmail.com>
+Co-authored-by: Andrzej Perczak <linux@andrzejperczak.com>
+Co-authored-by: johnmart19 <johnivan19999@gmail.com>
+Co-authored-by: Janson Kang <temasek71@gmail.com>
+Co-authored-by: Pranav Temkar <pranavtemkar@gmail.com>
+Co-authored-by: Pranav Vashi <neobuddy89@gmail.com>
+
+diff --git a/data/etc/com.android.systemui.xml b/data/etc/com.android.systemui.xml
+index 38ea4ac8d109ddf61880b39baf177a71dc161688..4734bf97051e47e257fdc3986e51cec0e9c77436 100644
+--- a/data/etc/com.android.systemui.xml
++++ b/data/etc/com.android.systemui.xml
+@@ -16,11 +16,16 @@
+   -->
+ <permissions>
+     <privapp-permissions package="com.android.systemui">
++        <permission name="android.permission.ACCESS_CONTEXT_HUB"/>
++        <permission name="android.permission.ACCESS_FINE_LOCATION"/>
++        <permission name="android.permission.ACCESS_SURFACE_FLINGER" />
+         <permission name="android.permission.CAPTURE_AUDIO_OUTPUT"/>
+         <permission name="android.permission.ALLOW_SLIPPERY_TOUCHES"/>
+         <permission name="android.permission.BATTERY_STATS"/>
+         <permission name="android.permission.BIND_APPWIDGET"/>
++        <permission name="android.permission.BLUETOOTH_CONNECT"/>
+         <permission name="android.permission.BLUETOOTH_PRIVILEGED"/>
++        <permission name="android.permission.CAPTURE_AUDIO_OUTPUT"/>
+         <permission name="android.permission.CHANGE_COMPONENT_ENABLED_STATE"/>
+         <permission name="android.permission.CHANGE_DEVICE_IDLE_TEMP_WHITELIST"/>
+         <permission name="android.permission.CHANGE_OVERLAY_PACKAGES"/>
+@@ -31,6 +36,8 @@
+         <permission name="android.permission.DUMP"/>
+         <permission name="android.permission.GET_APP_OPS_STATS"/>
+         <permission name="android.permission.INTERACT_ACROSS_USERS"/>
++        <permission name="android.permission.INTERACT_ACROSS_USERS_FULL"/>
++        <permission name="android.permission.INTERNAL_SYSTEM_WINDOW" />
+         <permission name="android.permission.LOCATION_HARDWARE"/>
+         <permission name="android.permission.MANAGE_DEBUGGING"/>
+         <permission name="android.permission.MANAGE_GAME_MODE" />
+@@ -48,17 +55,22 @@
+         <permission name="android.permission.OBSERVE_GRANT_REVOKE_PERMISSIONS" />
+         <permission name="android.permission.OVERRIDE_WIFI_CONFIG"/>
+         <permission name="android.permission.PACKAGE_USAGE_STATS" />
++        <permission name="android.permission.READ_CONTACTS"/>
+         <permission name="android.permission.READ_DREAM_STATE"/>
+         <permission name="android.permission.READ_FRAME_BUFFER"/>
+         <permission name="android.permission.READ_NETWORK_USAGE_HISTORY"/>
++        <permission name="android.permission.READ_PHONE_STATE" />
+         <permission name="android.permission.READ_PRIVILEGED_PHONE_STATE"/>
+         <permission name="android.permission.READ_PRECISE_PHONE_STATE"/>
+         <permission name="android.permission.READ_SYSTEM_GRAMMATICAL_GENDER"/>
+         <permission name="android.permission.READ_WALLPAPER_INTERNAL"/>
+         <permission name="android.permission.REAL_GET_TASKS"/>
++        <permission name="android.permission.REGISTER_STATS_PULL_ATOM"/>
+         <permission name="android.permission.REQUEST_NETWORK_SCORES"/>
+         <permission name="android.permission.RECEIVE_MEDIA_RESOURCE_USAGE"/>
++        <permission name="android.permission.ROTATE_SURFACE_FLINGER" />
+         <permission name="android.permission.SATELLITE_COMMUNICATION"/>
++        <permission name="android.permission.SET_WALLPAPER_COMPONENT"/>
+         <permission name="android.permission.SET_WALLPAPER_DIM_AMOUNT"/>
+         <permission name="android.permission.START_ACTIVITIES_FROM_BACKGROUND" />
+         <permission name="android.permission.START_ACTIVITY_AS_CALLER"/>
+@@ -94,5 +106,6 @@
+         <permission name="android.permission.CONTROL_UI_TRACING" />
+         <permission name="android.permission.START_FOREGROUND_SERVICES_FROM_BACKGROUND" />
+         <permission name="android.permission.OVERRIDE_SYSTEM_KEY_BEHAVIOR_IN_FOCUSED_WINDOW"/>
++        <permission name="android.permission.WRITE_APN_SETTINGS"/>
+     </privapp-permissions>
+ </permissions>
+diff --git a/packages/SystemUI/AndroidManifest.xml b/packages/SystemUI/AndroidManifest.xml
+index 8825cce735f7328968d87e4520c2510f83354b86..f02ed78bd1d289ddc44c00d177b6ec4551994d8d 100644
+--- a/packages/SystemUI/AndroidManifest.xml
++++ b/packages/SystemUI/AndroidManifest.xml
+@@ -24,6 +24,7 @@
+         coreApp="true">
+ 
+     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
++    <uses-permission android:name="android.permission.HIGH_SAMPLING_RATE_SENSORS" />
+ 
+     <!-- Used to read wallpaper -->
+     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
+@@ -49,7 +50,6 @@
+     <uses-permission android:name="android.permission.MANAGE_USERS" />
+     <uses-permission android:name="android.permission.READ_PROFILE" />
+     <uses-permission android:name="android.permission.READ_CONTACTS" />
+-    <uses-permission android:name="android.permission.CONFIGURE_WIFI_DISPLAY" />
+     <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" />
+     <uses-permission android:name="android.permission.GET_APP_OPS_STATS" />
+     <uses-permission android:name="android.permission.USE_RESERVED_DISK" />
+@@ -58,6 +58,7 @@
+     <uses-permission android:name="android.permission.MANAGE_CONTENT_SUGGESTIONS"/>
+ 
+     <!-- Networking and telephony -->
++    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+     <uses-permission android:name="android.permission.BLUETOOTH" />
+     <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" />
+     <uses-permission android:name="android.permission.BLUETOOTH_ADVERTISE"
+@@ -69,6 +70,7 @@
+     <uses-permission android:name="android.permission.BLUETOOTH_PRIVILEGED" />
+     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+     <uses-permission android:name="android.permission.CHANGE_NETWORK_STATE" />
++    <uses-permission android:name="android.permission.READ_PHONE_STATE" />
+     <uses-permission android:name="android.permission.READ_PRIVILEGED_PHONE_STATE" />
+     <uses-permission android:name="android.permission.READ_PRECISE_PHONE_STATE" />
+     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />

@@ -1,0 +1,20 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: OdSazib <odsazib@gmail.com>
+Date: Wed, 20 Sep 2023 22:09:38 +0800
+Subject: [PATCH] cleanbuild: Add *.cpio *.json to installclean_files
+
+
+diff --git a/ui/build/cleanbuild.go b/ui/build/cleanbuild.go
+index f827de23159e5136adadc8987a2383314fb59015..62708ab2cf5c962297d1ebb3ae63f09cd3f3749f 100644
+--- a/ui/build/cleanbuild.go
++++ b/ui/build/cleanbuild.go
+@@ -123,7 +123,9 @@ func installClean(ctx Context, config Config) {
+ 		hostOut("vts10"),
+ 		hostOut("vts-core"),
+ 		hostCommonOut("obj/PACKAGING"),
++		productOut("*.cpio"),
+ 		productOut("*.img"),
++		productOut("*.json"),
+ 		productOut("*.zip"),
+ 		productOut("*.zip.sha256sum"),
+ 		productOut("android-info.txt"),

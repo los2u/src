@@ -1,0 +1,26 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: lijilou <lijilou@xiaomi.corp-partner.google.com>
+Date: Fri, 6 Dec 2024 17:57:20 +0800
+Subject: [PATCH] add the lock in toString method.
+
+The mConnections should be called with the mActivity lock.
+
+Bug: none
+Flag: EXEMPT minor optimization
+Google: 3392609
+Change-Id: Id8f34aa79a53824ee8817e8d58c6b72a1bedce58
+
+diff --git a/services/core/java/com/android/server/wm/ActivityServiceConnectionsHolder.java b/services/core/java/com/android/server/wm/ActivityServiceConnectionsHolder.java
+index 1208b6ef396f7d7462341bdaacefc12ff1b8e646..08ceb61e14a80cd45e8e7adc087b9e54c803f4cb 100644
+--- a/services/core/java/com/android/server/wm/ActivityServiceConnectionsHolder.java
++++ b/services/core/java/com/android/server/wm/ActivityServiceConnectionsHolder.java
+@@ -142,6 +142,8 @@ public class ActivityServiceConnectionsHolder<T> {
+     /** Used by {@link ActivityRecord#dump}. */
+     @Override
+     public String toString() {
+-        return String.valueOf(mConnections);
++        synchronized (mActivity) {
++            return String.valueOf(mConnections);
++        }
+     }
+ }

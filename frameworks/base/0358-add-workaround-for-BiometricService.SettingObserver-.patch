@@ -1,0 +1,32 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Dmitry Muhomor <muhomor.dmitry@gmail.com>
+Date: Tue, 26 Dec 2023 19:25:49 +0200
+Subject: [PATCH] add workaround for BiometricService.SettingObserver
+ system_server crash
+
+mCallbacks is an ArrayList that is updated from multiple threads without synchronization.
+
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+
+diff --git a/services/core/java/com/android/server/biometrics/BiometricService.java b/services/core/java/com/android/server/biometrics/BiometricService.java
+index b365ef7ff61c2d1df9abcae0913f11e961990654..ae161f78077872490e509e1f8a17cfc1bffa6050 100644
+--- a/services/core/java/com/android/server/biometrics/BiometricService.java
++++ b/services/core/java/com/android/server/biometrics/BiometricService.java
+@@ -450,10 +450,13 @@ public class BiometricService extends SystemService {
+         }
+ 
+         void notifyEnabledOnKeyguardCallbacks(int userId) {
+-            List<EnabledOnKeyguardCallback> callbacks = mCallbacks;
+-            for (int i = 0; i < callbacks.size(); i++) {
+-                callbacks.get(i).notify(
+-                        mBiometricEnabledOnKeyguard.getOrDefault(userId, DEFAULT_KEYGUARD_ENABLED),
++            EnabledOnKeyguardCallback[] callbacks = mCallbacks.toArray(new EnabledOnKeyguardCallback[0]);
++            for (var cb : callbacks) {
++                if (cb == null) {
++                    Slog.d(TAG, "null callback in notifyEnabledOnKeyguardCallbacks", new Throwable());
++                    continue;
++                }
++                cb.notify(mBiometricEnabledOnKeyguard.getOrDefault(userId, DEFAULT_KEYGUARD_ENABLED),
+                         userId);
+             }
+         }

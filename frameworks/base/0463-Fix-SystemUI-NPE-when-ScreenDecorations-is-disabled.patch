@@ -1,0 +1,34 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: xi yu <yuxi1@xiaomi.com>
+Date: Fri, 19 Aug 2022 08:56:14 +0000
+Subject: [PATCH] Fix SystemUI NPE when ScreenDecorations is disabled
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+The variables mRoundedCornerFactory and mRoundedCornerResDelegate will be null if we disable ScrrenDecorations by the property debug.disable_screen_decorations. As a result, when we catch a bugreport, a NullPointerException will happen in method hasRoundedCorners() and mRoundedCornerResDelegate.dump(pw, args) because mRoundedCornerFactory and mRoundedCornerResDelegate are null.
+
+Bug: 243111393
+Test: manual
+Change-Id: Id8a45ea369530245cbad5df6dc634998f1904660
+Signed-off-by: minaripenguin <minaripenguin@users.noreply.github.com>
+Signed-off-by: Hưng Phan <phandinhhungvp2001@gmail.com>
+
+diff --git a/packages/SystemUI/src/com/android/systemui/ScreenDecorations.java b/packages/SystemUI/src/com/android/systemui/ScreenDecorations.java
+index 4e3749eac2ac2e1c390cfb9f4f28d22133c0117f..a94c734d4fec6cfdcc528e03e4e2122962800131 100644
+--- a/packages/SystemUI/src/com/android/systemui/ScreenDecorations.java
++++ b/packages/SystemUI/src/com/android/systemui/ScreenDecorations.java
+@@ -1189,7 +1189,12 @@ public class ScreenDecorations implements
+                 }
+             }
+         }
+-        mRoundedCornerResDelegate.dump(pw, args);
++        if (!DEBUG_DISABLE_SCREEN_DECORATIONS) {
++            mRoundedCornerResDelegate.dump(pw, args);
++        } else {
++            pw.println("  RoundedCornerResDelegate state:" +
++                       " skipped due to ScreenDecorations disabled");
++        }
+         mDebugRoundedCornerDelegate.dump(pw);
+     }
+ 

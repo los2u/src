@@ -1,0 +1,19 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: rmp22 <195054967+rmp22@users.noreply.github.com>
+Date: Thu, 6 Mar 2025 06:25:24 +0800
+Subject: [PATCH] init: Wipe resource/package cache on upgrade
+
+Change-Id: Ica8d0d2fbbbdbbf1c704a08549cee32f0e55c6af
+
+diff --git a/rootdir/init.rc b/rootdir/init.rc
+index 58d3ff0a067bd946ae9fd14e051f1c3590260b1e..ec1bcc8744afaf8954d42ca5b903ddb3113c090d 100644
+--- a/rootdir/init.rc
++++ b/rootdir/init.rc
+@@ -1380,3 +1380,7 @@ on property:sys.snapshotctl.map=requested
+ on property:sys.snapshotctl.unmap=requested
+     exec - root root system -- /system/bin/snapshotctl unmap
+     setprop sys.snapshotctl.unmap "finished"
++
++on property:persist.sys.is_upgrade=1
++  exec - system system -- /bin/rm -rf /data/system/package_cache
++  exec - system system -- /bin/rm -rf /data/resource-cache

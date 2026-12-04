@@ -1,0 +1,28 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Himanshu Agrawal <hagraw@codeaurora.org>
+Date: Sun, 22 Aug 2021 10:51:30 +0530
+Subject: [PATCH] input: Fixes ubsan shift-out-of-bounds SIGABRT
+
+There are now global sanitizers that will
+be applied to all modules, so we no longer
+need to decalre local sanitizer options.
+One of the local sanitizer options caused a
+ubsan shift-out-of-bounds SIGABRT in several
+location modules in code that does not appear
+to have anything problematic with it.
+
+Test: Build with SDClang 12 and look out for FATAL errors.
+Change-Id: I6beb96c8d8547639092ba0d2e8b29387105544bd
+
+diff --git a/libs/input/Android.bp b/libs/input/Android.bp
+index a4ae54b3511dc6077b0b1937ecb335e289bcd8f4..1e89100036ca6aa89c9a82fbd2ff35992f15b638 100644
+--- a/libs/input/Android.bp
++++ b/libs/input/Android.bp
+@@ -281,7 +281,6 @@ cc_library {
+     sanitize: {
+         undefined: true,
+         all_undefined: true,
+-        misc_undefined: ["integer"],
+     },
+ 
+     static_libs: [

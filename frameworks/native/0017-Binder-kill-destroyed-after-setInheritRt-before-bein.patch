@@ -1,0 +1,23 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: fukiame <fukiame@proton.me>
+Date: Sun, 11 Jan 2026 10:19:08 +0700
+Subject: [PATCH] Binder: kill "destroyed after setInheritRt before being
+ parceled" logspam
+
+Change-Id: I3973ed810b05c2cdb1b4978f7a5d6cd776d8a1fe
+Signed-off-by: fukiame <fukiame@proton.me>
+
+diff --git a/libs/binder/Binder.cpp b/libs/binder/Binder.cpp
+index 010d3fcab6b453d06c6189294b15460611531247..e0efb6ab865bd40f6cf13a92fe79d97f164f5b47 100644
+--- a/libs/binder/Binder.cpp
++++ b/libs/binder/Binder.cpp
+@@ -743,9 +743,6 @@ BBinder::~BBinder()
+         if (isRequestingSid()) {
+             ALOGW("Binder %p destroyed when requesting SID before being parceled.", this);
+         }
+-        if (isInheritRt()) {
+-            ALOGW("Binder %p destroyed after setInheritRt before being parceled.", this);
+-        }
+ #ifdef __linux__
+         if (getMinSchedulerPolicy() != SCHED_NORMAL) {
+             ALOGW("Binder %p destroyed after setMinSchedulerPolicy before being parceled.", this);

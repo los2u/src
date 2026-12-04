@@ -1,0 +1,27 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Adithya R <gh0strider.2k18.reborn@gmail.com>
+Date: Tue, 3 Jun 2025 21:44:52 +0530
+Subject: [PATCH] SystemUI: NetworkNameModel: Fall back to SPN if DATA_SPN is
+ null
+
+This fixes "No service" displayed on internet tile.
+Based on upstream fix:
+https://cs.android.com/android/_/android/platform/frameworks/base/+/8bb53fdae8ed19c988e66abb02d940b3c17a7029
+
+Change-Id: I3de9397c6816f4b61269d926bf39cd3bcafb0f2f
+Signed-off-by: Dmitrii <bankersenator@gmail.com>
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+
+diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/mobile/data/model/NetworkNameModel.kt b/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/mobile/data/model/NetworkNameModel.kt
+index 072da07832998f87c83c480805b61297f7421a7e..e4964c3bfd262f1dd600247d84d39de64b615f79 100644
+--- a/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/mobile/data/model/NetworkNameModel.kt
++++ b/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/mobile/data/model/NetworkNameModel.kt
+@@ -109,7 +109,7 @@ fun Intent.toNetworkNameModel(separator: String): NetworkNameModel? {
+                 dataSpn
+             }
+         } else {
+-            getStringExtra(EXTRA_DATA_SPN)
++            getStringExtra(EXTRA_DATA_SPN) ?: getStringExtra(EXTRA_SPN)
+         }
+ 
+     val showPlmn = getBooleanExtra(EXTRA_SHOW_PLMN, false)

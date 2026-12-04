@@ -1,0 +1,24 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: usernameComputer01 <gpmbox01@gmail.com>
+Date: Sat, 4 Mar 2023 11:00:35 +0300
+Subject: [PATCH] fs_mgr: Fix reading max_comp_streams for zram
+
+ The value "max_comp_streams" in the fstab file
+ is not taken into account, since the file is open for reading(re). It is
+ necessary to open the file for writing (re+).
+
+Change-Id: Idcd45a2b019f80393c83a12d647a1c00dcd56dca
+
+diff --git a/fs_mgr/fs_mgr.cpp b/fs_mgr/fs_mgr.cpp
+index 1d881b95b430766df37c29163cd8d44f0c5ca395..7824c81873e389a1435dfeda6ae10fae1878805e 100644
+--- a/fs_mgr/fs_mgr.cpp
++++ b/fs_mgr/fs_mgr.cpp
+@@ -2043,7 +2043,7 @@ bool fs_mgr_swapon_all(const Fstab& fstab) {
+             // we can assume the device number is 0.
+             if (entry.max_comp_streams >= 0) {
+                 auto zram_mcs_fp = std::unique_ptr<FILE, decltype(&fclose)>{
+-                        fopen(ZRAM_CONF_MCS, "re"), fclose};
++                        fopen(ZRAM_CONF_MCS, "re+"), fclose};
+                 if (zram_mcs_fp == nullptr) {
+                     LERROR << "Unable to open zram conf comp device " << ZRAM_CONF_MCS;
+                     ret = false;

@@ -1,0 +1,20 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: rmp22 <195054967+rmp22@users.noreply.github.com>
+Date: Fri, 9 May 2025 19:24:03 +0800
+Subject: [PATCH] SystemUI: Remove brightness mirror background
+
+Change-Id: I8e124824f3386053336a0f676edb009547feb417
+
+diff --git a/packages/SystemUI/res/drawable/brightness_mirror_background.xml b/packages/SystemUI/res/drawable/brightness_mirror_background.xml
+index c4225f11f293992e6c9b09d7ff4dd3d103d2cb3b..2d67215658de072072cee74b9fbbef49ddc672b9 100644
+--- a/packages/SystemUI/res/drawable/brightness_mirror_background.xml
++++ b/packages/SystemUI/res/drawable/brightness_mirror_background.xml
+@@ -21,7 +21,7 @@
+         android:top="@dimen/rounded_slider_boundary_offset"
+         android:bottom="@dimen/rounded_slider_boundary_offset">
+         <shape>
+-            <solid android:color="?attr/underSurface" />
++            <solid android:color="@*android:color/transparent" />
+             <corners android:radius="@dimen/rounded_slider_background_rounded_corner" />
+         </shape>
+     </item>

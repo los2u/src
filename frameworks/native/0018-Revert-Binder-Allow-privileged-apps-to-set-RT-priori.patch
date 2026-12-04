@@ -1,0 +1,38 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: fukiame <fukiame@proton.me>
+Date: Sun, 11 Jan 2026 13:08:31 +0700
+Subject: [PATCH] Revert "Binder: Allow privileged apps to set RT priorities"
+
+This reverts commit 5f99c878a118b8861b4e30e5bb07888cef875d08.
+
+diff --git a/libs/binder/Binder.cpp b/libs/binder/Binder.cpp
+index e0efb6ab865bd40f6cf13a92fe79d97f164f5b47..3c88b4bf529dc5dc4fbccc6caa222780523a30ee 100644
+--- a/libs/binder/Binder.cpp
++++ b/libs/binder/Binder.cpp
+@@ -283,7 +283,7 @@ public:
+     int mPriority = 0;
+ #endif
+     bool mRequestingSid = false;
+-    bool mInheritRt = true;
++    bool mInheritRt = false;
+ 
+     // for below objects
+     RpcMutex mLock;
+@@ -593,7 +593,7 @@ int BBinder::getMinSchedulerPriority() {
+ bool BBinder::isInheritRt() {
+     Extras* e = mExtras.load(std::memory_order_acquire);
+ 
+-    return !e || e->mInheritRt;
++    return e && e->mInheritRt;
+ }
+ 
+ void BBinder::setInheritRt(bool inheritRt) {
+@@ -604,7 +604,7 @@ void BBinder::setInheritRt(bool inheritRt) {
+     Extras* e = mExtras.load(std::memory_order_acquire);
+ 
+     if (!e) {
+-        if (inheritRt) {
++        if (!inheritRt) {
+             return;
+         }
+ 

@@ -1,0 +1,25 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: song tang <song.tang@transsion.com>
+Date: Mon, 11 Aug 2025 19:31:53 -0700
+Subject: [PATCH] Optimize home to desktop transition speed.
+
+Bug: 422656135
+
+Test: Test with various foreground apps (fullscreen, heavy, custom animations) and return to the desktop
+Change-Id: Idce70630688de74a27550bf5829d8d3e0e713b5f
+
+diff --git a/services/core/java/com/android/server/wm/WindowProcessController.java b/services/core/java/com/android/server/wm/WindowProcessController.java
+index 5a0226dda3c8b323ede4670fa95d301cb1fc7da3..73b0d8dca978aa96afd62c7beda6b98cf66b633f 100644
+--- a/services/core/java/com/android/server/wm/WindowProcessController.java
++++ b/services/core/java/com/android/server/wm/WindowProcessController.java
+@@ -1414,6 +1414,10 @@ public class WindowProcessController extends ConfigurationContainer<Configuratio
+         // Posting on handler so WM lock isn't held when we call into AM.
+         final Message m = PooledLambda.obtainMessage(WindowProcessListener::updateProcessInfo,
+                 mListener, updateServiceConnectionActivities, activityChange, updateOomAdj);
++        if (!updateServiceConnectionActivities && activityChange && updateOomAdj && addPendingTopUid) {
++            mAtm.mUiHandler.sendMessageAtFrontOfQueue(m);
++            return;
++        }
+         mAtm.mH.sendMessage(m);
+     }
+ 

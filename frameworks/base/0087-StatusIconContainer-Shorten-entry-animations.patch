@@ -1,0 +1,36 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Ido Ben-Hur <idoybh2@gmail.com>
+Date: Wed, 19 Apr 2023 18:32:49 +0300
+Subject: [PATCH] StatusIconContainer: Shorten entry animations
+
+Change-Id: I024eca841bd02813929e34e7adc8170cf5d7178c
+
+diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/phone/StatusIconContainer.java b/packages/SystemUI/src/com/android/systemui/statusbar/phone/StatusIconContainer.java
+index 144939d1086fd3b3b07b86807543da6c1a5a0132..b2174aa41397b17394187bee4c91c0ca3e868873 100644
+--- a/packages/SystemUI/src/com/android/systemui/statusbar/phone/StatusIconContainer.java
++++ b/packages/SystemUI/src/com/android/systemui/statusbar/phone/StatusIconContainer.java
+@@ -509,7 +509,7 @@ public class StatusIconContainer extends AlphaOptimizedLinearLayout {
+         public AnimationFilter getAnimationFilter() {
+             return mAnimationFilter;
+         }
+-    }.setDuration(200).setDelay(50);
++    }.setDuration(100);
+ 
+     private static final AnimationProperties X_ANIMATION_PROPERTIES = new AnimationProperties() {
+         private AnimationFilter mAnimationFilter = new AnimationFilter().animateX();
+@@ -518,7 +518,7 @@ public class StatusIconContainer extends AlphaOptimizedLinearLayout {
+         public AnimationFilter getAnimationFilter() {
+             return mAnimationFilter;
+         }
+-    }.setDuration(200);
++    }.setDuration(100);
+ 
+     private static final AnimationProperties ANIMATE_ALL_PROPERTIES = new AnimationProperties() {
+         private AnimationFilter mAnimationFilter = new AnimationFilter().animateX().animateY()
+@@ -528,5 +528,5 @@ public class StatusIconContainer extends AlphaOptimizedLinearLayout {
+         public AnimationFilter getAnimationFilter() {
+             return mAnimationFilter;
+         }
+-    }.setDuration(200);
++    }.setDuration(100);
+ }

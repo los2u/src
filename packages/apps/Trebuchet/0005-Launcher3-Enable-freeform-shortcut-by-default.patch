@@ -1,0 +1,22 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Pranav Vashi <neobuddy89@gmail.com>
+Date: Thu, 15 Aug 2024 10:49:49 +0530
+Subject: [PATCH] Launcher3: Enable freeform shortcut by default
+
+* This is set true by default in fwb
+
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+
+diff --git a/quickstep/src/com/android/quickstep/TaskShortcutFactory.java b/quickstep/src/com/android/quickstep/TaskShortcutFactory.java
+index 785666f77ebb5760a03ce073144af2588082d0ec..d6f93194cbafaa1db80f561f74dddb2fc2cbf9a1 100644
+--- a/quickstep/src/com/android/quickstep/TaskShortcutFactory.java
++++ b/quickstep/src/com/android/quickstep/TaskShortcutFactory.java
+@@ -393,7 +393,7 @@ public interface TaskShortcutFactory {
+         private boolean isAvailable(RecentsViewContainer container) {
+             return Settings.Global.getInt(
+                     container.asContext().getContentResolver(),
+-                    Settings.Global.DEVELOPMENT_ENABLE_FREEFORM_WINDOWS_SUPPORT, 0) != 0
++                    Settings.Global.DEVELOPMENT_ENABLE_FREEFORM_WINDOWS_SUPPORT, 1) != 0
+                     && !DesktopModeStatus.canEnterDesktopMode(container.asContext());
+         }
+     };

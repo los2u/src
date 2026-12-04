@@ -1,0 +1,41 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: fukiame <fukiame@proton.me>
+Date: Mon, 23 Nov 2026 00:26:52 +0700
+Subject: [PATCH] SystemUI: clear up shouldShowHybridWarning
+
+Change-Id: I6aa600d896029c6099a3e390de661b1ad1568cba
+Signed-off-by: fukiame <fukiame@proton.me>
+
+diff --git a/packages/SystemUI/src/com/android/systemui/power/PowerUI.java b/packages/SystemUI/src/com/android/systemui/power/PowerUI.java
+index c73f99d05bc5f7db1106a2d40ef5d929a35578fe..121af8e2a6b062ffd295b663335a7f88529a6575 100644
+--- a/packages/SystemUI/src/com/android/systemui/power/PowerUI.java
++++ b/packages/SystemUI/src/com/android/systemui/power/PowerUI.java
+@@ -482,11 +482,6 @@ public class PowerUI implements
+     boolean shouldShowHybridWarning(BatteryStateSnapshot snapshot) {
+         if (snapshot.getPlugged()
+                 || snapshot.getBatteryStatus() == BatteryManager.BATTERY_STATUS_UNKNOWN) {
+-            if (DEBUG) {
+-                Slog.d(TAG, "can't show warning due to - plugged: " + snapshot.getPlugged()
+-                        + " status unknown: "
+-                        + (snapshot.getBatteryStatus() == BatteryManager.BATTERY_STATUS_UNKNOWN));
+-            }
+             return false;
+         }
+ 
+@@ -498,15 +493,7 @@ public class PowerUI implements
+         final boolean canShowSevereWarning = !mSevereWarningShownThisChargeCycle
+                 && snapshot.getBatteryLevel() <= snapshot.getSevereLevelThreshold();
+ 
+-        final boolean canShow = canShowWarning || canShowSevereWarning;
+-
+-        if (DEBUG) {
+-            Slog.d(TAG, "Enhanced trigger is: " + canShow + "\nwith battery snapshot:"
+-                    + " mLowWarningShownThisChargeCycle: " + mLowWarningShownThisChargeCycle
+-                    + " mSevereWarningShownThisChargeCycle: " + mSevereWarningShownThisChargeCycle
+-                    + "\n" + snapshot.toString());
+-        }
+-        return canShow;
++        return canShowWarning || canShowSevereWarning;
+     }
+ 
+     @VisibleForTesting

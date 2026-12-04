@@ -1,0 +1,36 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Sneha Patil <sneha.patil@ittiam.com>
+Date: Thu, 18 Apr 2024 09:00:39 +0800
+Subject: [PATCH] libeffects: Modify From2iToMono_Float parameter to accept
+ large framecounts
+
+Bug:
+Test: atest VtsHalPresetReverbTargetTest
+Change-Id: I89f6d9a6ae7952c55417400c98454ec4d15d2958
+
+diff --git a/media/libeffects/lvm/lib/Common/lib/VectorArithmetic.h b/media/libeffects/lvm/lib/Common/lib/VectorArithmetic.h
+index 10f351ee6d8be1451e6b33247d11ae2dcb41599d..62e65ce9395c79c8f23925162bc73829b7b39108 100644
+--- a/media/libeffects/lvm/lib/Common/lib/VectorArithmetic.h
++++ b/media/libeffects/lvm/lib/Common/lib/VectorArithmetic.h
+@@ -50,7 +50,7 @@ void Shift_Sat_Float(const LVM_INT16 val, const LVM_FLOAT* src, LVM_FLOAT* dst,
+     AUDIO FORMAT CONVERSION FUNCTIONS
+ ***********************************************************************************/
+ void MonoTo2I_Float(const LVM_FLOAT* src, LVM_FLOAT* dst, LVM_INT16 n);
+-void From2iToMono_Float(const LVM_FLOAT* src, LVM_FLOAT* dst, LVM_INT16 n);
++void From2iToMono_Float(const LVM_FLOAT* src, LVM_FLOAT* dst, LVM_INT32 n);
+ void FromMcToMono_Float(const LVM_FLOAT* src, LVM_FLOAT* dst, LVM_INT16 NrFrames,
+                         LVM_INT16 NrChannels);
+ void MSTo2i_Sat_Float(const LVM_FLOAT* srcM, const LVM_FLOAT* srcS, LVM_FLOAT* dst, LVM_INT16 n);
+diff --git a/media/libeffects/lvm/lib/Common/src/From2iToMono_32.cpp b/media/libeffects/lvm/lib/Common/src/From2iToMono_32.cpp
+index 039ee14d656b9f3ff0d779e47d9cd8b4f1a186e2..5c0631fc672156e082c8579b40848d8c7ec56d72 100644
+--- a/media/libeffects/lvm/lib/Common/src/From2iToMono_32.cpp
++++ b/media/libeffects/lvm/lib/Common/src/From2iToMono_32.cpp
+@@ -21,7 +21,7 @@
+ 
+ #include "VectorArithmetic.h"
+ 
+-void From2iToMono_Float(const LVM_FLOAT* src, LVM_FLOAT* dst, LVM_INT16 n) {
++void From2iToMono_Float(const LVM_FLOAT* src, LVM_FLOAT* dst, LVM_INT32 n) {
+     LVM_INT16 ii;
+     LVM_FLOAT Temp;
+ 

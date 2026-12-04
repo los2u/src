@@ -1,0 +1,32 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Ido Ben-Hur <idoybh2@gmail.com>
+Date: Sat, 28 Sep 2024 20:09:27 +0300
+Subject: [PATCH] StatusBarIconController: Don't crash at boot
+
+Log:
+E AndroidRuntime: FATAL EXCEPTION: main
+E AndroidRuntime: Process: com.android.systemui, PID: 2529
+E AndroidRuntime: java.lang.NullPointerException: Attempt to invoke virtual method 'android.content.res.Resources android.content.Context.getResources()' on a null object reference
+E AndroidRuntime:   at com.android.systemui.statusbar.phone.ui.StatusBarIconController.getIconHideList(go/retraceme 4c65f75f89e1f23ec44cb1454d5e35add80ca7d9f814b9e78a648fc614dd4e35:8)
+E AndroidRuntime:   at com.android.systemui.statusbar.phone.fragment.CollapsedStatusBarFragment.onTuningChanged(go/retraceme 4c65f75f89e1f23ec44cb1454d5e35add80ca7d9f814b9e78a648fc614dd4e35:7)
+E AndroidRuntime:   at com.android.systemui.tuner.TunerServiceImpl$Observer.onChange(go/retraceme 4c65f75f89e1f23ec44cb1454d5e35add80ca7d9f814b9e78a648fc614dd4e35:74)
+E AndroidRuntime:   at android.database.ContentObserver.lambda$dispatchChange$1(ContentObserver.java:332)
+E AndroidRuntime:   at android.database.ContentObserver.$r8$lambda$_30FqRqKC3pUku8T3BsVPQAFotM(Unknown Source:0)
+E AndroidRuntime:   at android.database.ContentObserver$$ExternalSyntheticLambda1.run(D8$$SyntheticClass:0)
+...
+
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+
+diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/phone/ui/StatusBarIconController.java b/packages/SystemUI/src/com/android/systemui/statusbar/phone/ui/StatusBarIconController.java
+index 0459b9749e0a09f6261664b6f27e1761950e35ca..7dad87a3fc3b0797f907919500303925f2209b5d 100644
+--- a/packages/SystemUI/src/com/android/systemui/statusbar/phone/ui/StatusBarIconController.java
++++ b/packages/SystemUI/src/com/android/systemui/statusbar/phone/ui/StatusBarIconController.java
+@@ -119,6 +119,8 @@ public interface StatusBarIconController {
+     /** Reads the default hide list from config value unless hideListStr is provided. */
+     static ArraySet<String> getIconHideList(Context context, String hideListStr) {
+         ArraySet<String> ret = new ArraySet<>();
++        if (context == null)
++            return ret; // not ready yet
+         String[] hideList = hideListStr == null
+                 ? context.getResources().getStringArray(R.array.config_statusBarIconsToExclude)
+                 : hideListStr.split(",");

@@ -1,0 +1,23 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: arnodorian-r <geekroy98@gmail.com>
+Date: Fri, 8 Nov 2024 10:40:33 -0500
+Subject: [PATCH] OplusTypeCastingHelper: update stub
+
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+
+diff --git a/core/java/com/oplus/util/OplusTypeCastingHelper.java b/core/java/com/oplus/util/OplusTypeCastingHelper.java
+index fb89699ee3739ed91dede89f422a91814e84484f..4819e9f20b720134a91fb9a24db28f5a363c5fed 100644
+--- a/core/java/com/oplus/util/OplusTypeCastingHelper.java
++++ b/core/java/com/oplus/util/OplusTypeCastingHelper.java
+@@ -1,3 +1,10 @@
+ package com.oplus.util;
+ 
+-public final class OplusTypeCastingHelper { }
++public final class OplusTypeCastingHelper {
++    public static <T> T typeCasting(Class<T> type, Object object) {
++        if (object != null && type.isInstance(object)) {
++            return type.cast(object);
++        }
++        return null;
++    }
++}

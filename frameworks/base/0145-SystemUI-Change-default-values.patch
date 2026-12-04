@@ -1,0 +1,125 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: 1582130940 <19632674+1582130940@users.noreply.github.com>
+Date: Sun, 28 Aug 2022 01:17:48 +0800
+Subject: [PATCH] SystemUI: Change default values
+
+* Enable smart replies for apps that target APIs lower than 28
+Diab Neiroukh <lazerl0rd@thezest.dev>
+
+* Unblock alarm and vibrate status bar icons
+Andy CrossGate Yan <GeForce8800Ultra@gmail.com>
+
+* Add more notification snooze times
+Chris <chris@cypheros.co>
+
+* Disable nav bar auto dim
+TheHardGamer <gamelovr695@gmail.com>
+
+* Enable communal service
+someone5678 <someone5678@users.noreply.github.com>
+
+* Remove bouncer delay when face unlock is enabled
+Adithya R <gh0strider.2k18.reborn@gmail.com>
+
+* Allow customizing lock screen shortcuts via ThemePicker
+quh4gko8 <88831734+quh4gko8@users.noreply.github.com>
+
+* Enable USB and skin temperature warnings
+Danny Lin <danny@kdrag0n.dev>
+
+Co-authored-by: Diab Neiroukh <lazerl0rd@thezest.dev>
+Co-authored-by: Andy CrossGate Yan <GeForce8800Ultra@gmail.com>
+Co-authored-by: Chris <chris@cypheros.co>
+Co-authored-by: TheHardGamer <gamelovr695@gmail.com>
+Co-authored-by: someone5678 <someone5678@users.noreply.github.com>
+Co-authored-by: Adithya R <gh0strider.2k18.reborn@gmail.com>
+Co-authored-by: quh4gko8 <88831734+quh4gko8@users.noreply.github.com>
+Co-authored-by: Danny Lin <danny@kdrag0n.dev>
+
+diff --git a/packages/SystemUI/res/values/config.xml b/packages/SystemUI/res/values/config.xml
+index 79dd6fcc953a44f74dc8ac8c9a13b78b33088959..d573a5c4a86ce470130fbd88ccbf35d152b71f74 100644
+--- a/packages/SystemUI/res/values/config.xml
++++ b/packages/SystemUI/res/values/config.xml
+@@ -45,7 +45,7 @@
+     <integer name="navigation_bar_deadzone_orientation">0</integer>
+ 
+     <!-- Whether or not lockscreen shortcuts can be customized -->
+-    <bool name="custom_lockscreen_shortcuts_enabled">false</bool>
++    <bool name="custom_lockscreen_shortcuts_enabled">true</bool>
+ 
+     <!-- Whether or not long-pressing on keyguard will display to customize lockscreen -->
+     <bool name="long_press_keyguard_customize_lockscreen_enabled">false</bool>
+@@ -56,7 +56,7 @@
+          enabled for OLED devices to reduce/prevent burn in on the navigation bar (because of the
+          black background and static button placements) and disabled for all other devices to
+          prevent wasting cpu cycles on the dimming animation -->
+-    <bool name="config_navigation_bar_enable_auto_dim_no_visible_wallpaper">true</bool>
++    <bool name="config_navigation_bar_enable_auto_dim_no_visible_wallpaper">false</bool>
+ 
+     <!-- The maximum number of tiles in the QuickQSPanel -->
+     <integer name="quick_qs_panel_max_tiles">4</integer>
+@@ -368,10 +368,10 @@
+     <string name="config_navBarLayoutHandle" translatable="false">back[70AC];home_handle;ime_switcher[70AC]</string>
+ 
+     <!-- Whether to show a warning notification when device's skin temperature is high. -->
+-    <integer name="config_showTemperatureWarning">0</integer>
++    <integer name="config_showTemperatureWarning">1</integer>
+ 
+     <!-- Whether to show a alarm dialog when device's usb port is overheating. -->
+-    <integer name="config_showUsbPortAlarm">0</integer>
++    <integer name="config_showUsbPortAlarm">1</integer>
+ 
+     <item type="id" name="action_toggle_overview"/>
+ 
+@@ -461,13 +461,16 @@
+         <item>30</item>
+         <item>60</item>
+         <item>120</item>
++        <item>300</item>
++        <item>720</item>
++        <item>1440</item>
+     </integer-array>
+ 
+     <!-- Smart replies in notifications: Whether smart replies in notifications are enabled. -->
+     <bool name="config_smart_replies_in_notifications_enabled">true</bool>
+ 
+     <!-- Smart replies in notifications: Whether we disable the feature unless the app targets P -->
+-    <bool name="config_smart_replies_in_notifications_requires_targeting_p">true</bool>
++    <bool name="config_smart_replies_in_notifications_requires_targeting_p">false</bool>
+ 
+     <!-- Smart replies in notifications: Maximum number of times SmartReplyView will try to find a
+          better (narrower) line-break for a double-line smart reply button. -->
+@@ -815,7 +818,7 @@
+     </string-array>
+ 
+     <!-- Whether the communal service should be enabled -->
+-    <bool name="config_communalServiceEnabled">false</bool>
++    <bool name="config_communalServiceEnabled">true</bool>
+ 
+     <!-- Name of the database that stores info of widgets shown on glanceable hub -->
+     <string name="config_communalDatabase" translatable="false">communal_db</string>
+@@ -925,15 +928,11 @@
+ 
+     <!-- Icons that don't show in a collapsed non-keyguard statusbar -->
+     <string-array name="config_collapsed_statusbar_icon_blocklist" translatable="false">
+-        <item>@*android:string/status_bar_volume</item>
+-        <item>@*android:string/status_bar_alarm_clock</item>
+         <item>@*android:string/status_bar_call_strength</item>
+     </string-array>
+ 
+     <!-- Icons that don't show in a collapsed statusbar on keyguard -->
+     <string-array name="config_keyguard_statusbar_icon_blocklist" translatable="false">
+-        <item>@*android:string/status_bar_volume</item>
+-        <item>@*android:string/status_bar_alarm_clock</item>
+         <item>@*android:string/status_bar_call_strength</item>
+     </string-array>
+ 
+@@ -1022,7 +1021,7 @@
+ 
+     <!-- Time (in ms) to delay the bouncer views from showing when passive auth may be used for
+     device entry. -->
+-    <integer name="primary_bouncer_passive_auth_delay">500</integer>
++    <integer name="primary_bouncer_passive_auth_delay">0</integer>
+ 
+     <!--
+     The package name of the app store app. If empty, features using this should be gracefully

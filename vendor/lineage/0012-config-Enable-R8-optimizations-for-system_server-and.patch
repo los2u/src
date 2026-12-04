@@ -1,0 +1,41 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Jared Duke <jdduke@google.com>
+Date: Tue, 1 Nov 2022 01:50:04 +0900
+Subject: [PATCH] config: Enable R8 optimizations for system_server and
+ SystemUI
+
+Opt in to whole-program Java optimizations via R8 for Pixel devices.
+This can be explicitly disabled during builds via
+`SYSTEMUI_OPTIMIZE_JAVA=false SYSTEM_OPTIMIZE_JAVA=false m`.
+
+Note that this change does introduce changes to stack traces that
+may require retracing for fully accurate debugging and diagonstics.
+See go/aperf-system-r8-faq for additional details and guidance. Also
+note that optimizations are implicitly disabled in ENG builds.
+
+Results:
+ * SystemUIGoogle.apk (40MB -> 35MB)
+ * SystemUIGoogle.odex (32MB -> 25MB)
+ * services.jar (20MB -> 17MB)
+
+Test: m + atest SystemUITests + presubmit + manual testing on Raven
+Test: m + atest FrameworksServicesTests + manual testing on Raven
+Bug: 203472868
+Change-Id: Id3766d8279a5b480e374427f9a5994c9b444640e
+
+diff --git a/config/common.mk b/config/common.mk
+index 864113ec5c4aac3938e7cf8b32d71ccf3bf75283..4f982a166016404488c5aaef704dd11156034929 100644
+--- a/config/common.mk
++++ b/config/common.mk
+@@ -111,6 +111,11 @@ PRODUCT_ART_TARGET_INCLUDE_DEBUG_BUILD := false
+ # leave less information available via JDWP.
+ PRODUCT_MINIMIZE_JAVA_DEBUG_INFO := true
+ 
++# Enable whole-program R8 Java optimizations for SystemUI and system_server,
++# but also allow explicit overriding for testing and development.
++SYSTEM_OPTIMIZE_JAVA ?= true
++SYSTEMUI_OPTIMIZE_JAVA ?= true
++
+ # Disable vendor restrictions
+ PRODUCT_RESTRICT_VENDOR_FILES := false
+ 

@@ -1,0 +1,35 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: minaripenguin <minaripenguin@users.noreply.github.com>
+Date: Tue, 2 Jul 2024 03:49:51 +0800
+Subject: [PATCH] SystemUI: Whitelist SystemUI Clocks from privilege checks
+
+Signed-off-by: minaripenguin <minaripenguin@users.noreply.github.com>
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+
+diff --git a/packages/SystemUI/shared/src/com/android/systemui/shared/plugins/PluginManagerImpl.java b/packages/SystemUI/shared/src/com/android/systemui/shared/plugins/PluginManagerImpl.java
+index 59c6199adc824e8532602c5577aa7ba5c984bae5..d3bc676a758d16c6c8e74534206d2c447879c3b7 100644
+--- a/packages/SystemUI/shared/src/com/android/systemui/shared/plugins/PluginManagerImpl.java
++++ b/packages/SystemUI/shared/src/com/android/systemui/shared/plugins/PluginManagerImpl.java
+@@ -49,6 +49,7 @@ public class PluginManagerImpl extends BroadcastReceiver implements PluginManage
+ 
+     private static final String TAG = PluginManagerImpl.class.getSimpleName();
+     static final String DISABLE_PLUGIN = "com.android.systemui.action.DISABLE_PLUGIN";
++    private static final String CLOCK_PLUGINS_PREFIX = "com.android.systemui.clocks";
+ 
+     private final ArrayMap<PluginListener<?>, PluginActionManager<?>> mPluginMap
+             = new ArrayMap<>();
+@@ -239,10 +240,12 @@ public class PluginManagerImpl extends BroadcastReceiver implements PluginManage
+         for (String componentNameOrPackage : mPrivilegedPlugins) {
+             ComponentName componentName = ComponentName.unflattenFromString(componentNameOrPackage);
+             if (componentName != null) {
+-                if (componentName.equals(pluginName)) {
++                if (componentName.equals(pluginName) 
++                    || componentName.getPackageName().startsWith(CLOCK_PLUGINS_PREFIX)) {
+                     return true;
+                 }
+-            } else if (componentNameOrPackage.equals(pluginName.getPackageName())) {
++            } else if (componentNameOrPackage.equals(pluginName.getPackageName())
++                || componentNameOrPackage.startsWith(CLOCK_PLUGINS_PREFIX)) {
+                 return true;
+             }
+         }

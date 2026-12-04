@@ -1,0 +1,137 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: jhenrique09 <jhenrique09.mcz@hotmail.com>
+Date: Wed, 11 Sep 2019 20:09:46 -0300
+Subject: [PATCH] Settings: Only enable some features on eng build
+
+Change-Id: Ia53bed7c4d4a457362e2e9dcc215c7c79fec22e1
+
+diff --git a/src/com/android/settings/applications/intentpicker/IntentPickerUtils.java b/src/com/android/settings/applications/intentpicker/IntentPickerUtils.java
+index 5b14bc7ce3e2df5205ae9924cc4550b92e453594..8feef9c9fe843c059c52ce34f554e58778f47c9c 100644
+--- a/src/com/android/settings/applications/intentpicker/IntentPickerUtils.java
++++ b/src/com/android/settings/applications/intentpicker/IntentPickerUtils.java
+@@ -30,7 +30,7 @@ import java.util.stream.Collectors;
+ /** The common APIs for intent picker */
+ public class IntentPickerUtils {
+     private static final String TAG = "IntentPickerUtils";
+-    private static final boolean DEBUG = Build.IS_DEBUGGABLE;
++    private static final boolean DEBUG = Build.IS_ENG;
+ 
+     private IntentPickerUtils() {
+     }
+diff --git a/src/com/android/settings/applications/manageapplications/ManageApplications.java b/src/com/android/settings/applications/manageapplications/ManageApplications.java
+index c87d9c436a6c1ab35dcb2d5c74ae725696fd4434..eab7364f5fc96f8502efd523c07f9a668749a5b2 100644
+--- a/src/com/android/settings/applications/manageapplications/ManageApplications.java
++++ b/src/com/android/settings/applications/manageapplications/ManageApplications.java
+@@ -192,7 +192,7 @@ public class ManageApplications extends InstrumentedFragment
+         MenuItem.OnActionExpandListener {
+ 
+     static final String TAG = "ManageApplications";
+-    static final boolean DEBUG = Build.IS_DEBUGGABLE;
++    static final boolean DEBUG = Build.IS_ENG;
+ 
+     // Intent extras.
+     public static final String EXTRA_CLASSNAME = "classname";
+diff --git a/src/com/android/settings/development/AutomaticSystemServerHeapDumpPreferenceController.java b/src/com/android/settings/development/AutomaticSystemServerHeapDumpPreferenceController.java
+index 05a5dc90b4c274baac789d5642c9a5a2e7a1a9e4..877b7fe7abf3c0a8d9c07243ff6ae8eb8017eb69 100644
+--- a/src/com/android/settings/development/AutomaticSystemServerHeapDumpPreferenceController.java
++++ b/src/com/android/settings/development/AutomaticSystemServerHeapDumpPreferenceController.java
+@@ -49,7 +49,7 @@ public class AutomaticSystemServerHeapDumpPreferenceController extends
+ 
+     @Override
+     public boolean isAvailable() {
+-        return Build.IS_DEBUGGABLE && mIsConfigEnabled
++        return Build.IS_ENG && mIsConfigEnabled
+                 && !mUserManager.hasUserRestriction(UserManager.DISALLOW_DEBUGGING_FEATURES);
+     }
+ 
+diff --git a/src/com/android/settings/development/BluetoothSnoopLogPreferenceController.java b/src/com/android/settings/development/BluetoothSnoopLogPreferenceController.java
+index 9e058913de39bd410cf1187c47604a132d957f3a..f79b0b83dcd577200aa645776e65abc4f2bff47f 100644
+--- a/src/com/android/settings/development/BluetoothSnoopLogPreferenceController.java
++++ b/src/com/android/settings/development/BluetoothSnoopLogPreferenceController.java
+@@ -57,7 +57,7 @@ public class BluetoothSnoopLogPreferenceController extends DeveloperOptionsPrefe
+ 
+     // Default mode is DISABLED. It can also be changed by modifying the global setting.
+     public int getDefaultModeIndex() {
+-        if (!Build.IS_DEBUGGABLE) {
++        if (!Build.IS_ENG) {
+             return BTSNOOP_LOG_MODE_DISABLED_INDEX;
+         }
+ 
+diff --git a/src/com/android/settings/development/SystemServerHeapDumpPreferenceController.java b/src/com/android/settings/development/SystemServerHeapDumpPreferenceController.java
+index e6701ce248cb91d88405df15715aa5e45d505bf9..769439c819eecacd8b2b9ef66dd645b2e22a4c94 100644
+--- a/src/com/android/settings/development/SystemServerHeapDumpPreferenceController.java
++++ b/src/com/android/settings/development/SystemServerHeapDumpPreferenceController.java
+@@ -53,7 +53,7 @@ public class SystemServerHeapDumpPreferenceController extends DeveloperOptionsPr
+ 
+     @Override
+     public boolean isAvailable() {
+-        return Build.IS_DEBUGGABLE
++        return Build.IS_ENG
+                 && !mUserManager.hasUserRestriction(UserManager.DISALLOW_DEBUGGING_FEATURES);
+     }
+ 
+diff --git a/src/com/android/settings/homepage/contextualcards/CardContentProvider.java b/src/com/android/settings/homepage/contextualcards/CardContentProvider.java
+index 7ad550611c740e157ae8e03f05489296b153f568..859c81127861937c640a8b76a2bc866bd6fcf9ff 100644
+--- a/src/com/android/settings/homepage/contextualcards/CardContentProvider.java
++++ b/src/com/android/settings/homepage/contextualcards/CardContentProvider.java
+@@ -186,7 +186,7 @@ public class CardContentProvider extends ContentProvider {
+ 
+     @VisibleForTesting
+     void maybeEnableStrictMode() {
+-        if (Build.IS_DEBUGGABLE && ThreadUtils.isMainThread()) {
++        if (Build.IS_ENG && ThreadUtils.isMainThread()) {
+             enableStrictMode();
+         }
+     }
+diff --git a/src/com/android/settings/homepage/contextualcards/ContextualCardFeatureProviderImpl.java b/src/com/android/settings/homepage/contextualcards/ContextualCardFeatureProviderImpl.java
+index 5059d90a15eea9e34d117d21bca460fe569ec34d..5c5cdfed2eae859564b1ddecadb7d8909d67fe6b 100644
+--- a/src/com/android/settings/homepage/contextualcards/ContextualCardFeatureProviderImpl.java
++++ b/src/com/android/settings/homepage/contextualcards/ContextualCardFeatureProviderImpl.java
+@@ -76,7 +76,7 @@ public class ContextualCardFeatureProviderImpl implements ContextualCardFeatureP
+                 + CardDatabaseHelper.CardColumns.DISMISSED_TIMESTAMP + " IS NOT NULL";
+         final String[] selectionArgs = {String.valueOf(threshold)};
+         final int rowsUpdated = database.update(CARD_TABLE, values, selection, selectionArgs);
+-        if (Build.IS_DEBUGGABLE) {
++        if (Build.IS_ENG) {
+             Log.d(TAG, "Reset " + rowsUpdated + " records of dismissed time.");
+         }
+         return rowsUpdated;
+diff --git a/src/com/android/settings/homepage/contextualcards/ContextualCardsFragment.java b/src/com/android/settings/homepage/contextualcards/ContextualCardsFragment.java
+index a66e066343af90aeb3b23bade8ff144c716c60df..5c0a33c7c052ee67311fa3264e63d140752e4d76 100644
+--- a/src/com/android/settings/homepage/contextualcards/ContextualCardsFragment.java
++++ b/src/com/android/settings/homepage/contextualcards/ContextualCardsFragment.java
+@@ -45,7 +45,7 @@ public class ContextualCardsFragment extends InstrumentedFragment implements
+         FocusRecyclerView.FocusListener {
+ 
+     private static final String TAG = "ContextualCardsFragment";
+-    private static final boolean DEBUG = Build.IS_DEBUGGABLE;
++    private static final boolean DEBUG = Build.IS_ENG;
+ 
+     @VisibleForTesting
+     static boolean sRestartLoaderNeeded;
+diff --git a/src/com/android/settings/homepage/contextualcards/slices/DarkThemeSlice.java b/src/com/android/settings/homepage/contextualcards/slices/DarkThemeSlice.java
+index 974af9fef4e5aa71ffa61e43ea03974f2f1378d8..5a909ad565550aafa9ba5129f46ff40f5e20d6eb 100644
+--- a/src/com/android/settings/homepage/contextualcards/slices/DarkThemeSlice.java
++++ b/src/com/android/settings/homepage/contextualcards/slices/DarkThemeSlice.java
+@@ -49,7 +49,7 @@ import com.android.settings.slices.SliceBackgroundWorker;
+ 
+ public class DarkThemeSlice implements CustomSliceable {
+     private static final String TAG = "DarkThemeSlice";
+-    private static final boolean DEBUG = Build.IS_DEBUGGABLE;
++    private static final boolean DEBUG = Build.IS_ENG;
+     private static final int BATTERY_LEVEL_THRESHOLD = 50;
+     private static final int DELAY_TIME_EXECUTING_DARK_THEME = 200;
+ 
+diff --git a/src/com/android/settings/homepage/contextualcards/slices/SliceContextualCardController.java b/src/com/android/settings/homepage/contextualcards/slices/SliceContextualCardController.java
+index b348d3a536b62fcf4bd0958072a2ab272b47dcd8..36b23de2402032a6ad01f883c2721e806e163393 100644
+--- a/src/com/android/settings/homepage/contextualcards/slices/SliceContextualCardController.java
++++ b/src/com/android/settings/homepage/contextualcards/slices/SliceContextualCardController.java
+@@ -103,7 +103,7 @@ public class SliceContextualCardController implements ContextualCardController {
+ 
+     @VisibleForTesting
+     boolean isFeedbackEnabled(String email) {
+-        return !TextUtils.isEmpty(email) && Build.IS_DEBUGGABLE;
++        return !TextUtils.isEmpty(email) && Build.IS_ENG;
+     }
+ 
+     private String getSimpleCardName(ContextualCard card) {

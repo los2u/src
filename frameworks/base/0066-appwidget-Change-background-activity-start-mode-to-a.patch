@@ -1,0 +1,29 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: maxwen <max.weninger@gmail.com>
+Date: Thu, 18 Apr 2024 18:47:34 +0800
+Subject: [PATCH] appwidget: Change background activity start mode to allow for
+ widget configure
+
+to fix widget configure activities getting blocked by BAL checks
+set it to MODE_BACKGROUND_ACTIVITY_START_ALLOWED
+
+according to 914c082
+'Explictly Grant Background Activity Launch permission'
+BUT it sets the permission to MODE_BACKGROUND_ACTIVITY_START_DENIED
+?????
+
+Change-Id: I5ea549a30d3b087b4d84aeb9b2b020703f5f044ey
+
+diff --git a/services/appwidget/java/com/android/server/appwidget/AppWidgetServiceImpl.java b/services/appwidget/java/com/android/server/appwidget/AppWidgetServiceImpl.java
+index cffdfbd36532dbed02b2898260c957892cb67073..2b17abd21114bf25ec7192a0084f502d169f2bcd 100644
+--- a/services/appwidget/java/com/android/server/appwidget/AppWidgetServiceImpl.java
++++ b/services/appwidget/java/com/android/server/appwidget/AppWidgetServiceImpl.java
+@@ -1462,7 +1462,7 @@ class AppWidgetServiceImpl extends IAppWidgetService.Stub implements WidgetBacku
+ 
+             final ActivityOptions options =
+                     ActivityOptions.makeBasic().setPendingIntentCreatorBackgroundActivityStartMode(
+-                            ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_DENIED);
++                            ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOWED);
+ 
+             // All right, create the sender.
+             final long identity = Binder.clearCallingIdentity();

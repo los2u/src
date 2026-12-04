@@ -1,0 +1,28 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Gao Honghua <gao.honghua@zte.com.cn>
+Date: Thu, 19 Dec 2024 14:48:59 +0800
+Subject: [PATCH] Fix memory leak on wifi
+
+Google: 3425623
+Change-Id: I5cd3c427280ebb2e8ed1b18d39d1b29c962b7658
+Signed-off-by: Jia Jia <jia.jia@zte.com.cn>
+
+diff --git a/src/com/android/settings/wifi/WifiEntryPreference.java b/src/com/android/settings/wifi/WifiEntryPreference.java
+index e5290f41feaf52f1ab50f6ca56d47ce06adeceec..8177508da9275f45d11e2b419a84afe4e957e3e7 100644
+--- a/src/com/android/settings/wifi/WifiEntryPreference.java
++++ b/src/com/android/settings/wifi/WifiEntryPreference.java
+@@ -246,7 +246,13 @@ public class WifiEntryPreference extends RestrictedPreference implements
+             // Fallback for platforms that do not need friction icon resources.
+             frictionSld = null;
+         }
+-        return frictionSld != null ? (StateListDrawable) frictionSld.getDrawable(0) : null;
++        if (frictionSld != null) {
++            StateListDrawable val = (StateListDrawable) frictionSld.getDrawable(0);
++            frictionSld.recycle();
++            return val;
++        } else {
++            return null;
++        }
+     }
+ 
+     /**

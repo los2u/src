@@ -1,0 +1,61 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: maxwen <max.weninger@gmail.com>
+Date: Sun, 14 Nov 2021 17:10:01 +0100
+Subject: [PATCH] StorageManager: Dont call roundStorageSize on Storage API for
+ getting sizes
+
+the roundStorageSize does hillarious things eg.
+FileUtils: roundStorageSize 64087916544 -> 128000000000
+so a 64gb sd card would show as 128gb
+
+the API should always return the exact values and clients
+can decide if they want any rounding before showing
+or using eg in storage settings page
+
+Change-Id: I3f393e367f82d70b7774713b11f4b2d749c95f9f
+
+diff --git a/core/java/android/os/storage/StorageManager.java b/core/java/android/os/storage/StorageManager.java
+index 91ad22f51345c4c70b71f1c335cb69d6b0f5c153..b46d4fda4fd80746cbf47a70a346556424eab8f0 100644
+--- a/core/java/android/os/storage/StorageManager.java
++++ b/core/java/android/os/storage/StorageManager.java
+@@ -1352,14 +1352,14 @@ public class StorageManager {
+     /** {@hide} */
+     public static Pair<String, Long> getPrimaryStoragePathAndSize() {
+         return Pair.create(null,
+-                FileUtils.roundStorageSize(Environment.getDataDirectory().getTotalSpace()
+-                    + Environment.getRootDirectory().getTotalSpace()));
++                Environment.getDataDirectory().getTotalSpace()
++                    + Environment.getRootDirectory().getTotalSpace());
+     }
+ 
+     /** {@hide} */
+     public long getPrimaryStorageSize() {
+-        return FileUtils.roundStorageSize(Environment.getDataDirectory().getTotalSpace()
+-                + Environment.getRootDirectory().getTotalSpace());
++        return Environment.getDataDirectory().getTotalSpace()
++                + Environment.getRootDirectory().getTotalSpace();
+     }
+ 
+     /** {@hide} */
+diff --git a/services/usage/java/com/android/server/usage/StorageStatsService.java b/services/usage/java/com/android/server/usage/StorageStatsService.java
+index e9da53a8a899f5bacee78d91fcb049d8dea08357..67acbe1db0ba2b1588b2afd73a6ad087360a58e6 100644
+--- a/services/usage/java/com/android/server/usage/StorageStatsService.java
++++ b/services/usage/java/com/android/server/usage/StorageStatsService.java
+@@ -275,7 +275,7 @@ public class StorageStatsService extends IStorageStatsManager.Stub {
+             // Since 1TB devices can actually have either 1000GB or 1024GB,
+             // get the block device size and do just a small rounding if any at all
+             final long totalBytes = mStorage.getInternalStorageBlockDeviceSize();
+-            final long totalBytesRounded = FileUtils.roundStorageSize(totalBytes);
++            final long totalBytesRounded = totalBytes;
+             // If the storage size is 997GB-999GB, round it to a 1000GB to show
+             // 1TB in UI instead of 0.99TB. Same for 2TB, 4TB, 8TB etc.
+             if (totalBytesRounded - totalBytes <= DataUnit.GIGABYTES.toBytes(3)) {
+@@ -289,7 +289,7 @@ public class StorageStatsService extends IStorageStatsManager.Stub {
+                 throw new ParcelableException(
+                         new IOException("Failed to find storage device for UUID " + volumeUuid));
+             }
+-            return FileUtils.roundStorageSize(vol.disk.size);
++            return vol.disk.size;
+         }
+     }
+ 

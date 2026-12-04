@@ -1,0 +1,43 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: kalathik <kalathik@motorola.com>
+Date: Thu, 18 Apr 2024 10:02:15 +0800
+Subject: [PATCH] init: Map ro.boot.carrier to ro.carrier
+
+PROPAGATED_from (CR)
+This will get the boot time property set using
+utags or bootloader config to map into ro.carrier.
+
+Testing:
+fastboot oem config carrier vzw
+fastboot oem config cmdl "androidboot.carrier=vzw"
+
+on next boot, the ro.carrier and ro.boot.carrier value is set
+to 'vzw'. Which we set through fastboot.
+
+Change-Id: I0db50d32a536dab35510f4f0b36a1c4b6d792e4a
+Signed-off-by: Kanagarathina Kalathi <kalathik@motorola.com>
+Reviewed-on: https://gerrit.mot.com/1624194
+SLTApproved: Slta Waiver
+SME-Granted: SME Approvals Granted
+Tested-by: Jira Key
+Reviewed-by: Ling Jin <lingjin@motorola.com>
+Submit-Approved: Jira Key
+Reviewed-on: https://gerrit.mot.com/1942337
+Reviewed-by: <sandepgs@motorola.com>
+Submit-Approved: Ling Jin <lingjin@motorola.com>
+Tested-by: Ling Jin <lingjin@motorola.com>
+Reviewed-on: https://gerrit.mot.com/2286543
+Reviewed-by: Yinjun Chen <a7301c@motorola.com>
+
+diff --git a/init/property_service.cpp b/init/property_service.cpp
+index 7898235d54d6ee6bcc3ba2cb7e0e6328b2a20618..2fbb0d35c96366615db1c5fae3ef9f500e4fea89 100644
+--- a/init/property_service.cpp
++++ b/init/property_service.cpp
+@@ -1365,6 +1365,7 @@ static void ExportKernelBootProps() {
+         { "ro.boot.bootloader", "ro.bootloader", "unknown", },
+         { "ro.boot.hardware",   "ro.hardware",   "unknown", },
+         { "ro.boot.revision",   "ro.revision",   "0", },
++        { "ro.boot.carrier",   "ro.carrier",   UNSET, },
+             // clang-format on
+     };
+     for (const auto& prop : prop_map) {

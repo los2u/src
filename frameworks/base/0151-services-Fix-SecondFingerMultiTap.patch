@@ -1,0 +1,38 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Jared Penner <penjared@amazon.com>
+Date: Mon, 22 Jul 2024 22:38:14 +0800
+Subject: [PATCH] services: Fix SecondFingerMultiTap
+
+Set the baseX and baseY in SecondFingerMultiTap to be the second finger
+instead of the first finger. Otherwise, the gesture is impossible to
+perform because isSecondFingerInsideSlop() always returns false in
+SecondFingerMultiTap.onMove().
+
+Verified that a SecondFingerMultiTap triggers a double tap event.
+
+Google: 3014734
+Change-Id: I451c6b9982344c1d560a0643fe0dcdfcc81968ef
+
+diff --git a/services/accessibility/java/com/android/server/accessibility/gestures/SecondFingerMultiTap.java b/services/accessibility/java/com/android/server/accessibility/gestures/SecondFingerMultiTap.java
+index 954412d12b4609b079bd996af54dd5b051d1c31b..642533991aa557d8a990fc4fb5e24d3b67ce3786 100644
+--- a/services/accessibility/java/com/android/server/accessibility/gestures/SecondFingerMultiTap.java
++++ b/services/accessibility/java/com/android/server/accessibility/gestures/SecondFingerMultiTap.java
+@@ -72,14 +72,14 @@ class SecondFingerMultiTap extends GestureMatcher {
+         mSecondFingerPointerId = event.getPointerId(index);
+         cancelAfterTapTimeout(event, rawEvent, policyFlags);
+         if (Float.isNaN(mBaseX) && Float.isNaN(mBaseY)) {
+-            mBaseX = event.getX();
+-            mBaseY = event.getY();
++            mBaseX = event.getX(index);
++            mBaseY = event.getY(index);
+         }
+         if (!isSecondFingerInsideSlop(rawEvent, mDoubleTapSlop)) {
+             cancelGesture(event, rawEvent, policyFlags);
+         }
+-        mBaseX = event.getX();
+-        mBaseY = event.getY();
++        mBaseX = event.getX(index);
++        mBaseY = event.getY(index);
+     }
+ 
+     @Override

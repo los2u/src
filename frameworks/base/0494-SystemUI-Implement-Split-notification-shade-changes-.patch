@@ -1,0 +1,192 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: minaripenguin <minaripenguin@users.noreply.github.com>
+Date: Fri, 12 May 2023 12:22:06 +0800
+Subject: [PATCH] SystemUI: Implement Split notification shade changes [SQUASH]
+
+Change-Id: Ia21a309da2fbdd48f45c80086303d62b6ce3f77b
+SystemUI: Fix custom scrim transparency for split shade
+
+Change-Id: I22aee216457fcc9cb4fdd66c28d37afea5ebaab3
+
+SystemUI: Hide notification scrim background when entering split shade
+
+Change-Id: I191b9e17d85931f029657abecf9ed648d11e19ae
+[neobuddy89: Adapted for A14 QPR1]
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+
+diff --git a/packages/SystemUI/res/layout/super_notification_shade.xml b/packages/SystemUI/res/layout/super_notification_shade.xml
+index fbb07bed4b503ff176a460f18a52f5059b572aa6..5caab3f557fe9f165aef01c38bc15e6bc873c895 100644
+--- a/packages/SystemUI/res/layout/super_notification_shade.xml
++++ b/packages/SystemUI/res/layout/super_notification_shade.xml
+@@ -38,6 +38,7 @@
+         android:layout_width="match_parent"
+         android:layout_height="match_parent"
+         sysui:ignoreRightInset="true"
++        sysui:ignoreLeftInset="true"
+     />
+ 
+     <com.android.systemui.scrim.ScrimView
+@@ -45,13 +46,15 @@
+         android:layout_width="match_parent"
+         android:layout_height="match_parent"
+         sysui:ignoreRightInset="true"
++        sysui:ignoreLeftInset="true"
+     />
+ 
+     <com.android.systemui.statusbar.LightRevealScrim
+         android:id="@+id/light_reveal_scrim"
+         android:layout_width="match_parent"
+         android:layout_height="match_parent"
+-        sysui:ignoreRightInset="true" />
++        sysui:ignoreRightInset="true"
++        sysui:ignoreLeftInset="true" />
+ 
+     <include layout="@layout/status_bar_expanded"
+              android:layout_width="match_parent"
+@@ -83,6 +86,7 @@
+         android:layout_width="match_parent"
+         android:layout_height="match_parent"
+         sysui:ignoreRightInset="true"
++        sysui:ignoreLeftInset="true"
+     />
+ 
+     <!-- Keyguard messages -->
+@@ -128,5 +132,6 @@
+         android:layout_height="match_parent"
+         android:importantForAccessibility="no"
+         sysui:ignoreRightInset="true"
++        sysui:ignoreLeftInset="true"
+     />
+ </com.android.systemui.shade.NotificationShadeWindowView>
+diff --git a/packages/SystemUI/res/values-land/config.xml b/packages/SystemUI/res/values-land/config.xml
+index 8d83a4611ccb5f752733ff70dfd1730a5adf33c1..f2e6960de1a26a9d701629b2e7892b8368c662ad 100644
+--- a/packages/SystemUI/res/values-land/config.xml
++++ b/packages/SystemUI/res/values-land/config.xml
+@@ -23,7 +23,7 @@
+     <!-- The maximum number of rows in the QuickSettings -->
+     <integer name="quick_settings_max_rows">1</integer>
+ 
+-    <integer name="quick_settings_num_columns">4</integer>
++    <integer name="quick_settings_num_columns">2</integer>
+ 
+     <!-- The number of rows in the paginated grid QuickSettings -->
+     <integer name="quick_settings_paginated_grid_num_rows">2</integer>
+@@ -58,4 +58,9 @@
+ 
+     <!-- Whether to show bottom sheets edge to edge -->
+     <bool name="config_edgeToEdgeBottomSheetDialog">false</bool>
++
++    <!-- Split Shade -->
++    <bool name="config_use_split_notification_shade">true</bool>
++    <bool name="can_use_one_handed_bouncer">true</bool>
++    <bool name="config_skinnyNotifsInLandscape">false</bool>
+ </resources>
+diff --git a/packages/SystemUI/res/values/attrs.xml b/packages/SystemUI/res/values/attrs.xml
+index 0458a28bcd1474259ee4e939ae7b74491449a647..54a918de9cb3d48de35829c481e43377aa827509 100644
+--- a/packages/SystemUI/res/values/attrs.xml
++++ b/packages/SystemUI/res/values/attrs.xml
+@@ -94,6 +94,7 @@
+ 
+     <declare-styleable name="StatusBarWindowView_Layout">
+         <attr name="ignoreRightInset" format="boolean" />
++        <attr name="ignoreLeftInset" format="boolean" />
+     </declare-styleable>
+ 
+     <declare-styleable name="AnimatedImageView">
+diff --git a/packages/SystemUI/src/com/android/systemui/scene/ui/view/WindowRootView.kt b/packages/SystemUI/src/com/android/systemui/scene/ui/view/WindowRootView.kt
+index f0f476e65e2fa70efdb08c3ce091f8dcdfede43d..025f5ece5e6e4e8bd561180b5dbbc3fa979896c9 100644
+--- a/packages/SystemUI/src/com/android/systemui/scene/ui/view/WindowRootView.kt
++++ b/packages/SystemUI/src/com/android/systemui/scene/ui/view/WindowRootView.kt
+@@ -111,11 +111,13 @@ open class WindowRootView(
+             if (child.layoutParams is LayoutParams) {
+                 val layoutParams = child.layoutParams as LayoutParams
+                 if (
+-                    !layoutParams.ignoreRightInset &&
+-                        (layoutParams.rightMargin != rightInset ||
+-                            layoutParams.leftMargin != leftInset)
++                    layoutParams.rightMargin != rightInset ||
++                            layoutParams.leftMargin != leftInset
+                 ) {
+-                    layoutParams.updateMargins(left = leftInset, right = rightInset)
++                    layoutParams.updateMargins(
++                        left = if (layoutParams.ignoreLeftInset) 0 else leftInset,
++                        right = if (layoutParams.ignoreRightInset) 0 else rightInset
++                    )
+                     hasChildMarginUpdated = true
+                     if (!hasFlagsEnabled) {
+                         child.requestLayout()
+@@ -151,6 +153,7 @@ open class WindowRootView(
+ 
+     private class LayoutParams : FrameLayout.LayoutParams {
+         var ignoreRightInset = false
++        var ignoreLeftInset = false
+ 
+         constructor(
+             width: Int,
+@@ -175,6 +178,11 @@ open class WindowRootView(
+                     R.styleable.StatusBarWindowView_Layout_ignoreRightInset,
+                     false
+                 )
++            ignoreLeftInset =
++                obtainedAttributes.getBoolean(
++                    R.styleable.StatusBarWindowView_Layout_ignoreLeftInset,
++                    false
++                )
+             obtainedAttributes.recycle()
+         }
+     }
+diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/phone/ScrimController.java b/packages/SystemUI/src/com/android/systemui/statusbar/phone/ScrimController.java
+index 5af884667f505673371a311dcf938bd8ef4305a1..73759ac0ea69d830ba9aaeec0968e0ed75adbf84 100644
+--- a/packages/SystemUI/src/com/android/systemui/statusbar/phone/ScrimController.java
++++ b/packages/SystemUI/src/com/android/systemui/statusbar/phone/ScrimController.java
+@@ -29,6 +29,7 @@ import android.animation.Animator;
+ import android.animation.AnimatorListenerAdapter;
+ import android.animation.ValueAnimator;
+ import android.annotation.IntDef;
++import android.content.res.Configuration;
+ import android.graphics.Color;
+ import android.os.Handler;
+ import android.os.Trace;
+@@ -262,6 +263,7 @@ public class ScrimController implements ViewTreeObserver.OnPreDrawListener, Dump
+     private Callback mCallback;
+     private boolean mScreenOn;
+     private boolean mTransparentScrimBackground;
++    private boolean mIsLandscape;
+ 
+     // Scrim blanking callbacks
+     private Runnable mPendingFrameCallback;
+@@ -283,6 +285,7 @@ public class ScrimController implements ViewTreeObserver.OnPreDrawListener, Dump
+ 
+                 mNotificationsAlpha = alphas.getNotificationsAlpha();
+                 mNotificationsScrim.setViewAlpha(mNotificationsAlpha);
++                updateNotificationScrimVisibility();
+ 
+                 mBehindAlpha = alphas.getBehindAlpha();
+                 mScrimBehind.setViewAlpha(mBehindAlpha);
+@@ -374,6 +377,13 @@ public class ScrimController implements ViewTreeObserver.OnPreDrawListener, Dump
+             public void onUiModeChanged() {
+                 ScrimController.this.onThemeChanged();
+             }
++
++            @Override
++            public void onConfigChanged(Configuration newConfig) {
++                int orientation = newConfig.orientation;
++                mIsLandscape = orientation == Configuration.ORIENTATION_LANDSCAPE;
++                updateNotificationScrimVisibility();
++            }
+         });
+         mColors = new GradientColors();
+         mPrimaryBouncerToGoneTransitionViewModel = primaryBouncerToGoneTransitionViewModel;
+@@ -1655,6 +1665,12 @@ public class ScrimController implements ViewTreeObserver.OnPreDrawListener, Dump
+             state.setLaunchingAffordanceWithPreview(launchingAffordanceWithPreview);
+         }
+     }
++    
++    private void updateNotificationScrimVisibility() {
++        if (mNotificationsScrim == null) return;
++        mNotificationsScrim.setVisibility(
++            mIsLandscape ? View.GONE : View.VISIBLE);
++    }
+ 
+     public interface Callback {
+         default void onStart() {

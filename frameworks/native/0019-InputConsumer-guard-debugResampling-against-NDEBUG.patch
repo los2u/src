@@ -1,0 +1,28 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: fukiame <fukiame@proton.me>
+Date: Sun, 11 Jan 2026 16:39:10 +0700
+Subject: [PATCH] InputConsumer: guard debugResampling against NDEBUG
+
+Change-Id: I0c76425893b71a591ccff23b8d6462e959250782
+Signed-off-by: fukiame <fukiame@proton.me>
+
+diff --git a/libs/input/InputConsumer.cpp b/libs/input/InputConsumer.cpp
+index 1eeb4e678cac936c140c383733eb7b3fe0fb36bf..7f0909fd0ce631f82491b12dcd5ed9f1e770b103 100644
+--- a/libs/input/InputConsumer.cpp
++++ b/libs/input/InputConsumer.cpp
+@@ -62,6 +62,7 @@ const bool IS_DEBUGGABLE_BUILD =
+         true;
+ #endif
+ 
++#ifndef NDEBUG
+ /**
+  * Log debug messages about touch event resampling.
+  *
+@@ -78,6 +79,7 @@ bool debugResampling() {
+     }
+     return __android_log_is_loggable(ANDROID_LOG_DEBUG, LOG_TAG "Resampling", ANDROID_LOG_INFO);
+ }
++#endif
+ 
+ void initializeKeyEvent(KeyEvent& event, const InputMessage& msg) {
+     event.initialize(msg.body.key.eventId, msg.body.key.deviceId, msg.body.key.source,

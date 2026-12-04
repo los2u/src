@@ -1,0 +1,27 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Matt Filetto <matt.filetto@gmail.com>
+Date: Wed, 7 Aug 2024 05:53:29 -0700
+Subject: [PATCH] ScrimController: Ensure the tint is set to black during AOD
+ mode
+
+Signed-off-by: Matt Filetto <matt.filetto@gmail.com>
+
+diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/phone/ScrimController.java b/packages/SystemUI/src/com/android/systemui/statusbar/phone/ScrimController.java
+index e7c6fb46f98431f164ee11a62e90ce93fbc1c6fd..8ae89f2635b42d20a1cda67a1020336ae423f0ec 100644
+--- a/packages/SystemUI/src/com/android/systemui/statusbar/phone/ScrimController.java
++++ b/packages/SystemUI/src/com/android/systemui/statusbar/phone/ScrimController.java
+@@ -1212,6 +1212,14 @@ public class ScrimController implements ViewTreeObserver.OnPreDrawListener, Dump
+         setScrimAlpha(mScrimBehind, mBehindAlpha);
+         setScrimAlpha(mNotificationsScrim, mNotificationsAlpha);
+ 
++        // Add logging to verify scrim updates
++        Log.d("ScrimController", "Updating scrims with alpha: " + mInFrontAlpha);
++
++        // Ensure the tint is set to black during AOD mode
++        if (mState == ScrimState.AOD) {
++            mScrimInFront.setTint(Color.BLACK);
++        }
++
+         // The animation could have all already finished, let's call onFinished just in case
+         onFinished(mState);
+         dispatchScrimsVisible();

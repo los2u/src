@@ -1,0 +1,52 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: rmp22 <195054967+rmp22@users.noreply.github.com>
+Date: Mon, 31 Mar 2025 06:40:47 +0800
+Subject: [PATCH] Zygote: Explicitly disable memory tagging
+
+Change-Id: Ic9810625bb6f489b652e350bc8cb24b34dc6b1e6
+
+diff --git a/core/java/com/android/internal/os/Zygote.java b/core/java/com/android/internal/os/Zygote.java
+index 19110766d10b63238df177f6c094c35eda70744a..f563bfd121543e79fbe21ce5c0b421a75a348f5d 100644
+--- a/core/java/com/android/internal/os/Zygote.java
++++ b/core/java/com/android/internal/os/Zygote.java
+@@ -1364,38 +1364,8 @@ public final class Zygote {
+             @NonNull ApplicationInfo info,
+             @Nullable ProcessInfo processInfo,
+             @Nullable IPlatformCompat platformCompat) {
+-        // Get the desired tagging level (app manifest + compat features).
+-        int level = getRequestedMemtagLevel(info, processInfo, platformCompat);
+-
+-        // Take into account the hardware capabilities.
+-        if (nativeSupportsMemoryTagging()) {
+-            // MTE devices can not do TBI, because the Zygote process already has live MTE
+-            // allocations. Downgrade TBI to NONE.
+-            if (level == MEMORY_TAG_LEVEL_TBI) {
+-                level = MEMORY_TAG_LEVEL_NONE;
+-            }
+-        } else if (nativeSupportsTaggedPointers()) {
+-            // TBI-but-not-MTE devices downgrade MTE modes to TBI.
+-            // The idea is that if an app opts into full hardware tagging (MTE), it must be ok with
+-            // the "fake" pointer tagging (TBI).
+-            if (level == MEMORY_TAG_LEVEL_ASYNC || level == MEMORY_TAG_LEVEL_SYNC) {
+-                level = MEMORY_TAG_LEVEL_TBI;
+-            }
+-        } else {
+-            // Otherwise disable all tagging.
+-            level = MEMORY_TAG_LEVEL_NONE;
+-        }
+-
+-        // If we requested "sync" mode for the whole platform, upgrade mode for apps that enable
+-        // MTE.
+-        // This makes debugging a lot easier.
+-        if (level == MEMORY_TAG_LEVEL_ASYNC
+-                && (Build.IS_USERDEBUG || Build.IS_ENG)
+-                && "sync".equals(SystemProperties.get("persist.arm64.memtag.default"))) {
+-            level = MEMORY_TAG_LEVEL_SYNC;
+-        }
+-
+-        return level;
++        // Disable all memory tagging
++        return MEMORY_TAG_LEVEL_NONE;
+     }
+ 
+     private static int decideGwpAsanLevel(

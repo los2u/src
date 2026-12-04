@@ -1,0 +1,23 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: fukiame <fukiame@proton.me>
+Date: Mon, 25 May 2026 10:45:10 +0700
+Subject: [PATCH] config: drop AudioFX
+
+Signed-off-by: fukiame <fukiame@proton.me>
+
+diff --git a/config/common_mobile_full.mk b/config/common_mobile_full.mk
+index 22b1acf2f9d30123a9c21a86150bec980c2af4ae..003058a7a5d2cefb7cc03f2b017feaf9ee159127 100644
+--- a/config/common_mobile_full.mk
++++ b/config/common_mobile_full.mk
+@@ -21,11 +21,6 @@ PRODUCT_PACKAGES += \
+     Aperture
+ endif
+ 
+-ifneq ($(TARGET_EXCLUDES_AUDIOFX),true)
+-PRODUCT_PACKAGES += \
+-    AudioFX
+-endif
+-
+ # Extra cmdline tools
+ PRODUCT_PACKAGES += \
+     unrar \

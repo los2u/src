@@ -1,0 +1,24 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: wumin3 <wumin3@xiaomi.com>
+Date: Tue, 9 Jul 2024 15:00:43 +0800
+Subject: [PATCH] AudioService: Do not block focus request from applications
+ compiled with lower version sdks
+
+The applications compiled with lower version sdks can not request audio focus properly in some scenes, which will cause many anomalies.
+
+Change-Id: I8875922efdfbcd08a7872e090c3c4b51446b2637
+Signed-off-by: wumin3 <wumin3@xiaomi.com>
+
+diff --git a/services/core/java/com/android/server/audio/AudioService.java b/services/core/java/com/android/server/audio/AudioService.java
+index ac137248afdc696e49c37a51122f1515e4392efe..eb88012f8483eda282313591116c06d16b4df000 100644
+--- a/services/core/java/com/android/server/audio/AudioService.java
++++ b/services/core/java/com/android/server/audio/AudioService.java
+@@ -11218,6 +11218,8 @@ public class AudioService extends IAudioService.Stub
+             permissionOverridesCheck = true;
+         } else if (uid < UserHandle.AID_APP_START) {
+             permissionOverridesCheck = true;
++        } else if (sdk <= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
++            permissionOverridesCheck = true;
+         }
+ 
+         final long token = Binder.clearCallingIdentity();

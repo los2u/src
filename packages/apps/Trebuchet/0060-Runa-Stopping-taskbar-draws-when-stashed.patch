@@ -1,0 +1,41 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: rmp22 <195054967+rmp22@users.noreply.github.com>
+Date: Mon, 13 Apr 2026 06:15:30 +0800
+Subject: [PATCH] Runa: Stopping taskbar draws when stashed
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+taskbar window was producing 601 frames (60fps) during all-apps fling even when fully stashed with alpha=0. ViewRootImpl still scheduled draws for the transparent window competing for surfaceflinger buffers causing 54% buffer stuffing. setting taskbar view INVISIBLE when stashed stops draw scheduling, VISIBLE on unstash
+
+Change-Id: I5b2f7c7d53b0fd8c3a5192db3b2f8e8a7079e79e
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+Signed-off-by: GHOST | ゴースト <90827302+Ghosuto@users.noreply.github.com>
+
+diff --git a/quickstep/src/com/android/launcher3/taskbar/TaskbarStashController.java b/quickstep/src/com/android/launcher3/taskbar/TaskbarStashController.java
+index 3613ed7ad530f09c3b7b32b472f998f2977def70..5cabd77285b31b43d29f1032d76bc65363fa9630 100644
+--- a/quickstep/src/com/android/launcher3/taskbar/TaskbarStashController.java
++++ b/quickstep/src/com/android/launcher3/taskbar/TaskbarStashController.java
+@@ -1035,6 +1035,7 @@ public class TaskbarStashController implements TaskbarControllers.LoggableTaskba
+             mControllers.stashedHandleViewController.onIsStashedChanged(
+                     isStashed && supportsVisualStashing());
+             mControllers.taskbarInsetsController.onTaskbarOrBubblebarWindowHeightOrInsetsChanged();
++            mControllers.taskbarViewController.setTaskbarViewVisible(!isStashed);
+         });
+     }
+ 
+diff --git a/quickstep/src/com/android/launcher3/taskbar/TaskbarViewController.java b/quickstep/src/com/android/launcher3/taskbar/TaskbarViewController.java
+index 2ffa00fda6086880719a854cc11886ef380c0493..734952af0fbccdf36fc17e5be16ea0c1a85f3bdd 100644
+--- a/quickstep/src/com/android/launcher3/taskbar/TaskbarViewController.java
++++ b/quickstep/src/com/android/launcher3/taskbar/TaskbarViewController.java
+@@ -323,6 +323,10 @@ public class TaskbarViewController implements TaskbarControllers.LoggableTaskbar
+         return mTaskbarView.areIconsVisible();
+     }
+ 
++    public void setTaskbarViewVisible(boolean visible) {
++        mTaskbarView.setVisibility(visible ? View.VISIBLE : View.INVISIBLE);
++    }
++
+     public MultiPropertyFactory<View> getTaskbarIconAlpha() {
+         return mTaskbarIconAlpha;
+     }

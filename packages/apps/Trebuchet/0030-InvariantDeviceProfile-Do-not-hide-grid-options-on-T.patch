@@ -1,0 +1,42 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: rmp22 <195054967+rmp22@users.noreply.github.com>
+Date: Tue, 1 Apr 2025 11:55:03 +0800
+Subject: [PATCH] InvariantDeviceProfile: Do not hide grid options on Tablets
+
+Change-Id: Id8cf841a01ddb4d8f6714f8d7ca3677485211509
+Signed-off-by: rmp22 <195054967+rmp22@users.noreply.github.com>
+
+diff --git a/src/com/android/launcher3/InvariantDeviceProfile.java b/src/com/android/launcher3/InvariantDeviceProfile.java
+index 86ccfb118e977b7de69218a66778dc4e4ee6d60e..6a5f4a114612b96094633d472a46c167bc625cb7 100644
+--- a/src/com/android/launcher3/InvariantDeviceProfile.java
++++ b/src/com/android/launcher3/InvariantDeviceProfile.java
+@@ -605,8 +605,7 @@ public class InvariantDeviceProfile implements SafeCloseable, OnSharedPreference
+ 
+     private static boolean firstGridFilter(GridOption gridOption, int deviceType,
+             boolean allowDisabledGrid, boolean isFixedLandscapeMode) {
+-        return (gridOption.isEnabled(deviceType) || allowDisabledGrid)
+-                && gridOption.filterByFlag(deviceType, isFixedLandscapeMode);
++        return (gridOption.isEnabled(deviceType) || allowDisabledGrid);
+     }
+ 
+     private static List<DisplayOption> getPredefinedDeviceProfiles(
+@@ -780,7 +779,6 @@ public class InvariantDeviceProfile implements SafeCloseable, OnSharedPreference
+         return parseAllDefinedGridOptions(context, displayInfo)
+                 .stream()
+                 .filter(go -> go.isEnabled(deviceType))
+-                .filter(go -> go.filterByFlag(deviceType, isFixedLandscape))
+                 .collect(Collectors.toList());
+     }
+ 
+@@ -1219,9 +1217,9 @@ public class InvariantDeviceProfile implements SafeCloseable, OnSharedPreference
+         public boolean isEnabled(@DeviceType int deviceType) {
+             switch (deviceType) {
+                 case TYPE_PHONE:
+-                    return (deviceCategory & DEVICE_CATEGORY_PHONE) == DEVICE_CATEGORY_PHONE;
++                    return true;
+                 case TYPE_TABLET:
+-                    return (deviceCategory & DEVICE_CATEGORY_TABLET) == DEVICE_CATEGORY_TABLET;
++                    return true;
+                 case TYPE_MULTI_DISPLAY:
+                     return (deviceCategory & DEVICE_CATEGORY_MULTI_DISPLAY)
+                             == DEVICE_CATEGORY_MULTI_DISPLAY;

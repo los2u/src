@@ -1,0 +1,67 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Han Wang <416810799@qq.com>
+Date: Sun, 6 Jul 2025 01:54:25 +0800
+Subject: [PATCH] core: Install seccomp filter even if selinux is permissive
+
+ * If selinux is permissive, Google decide to disable seccomp
+   filter because debug tools like strace needs both them to be
+   disabled to work.
+
+ * This is fine for developers, but if one runs selinux permissive
+   in production, it will be super easy for a macilious app to gain
+   root access on Q+, with newly interoduced ZygotePreload API.
+
+ * Technical details:
+   https://github.com/dantmnf/BrokenSandbox
+   https://github.com/vvb2060/Magica
+
+Change-Id: I1a1208a0a82d36aeb49820972429d106919d6bce
+
+diff --git a/core/jni/com_android_internal_os_Zygote.cpp b/core/jni/com_android_internal_os_Zygote.cpp
+index aeaeeca3e8456c4ebb2c965af4c3850be63fb578..dd6f95ee481a5cd9c33e172dc27d509cca2c5a1f 100644
+--- a/core/jni/com_android_internal_os_Zygote.cpp
++++ b/core/jni/com_android_internal_os_Zygote.cpp
+@@ -126,8 +126,6 @@ static jclass gZygoteInitClass;
+ static jmethodID gGetOrCreateSystemServerClassLoader;
+ static jmethodID gPrefetchStandaloneSystemServerJars;
+ 
+-static bool gIsSecurityEnforced = true;
+-
+ /**
+  * True if the app process is running in its mount namespace.
+  */
+@@ -637,11 +635,6 @@ static void PreApplicationInit() {
+ }
+ 
+ static void SetUpSeccompFilter(uid_t uid, bool is_child_zygote) {
+-  if (!gIsSecurityEnforced) {
+-    ALOGI("seccomp disabled by setenforce 0");
+-    return;
+-  }
+-
+   // Apply system or app filter based on uid.
+   if (uid >= AID_APP_START) {
+     if (is_child_zygote) {
+@@ -2724,11 +2717,6 @@ static void com_android_internal_os_Zygote_nativeAllowFileAcrossFork(
+ 
+ static void com_android_internal_os_Zygote_nativeInstallSeccompUidGidFilter(
+         JNIEnv* env, jclass, jint uidGidMin, jint uidGidMax) {
+-  if (!gIsSecurityEnforced) {
+-    ALOGI("seccomp disabled by setenforce 0");
+-    return;
+-  }
+-
+   bool installed = install_setuidgid_seccomp_filter(uidGidMin, uidGidMax);
+   if (!installed) {
+       RuntimeAbort(env, __LINE__, "Could not install setuid/setgid seccomp filter.");
+@@ -2807,10 +2795,6 @@ static void com_android_internal_os_Zygote_nativeInitNativeState(JNIEnv* env, jc
+    * Security Initialization
+    */
+ 
+-  // security_getenforce is not allowed on app process. Initialize and cache
+-  // the value before zygote forks.
+-  gIsSecurityEnforced = security_getenforce();
+-
+   selinux_android_seapp_context_init();
+ 
+   /*

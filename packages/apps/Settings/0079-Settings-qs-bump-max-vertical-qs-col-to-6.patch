@@ -1,0 +1,23 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: fukiame <fukiame@proton.me>
+Date: Fri, 4 Dec 2026 15:41:49 +0700
+Subject: [PATCH] Settings: qs: bump max vertical qs col to 6
+
+hide labels
+
+Change-Id: I2e359979c0ac56afdebbe90d2875b1c5a9d05bb7
+Signed-off-by: fukiame <fukiame@proton.me>
+
+diff --git a/res/xml/qs_panel_settings.xml b/res/xml/qs_panel_settings.xml
+index 07d267c35b050888eab53befc5270a3765de7a31..4674cd34ee82cdefec5e9330235052eed351ff7a 100644
+--- a/res/xml/qs_panel_settings.xml
++++ b/res/xml/qs_panel_settings.xml
+@@ -45,7 +45,7 @@
+         <com.android.settings.support.SystemSettingSeekBarPreference
+             android:key="qs_layout_columns"
+             android:title="@string/qs_columns_portrait_title"
+-            android:max="5"
++            android:max="6"
+             android:min="2"
+             android:defaultValue="2" />
+ 

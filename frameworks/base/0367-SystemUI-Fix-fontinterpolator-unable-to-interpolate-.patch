@@ -1,0 +1,108 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Alvin Francis <nivlafx@gmail.com>
+Date: Fri, 30 Aug 2024 01:40:15 -0400
+Subject: [PATCH] SystemUI: Fix fontinterpolator unable to interpolate due to
+ unknown default axes value
+
+Crash log
+
+08-27 14:53:36.852  1999  1999 E AndroidRuntime: FATAL EXCEPTION: main
+08-27 14:53:36.852  1999  1999 E AndroidRuntime: Process: com.android.systemui, PID: 1999
+08-27 14:53:36.852  1999  1999 E AndroidRuntime: java.lang.IllegalArgumentException: Unable to interpolate due to unknown default axes value : wdth
+08-27 14:53:36.852  1999  1999 E AndroidRuntime: 	at com.android.systemui.animation.FontInterpolator$lerp$newAxes$1.invoke(FontInterpolator.kt:145)
+08-27 14:53:36.852  1999  1999 E AndroidRuntime: 	at com.android.systemui.animation.FontInterpolator$lerp$newAxes$1.invoke(FontInterpolator.kt:128)
+08-27 14:53:36.852  1999  1999 E AndroidRuntime: 	at com.android.systemui.animation.FontInterpolator.lerp(FontInterpolator.kt:207)
+08-27 14:53:36.852  1999  1999 E AndroidRuntime: 	at com.android.systemui.animation.FontInterpolator.lerp(FontInterpolator.kt:128)
+08-27 14:53:36.852  1999  1999 E AndroidRuntime: 	at com.android.systemui.animation.TextInterpolator.rebase(TextInterpolator.kt:224)
+08-27 14:53:36.852  1999  1999 E AndroidRuntime: 	at com.android.systemui.animation.TextAnimator$animator$1$2.onAnimationCancel(TextAnimator.kt:126)
+08-27 14:53:36.852  1999  1999 E AndroidRuntime: 	at android.animation.Animator$AnimatorCaller.lambda$static$0(Animator.java:847)
+08-27 14:53:36.852  1999  1999 E AndroidRuntime: 	at android.animation.Animator$AnimatorCaller$$ExternalSyntheticLambda2.call(D8$$SyntheticClass:0)
+08-27 14:53:36.852  1999  1999 E AndroidRuntime: 	at android.animation.Animator.callOnList(Animator.java:666)
+08-27 14:53:36.852  1999  1999 E AndroidRuntime: 	at android.animation.Animator.notifyListeners(Animator.java:609)
+08-27 14:53:36.852  1999  1999 E AndroidRuntime: 	at android.animation.ValueAnimator.cancel(ValueAnimator.java:1196)
+08-27 14:53:36.852  1999  1999 E AndroidRuntime: 	at com.android.systemui.animation.TextAnimator.setTextStyle(TextAnimator.kt:275)
+08-27 14:53:36.852  1999  1999 E AndroidRuntime: 	at com.android.systemui.animation.TextAnimator.setTextStyle(TextAnimator.kt:365)
+08-27 14:53:36.852  1999  1999 E AndroidRuntime: 	at com.android.systemui.animation.TextAnimator.setTextStyle$default(TextAnimator.kt:345)
+08-27 14:53:36.852  1999  1999 E AndroidRuntime: 	at com.android.systemui.shared.clocks.AnimatableClockView.setTextStyle(AnimatableClockView.kt:406)
+08-27 14:53:36.852  1999  1999 E AndroidRuntime: 	at com.android.systemui.shared.clocks.AnimatableClockView.setTextStyle(AnimatableClockView.kt:450)
+08-27 14:53:36.852  1999  1999 E AndroidRuntime: 	at com.android.systemui.shared.clocks.AnimatableClockView.animateDoze(AnimatableClockView.kt:354)
+08-27 14:53:36.852  1999  1999 E AndroidRuntime: 	at com.android.systemui.shared.clocks.DefaultClockController$DefaultClockAnimations.doze(DefaultClockController.kt:307)
+08-27 14:53:36.852  1999  1999 E AndroidRuntime: 	at com.android.keyguard.ClockEventController.handleDoze(ClockEventController.kt:523)
+08-27 14:53:36.852  1999  1999 E AndroidRuntime: 	at com.android.keyguard.ClockEventController.access$handleDoze(ClockEventController.kt:81)
+08-27 14:53:36.852  1999  1999 E AndroidRuntime: 	at com.android.keyguard.ClockEventController$listenForDozeAmount$1$1.emit(ClockEventController.kt:532)
+08-27 14:53:36.852  1999  1999 E AndroidRuntime: 	at com.android.keyguard.ClockEventController$listenForDozeAmount$1$1.emit(ClockEventController.kt:532)
+08-27 14:53:36.852  1999  1999 E AndroidRuntime: 	at kotlinx.coroutines.flow.FlowKt__ChannelsKt.emitAllImpl$FlowKt__ChannelsKt(Channels.kt:37)
+08-27 14:53:36.852  1999  1999 E AndroidRuntime: 	at kotlinx.coroutines.flow.FlowKt__ChannelsKt.access$emitAllImpl$FlowKt__ChannelsKt(Channels.kt:1)
+08-27 14:53:36.852  1999  1999 E AndroidRuntime: 	at kotlinx.coroutines.flow.FlowKt__ChannelsKt$emitAllImpl$1.invokeSuspend(Channels.kt:0)
+08-27 14:53:36.852  1999  1999 E AndroidRuntime: 	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:33)
+08-27 14:53:36.852  1999  1999 E AndroidRuntime: 	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:108)
+08-27 14:53:36.852  1999  1999 E AndroidRuntime: 	at android.os.Handler.handleCallback(Handler.java:959)
+08-27 14:53:36.852  1999  1999 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:100)
+08-27 14:53:36.852  1999  1999 E AndroidRuntime: 	at android.os.Looper.loopOnce(Looper.java:232)
+08-27 14:53:36.852  1999  1999 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:317)
+08-27 14:53:36.852  1999  1999 E AndroidRuntime: 	at android.app.ActivityThread.main(ActivityThread.java:8594)
+08-27 14:53:36.852  1999  1999 E AndroidRuntime: 	at java.lang.reflect.Method.invoke(Native Method)
+08-27 14:53:36.852  1999  1999 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:585)
+08-27 14:53:36.852  1999  1999 E AndroidRuntime: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:878)
+08-27 14:53:36.852  1999  1999 E AndroidRuntime: 	Suppressed: kotlinx.coroutines.internal.DiagnosticCoroutineContextException: [StandaloneCoroutine{Cancelling}@a70acbb, Dispatchers.Main]
+
+Signed-off-by: Alvin Francis <nivlafx@gmail.com>
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+
+diff --git a/packages/SystemUI/animation/src/com/android/systemui/animation/FontInterpolator.kt b/packages/SystemUI/animation/src/com/android/systemui/animation/FontInterpolator.kt
+index a137891f2d010937700563ecf0a459ac2524b988..3dcc060b39d4e2328b4124d5975f5bd3aa9dcb38 100644
+--- a/packages/SystemUI/animation/src/com/android/systemui/animation/FontInterpolator.kt
++++ b/packages/SystemUI/animation/src/com/android/systemui/animation/FontInterpolator.kt
+@@ -27,12 +27,14 @@ import java.lang.Float.min
+ 
+ private const val TAG_WGHT = "wght"
+ private const val TAG_ITAL = "ital"
++private const val TAG_WDTH = "wdth"
+ 
+ private const val FONT_WEIGHT_DEFAULT_VALUE = 400f
+ private const val FONT_ITALIC_MAX = 1f
+ private const val FONT_ITALIC_MIN = 0f
+ private const val FONT_ITALIC_ANIMATION_STEP = 0.1f
+ private const val FONT_ITALIC_DEFAULT_VALUE = 0f
++private const val DEFAULT_WIDTH_VALUE = 100f
+ 
+ /** Caches for font interpolation */
+ interface FontCache {
+@@ -134,11 +136,19 @@ class FontInterpolator(val fontCache: FontCache = FontCacheImpl()) {
+                                 progress,
+                             )
+                         )
++                    TAG_WDTH ->
++                        MathUtils.lerp(
++                            startValue ?: DEFAULT_WIDTH_VALUE,
++                            endValue ?: DEFAULT_WIDTH_VALUE,
++                            progress
++                        )
+                     else -> {
+-                        require(startValue != null && endValue != null) {
+-                            "Unable to interpolate due to unknown default axes value : $tag"
+-                        }
+-                        MathUtils.lerp(startValue, endValue, progress)
++                        val defaultValue = getDefaultAxisValue(tag)
++                        MathUtils.lerp(
++                            startValue ?: defaultValue,
++                            endValue ?: defaultValue,
++                            progress
++                        )
+                     }
+                 }
+             }
+@@ -227,4 +237,13 @@ class FontInterpolator(val fontCache: FontCache = FontCacheImpl()) {
+         fun canInterpolate(start: Font, end: Font) =
+             start.ttcIndex == end.ttcIndex && start.sourceIdentifier == end.sourceIdentifier
+     }
++
++    private fun getDefaultAxisValue(tag: String): Float {
++        return when (tag) {
++            TAG_WGHT -> FONT_WEIGHT_DEFAULT_VALUE
++            TAG_ITAL -> FONT_ITALIC_DEFAULT_VALUE
++            TAG_WDTH -> DEFAULT_WIDTH_VALUE
++            else -> throw IllegalArgumentException("Unknown axis tag: $tag")
++        }
++    }
+ }

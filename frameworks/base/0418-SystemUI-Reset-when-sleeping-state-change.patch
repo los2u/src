@@ -1,0 +1,34 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: junklu <quic_junklu@quicinc.com>
+Date: Wed, 7 May 2025 15:29:11 +0800
+Subject: [PATCH] SystemUI: Reset when sleeping state change
+
+Reset to show/hide bouncer when sleeping state change.
+As dozing signal may be skipped on power button
+double press.
+
+Fixes: 413156280
+Test: manual - hit power button twice when on SIM unlock
+Google: 3618014
+Change-Id: I86ef82d5eea537fbd999da6b8759ea73de313806
+
+diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/phone/StatusBarKeyguardViewManager.java b/packages/SystemUI/src/com/android/systemui/statusbar/phone/StatusBarKeyguardViewManager.java
+index bd1360f6e9393266daf0de69667f28ca487b384b..e6d292b36394d3b68548ba7a508a202c42274800 100644
+--- a/packages/SystemUI/src/com/android/systemui/statusbar/phone/StatusBarKeyguardViewManager.java
++++ b/packages/SystemUI/src/com/android/systemui/statusbar/phone/StatusBarKeyguardViewManager.java
+@@ -1051,6 +1051,7 @@ public class StatusBarKeyguardViewManager implements RemoteInputController.Callb
+     public void onStartedWakingUp() {
+         mIsSleeping = false;
+         setRootViewAnimationDisabled(false);
++        reset(false);
+         NavigationBarView navBarView = mCentralSurfaces.getNavigationBarView();
+         if (navBarView != null) {
+             navBarView.forEachView(view ->
+@@ -1065,6 +1066,7 @@ public class StatusBarKeyguardViewManager implements RemoteInputController.Callb
+     public void onStartedGoingToSleep() {
+         mIsSleeping = true;
+         setRootViewAnimationDisabled(true);
++        reset(true);
+         NavigationBarView navBarView = mCentralSurfaces.getNavigationBarView();
+         if (navBarView != null) {
+             navBarView.forEachView(view ->

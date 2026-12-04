@@ -1,0 +1,59 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: fukiame <fukiame@proton.me>
+Date: Sat, 10 Jan 2026 22:48:43 +0700
+Subject: [PATCH] bufferpool: yeet previously disabled logs completely
+
+Change-Id: Ia6e6d7b30acd8fcd5ba8f4c3b0da49f727ca1bca
+Signed-off-by: fukiame <fukiame@proton.me>
+
+diff --git a/media/module/bufferpool/2.0/AccessorImpl.cpp b/media/module/bufferpool/2.0/AccessorImpl.cpp
+index f4b362f6ecf90498808969f10f2700f6e1178b00..118f0d3d6435f5094ef9fea099ef54f5a47849b4 100644
+--- a/media/module/bufferpool/2.0/AccessorImpl.cpp
++++ b/media/module/bufferpool/2.0/AccessorImpl.cpp
+@@ -338,15 +338,6 @@ std::atomic<std::uint32_t> Accessor::Impl::BufferPool::Invalidation::sInvSeqId(0
+ 
+ Accessor::Impl::Impl::BufferPool::~BufferPool() {
+     std::lock_guard<std::mutex> lock(mMutex);
+-    ALOGV("Destruction - bufferpool2 %p "
+-          "cached: %zu/%zuM, %zu/%d%% in use; "
+-          "allocs: %zu, %d%% recycled; "
+-          "transfers: %zu, %d%% unfetched",
+-          this, mStats.mBuffersCached, mStats.mSizeCached >> 20,
+-          mStats.mBuffersInUse, percentage(mStats.mBuffersInUse, mStats.mBuffersCached),
+-          mStats.mTotalAllocations, percentage(mStats.mTotalRecycles, mStats.mTotalAllocations),
+-          mStats.mTotalTransfers,
+-          percentage(mStats.mTotalTransfers - mStats.mTotalFetches, mStats.mTotalTransfers));
+ }
+ 
+ void Accessor::Impl::BufferPool::Invalidation::onConnect(
+@@ -514,8 +505,6 @@ bool Accessor::Impl::BufferPool::handleTransferTo(const BufferStatusMessage &mes
+     }
+     if (mConnectionIds.find(message.targetConnectionId) == mConnectionIds.end()) {
+         // N.B: it could be fake or receive connection already closed.
+-        ALOGV("bufferpool2 %p receiver connection %lld is no longer valid",
+-              this, (long long)message.targetConnectionId);
+         return false;
+     }
+     mStats.onBufferSent();
+@@ -708,7 +697,6 @@ bool Accessor::Impl::BufferPool::getFreeBuffer(
+         mStats.onBufferRecycled(mBuffers[id]->mAllocSize);
+         *handle = mBuffers[id]->handle();
+         *pId = id;
+-        ALOGV("recycle a buffer %u %p", id, *handle);
+         return true;
+     }
+     return false;
+@@ -748,13 +736,6 @@ void Accessor::Impl::BufferPool::cleanUp(bool clearCache) {
+         if (mTimestampUs > mLastLogUs + kLogDurationUs ||
+                 mStats.buffersNotInUse() > kMaxUnusedBufferCount) {
+             mLastLogUs = mTimestampUs;
+-            ALOGV("bufferpool2 %p : %zu(%zu size) total buffers - "
+-                  "%zu(%zu size) used buffers - %zu/%zu (recycle/alloc) - "
+-                  "%zu/%zu (fetch/transfer)",
+-                  this, mStats.mBuffersCached, mStats.mSizeCached,
+-                  mStats.mBuffersInUse, mStats.mSizeInUse,
+-                  mStats.mTotalRecycles, mStats.mTotalAllocations,
+-                  mStats.mTotalFetches, mStats.mTotalTransfers);
+         }
+         for (auto freeIt = mFreeBuffers.begin(); freeIt != mFreeBuffers.end();) {
+             if (!clearCache && mStats.buffersNotInUse() <= kUnusedBufferCountTarget &&

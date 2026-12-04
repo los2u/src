@@ -1,0 +1,115 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Sar Castillo <sar.castillo@gmail.com>
+Date: Mon, 19 Nov 2012 01:39:22 +0800
+Subject: [PATCH] drawable: Makes the loading "spinner" animation smoother in
+ non-holo apps
+
+The loading "spinner" animation is quite jerky by default when the progress xml's from
+drawable are called in applications that don't use the holo progress animation. The holo
+"spinner" animation is already smooth by default. This makes every other "spinner"
+animation smooth.
+
+We've been changing this value in all ROM's we release, both AOSP and CM based ones
+as well as stock ROM's, since it gives a more polished look to the entire system. In the past
+3 years we've been using this small tweak we have not noticed anything that would
+adversely affect battery life or system operations as a whole.
+
+Change-Id: I06573dd36130d14d8c6c99cda01540f1ec78bd95
+Signed-off-by: Sar Castillo <sar.castillo@gmail.com>
+
+diff --git a/core/res/res/drawable/progress_large.xml b/core/res/res/drawable/progress_large.xml
+index 4f016bcc2e83e807c6f2e49f5bccf01713142bfa..44b410393182ff7de74e74208d7bed8ea4b4d0ca 100644
+--- a/core/res/res/drawable/progress_large.xml
++++ b/core/res/res/drawable/progress_large.xml
+@@ -21,5 +21,5 @@
+     android:drawable="@drawable/spinner_black_76"
+     android:pivotX="50%"
+     android:pivotY="50%"
+-    android:framesCount="12"
+-    android:frameDuration="100" />
++    android:framesCount="48"
++    android:frameDuration="25" />
+diff --git a/core/res/res/drawable/progress_large_white.xml b/core/res/res/drawable/progress_large_white.xml
+index c690ed4e0e9aee1aa55f05de3571a8e01cb0d22b..6c2388c680a3f1a4deb9636c410d0aee1562fda2 100644
+--- a/core/res/res/drawable/progress_large_white.xml
++++ b/core/res/res/drawable/progress_large_white.xml
+@@ -21,5 +21,5 @@
+     android:drawable="@drawable/spinner_white_76"
+     android:pivotX="50%"
+     android:pivotY="50%"
+-    android:framesCount="12"
+-    android:frameDuration="100" />
++    android:framesCount="48"
++    android:frameDuration="25" />
+diff --git a/core/res/res/drawable/progress_medium.xml b/core/res/res/drawable/progress_medium.xml
+index eb1bd50d17d7385fd672be7c4e9dcbd71d2b7b4a..82ad686b673906ba603f279b74976830fd16fd27 100644
+--- a/core/res/res/drawable/progress_medium.xml
++++ b/core/res/res/drawable/progress_medium.xml
+@@ -21,5 +21,5 @@
+     android:drawable="@drawable/spinner_black_48"
+     android:pivotX="50%"
+     android:pivotY="50%"
+-    android:framesCount="12"
+-    android:frameDuration="100" />
++    android:framesCount="48"
++    android:frameDuration="25" />
+diff --git a/core/res/res/drawable/progress_medium_white.xml b/core/res/res/drawable/progress_medium_white.xml
+index b4f9b318a902a8638eefc3634eba69f0ed1f269d..886ee05bc9c783de45561382fb8444a405ddb3ee 100644
+--- a/core/res/res/drawable/progress_medium_white.xml
++++ b/core/res/res/drawable/progress_medium_white.xml
+@@ -21,5 +21,5 @@
+     android:drawable="@drawable/spinner_white_48"
+     android:pivotX="50%"
+     android:pivotY="50%"
+-    android:framesCount="12"
+-    android:frameDuration="100" />
++    android:framesCount="48"
++    android:frameDuration="25" />
+diff --git a/core/res/res/drawable/progress_small.xml b/core/res/res/drawable/progress_small.xml
+index e0ee5e47d8305c2142aadf63f8e067984dab8a48..1881da3848924fb97004e17b416ba40d73a2c255 100644
+--- a/core/res/res/drawable/progress_small.xml
++++ b/core/res/res/drawable/progress_small.xml
+@@ -21,5 +21,5 @@
+     android:drawable="@drawable/spinner_black_16"
+     android:pivotX="50%"
+     android:pivotY="50%"
+-    android:framesCount="12"
+-    android:frameDuration="100" />
++    android:framesCount="48"
++    android:frameDuration="25" />
+diff --git a/core/res/res/drawable/progress_small_titlebar.xml b/core/res/res/drawable/progress_small_titlebar.xml
+index 8cfba864b5b2ced44797cc4c336a8045f8643703..5bb5cf8749dc4ca1752afb32aaea9d3a14a3b194 100644
+--- a/core/res/res/drawable/progress_small_titlebar.xml
++++ b/core/res/res/drawable/progress_small_titlebar.xml
+@@ -21,5 +21,5 @@
+     android:drawable="@drawable/spinner_white_16"
+     android:pivotX="50%"
+     android:pivotY="50%"
+-    android:framesCount="12"
+-    android:frameDuration="100" />
++    android:framesCount="48"
++    android:frameDuration="25" />
+diff --git a/core/res/res/drawable/progress_small_white.xml b/core/res/res/drawable/progress_small_white.xml
+index 8cfba864b5b2ced44797cc4c336a8045f8643703..5bb5cf8749dc4ca1752afb32aaea9d3a14a3b194 100644
+--- a/core/res/res/drawable/progress_small_white.xml
++++ b/core/res/res/drawable/progress_small_white.xml
+@@ -21,5 +21,5 @@
+     android:drawable="@drawable/spinner_white_16"
+     android:pivotX="50%"
+     android:pivotY="50%"
+-    android:framesCount="12"
+-    android:frameDuration="100" />
++    android:framesCount="48"
++    android:frameDuration="25" />
+diff --git a/core/res/res/drawable/search_spinner.xml b/core/res/res/drawable/search_spinner.xml
+index 31a77c30cf2a68c204c9813b20cc217e485e0b51..b8c8b09fa882ef8c658247d1a6926f5fae299ce7 100644
+--- a/core/res/res/drawable/search_spinner.xml
++++ b/core/res/res/drawable/search_spinner.xml
+@@ -21,5 +21,5 @@
+     android:drawable="@drawable/spinner_black_20"
+     android:pivotX="50%"
+     android:pivotY="50%"
+-    android:framesCount="12"
+-    android:frameDuration="100" />
++    android:framesCount="48"
++    android:frameDuration="25" />

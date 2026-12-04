@@ -1,0 +1,25 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Chet Kener <Cl3Kener@gmail.com>
+Date: Wed, 17 Dec 2014 22:24:04 -0700
+Subject: [PATCH] SwipeHelper: Cut Max Excape Animation in Half
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Change-Id: I5a7740a0297d486acd912d001f9ae92cd48ade5b
+Signed-off-by: Simao Gomes Viana <xdevs23@outlook.com>
+Signed-off-by: Simão Gomes Viana <devel@superboring.dev>
+
+diff --git a/packages/SystemUI/src/com/android/systemui/SwipeHelper.java b/packages/SystemUI/src/com/android/systemui/SwipeHelper.java
+index 13cd2c538f3f781f924d4a074ef1f09364dcb2ee..8ff2616c50f24cf6825e750e3cd596e91d2d9dae 100644
+--- a/packages/SystemUI/src/com/android/systemui/SwipeHelper.java
++++ b/packages/SystemUI/src/com/android/systemui/SwipeHelper.java
+@@ -417,7 +417,7 @@ public class SwipeHelper implements Gefingerpoken, Dumpable {
+             duration = MAX_ESCAPE_ANIMATION_DURATION;
+             if (velocity != 0) {
+                 duration = Math.min(duration,
+-                        (int) (Math.abs(newPos - getTranslation(animView)) * 1000f / Math
++                        (int) (Math.abs(newPos - getTranslation(animView)) * 500f / Math
+                                 .abs(velocity))
+                 );
+             } else {

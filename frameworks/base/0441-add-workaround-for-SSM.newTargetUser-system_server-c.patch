@@ -1,0 +1,24 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Dmitry Muhomor <muhomor.dmitry@gmail.com>
+Date: Mon, 6 Jan 2025 21:54:08 +0200
+Subject: [PATCH] add workaround for SSM.newTargetUser() system_server crash
+
+
+diff --git a/services/core/java/com/android/server/SystemServiceManager.java b/services/core/java/com/android/server/SystemServiceManager.java
+index 32c7dde7a55550f28335f75bf51501014f76576c..e5352bd8c56fc87fa4ece2839d232a820ab55640 100644
+--- a/services/core/java/com/android/server/SystemServiceManager.java
++++ b/services/core/java/com/android/server/SystemServiceManager.java
+@@ -379,6 +379,13 @@ public final class SystemServiceManager implements Dumpable {
+     }
+ 
+     private @NonNull TargetUser newTargetUser(@UserIdInt int userId) {
++        if (mUserManagerInternal == null) {
++            // see https://github.com/GrapheneOS/os-issue-tracker/issues/4510
++            var um = LocalServices.getService(UserManagerInternal.class);
++            if (um != null) {
++                mUserManagerInternal = um;
++            }
++        }
+         final UserInfo userInfo = mUserManagerInternal.getUserInfo(userId);
+         Preconditions.checkState(userInfo != null, "No UserInfo for " + userId);
+         return new TargetUser(userInfo);

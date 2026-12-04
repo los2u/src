@@ -1,0 +1,22 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: minaripenguin <minaripenguin@users.noreply.github.com>
+Date: Sat, 1 Apr 2023 19:29:53 +0800
+Subject: [PATCH] Launcher3: Migrate deprecated getColor to one with Theme
+
+Change-Id: I45b78071b85f7c762c9bea4f2c32d39428231efb
+Signed-off-by: minaripenguin <minaripenguin@users.noreply.github.com>
+Signed-off-by: Omkar Chandorkar <gotenksIN@aospa.co>
+
+diff --git a/quickstep/src/com/android/quickstep/views/TaskMenuViewWithArrow.kt b/quickstep/src/com/android/quickstep/views/TaskMenuViewWithArrow.kt
+index 19d706fbb7576c0971d9025dd76528e9bf28b6b1..eb5a3e50ac880e887a0679f0de78eb48d6eb57eb 100644
+--- a/quickstep/src/com/android/quickstep/views/TaskMenuViewWithArrow.kt
++++ b/quickstep/src/com/android/quickstep/views/TaskMenuViewWithArrow.kt
+@@ -198,7 +198,7 @@ class TaskMenuViewWithArrow<T> : ArrowPopup<T> where T : RecentsViewContainer, T
+ 
+         // Add the spaces between items
+         val divider = ShapeDrawable(RectShape())
+-        divider.paint.color = resources.getColor(android.R.color.transparent)
++        divider.paint.color = resources.getColor(android.R.color.transparent, /* theme= */ null)
+         val dividerSpacing = resources.getDimension(R.dimen.task_menu_spacing).toInt()
+         optionLayout.showDividers = SHOW_DIVIDER_MIDDLE
+ 

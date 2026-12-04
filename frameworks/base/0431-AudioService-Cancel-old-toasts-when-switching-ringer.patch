@@ -1,0 +1,35 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Ido Ben-Hur <idoybh2@gmail.com>
+Date: Fri, 20 Nov 2020 18:43:26 +0200
+Subject: [PATCH] AudioService: Cancel old toasts when switching ringer mode
+
+When the user cycles fast between modes the last toast will show so late it'll be irrelevant
+
+Change-Id: I0f8f442ea10d670663fdd298f2198f6e8baa7a36
+Signed-off-by: Dmitrii <bankersenator@gmail.com>
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+
+diff --git a/services/core/java/com/android/server/audio/AudioService.java b/services/core/java/com/android/server/audio/AudioService.java
+index e4285c62e386010ae1020293706136bd692d1a5e..c3311b29b9fa8567d469e47c054f15eaecd89360 100644
+--- a/services/core/java/com/android/server/audio/AudioService.java
++++ b/services/core/java/com/android/server/audio/AudioService.java
+@@ -6174,6 +6174,8 @@ public class AudioService extends IAudioService.Stub
+         setRingerMode(ringerMode, caller, false /*external*/);
+     }
+ 
++    private static Toast mSilenceToast;
++
+     public void silenceRingerModeInternal(String reason) {
+         VibrationEffect effect = null;
+         int ringerMode = AudioManager.RINGER_MODE_SILENT;
+@@ -6201,7 +6203,9 @@ public class AudioService extends IAudioService.Stub
+         }
+         maybeVibrate(effect, reason);
+         setRingerModeInternal(ringerMode, reason);
+-        Toast.makeText(mContext, toastText, Toast.LENGTH_SHORT).show();
++        if (mSilenceToast != null) mSilenceToast.cancel();
++        mSilenceToast = Toast.makeText(mContext, toastText, Toast.LENGTH_SHORT);
++        mSilenceToast.show();
+     }
+ 
+     private boolean maybeVibrate(VibrationEffect effect, String reason) {

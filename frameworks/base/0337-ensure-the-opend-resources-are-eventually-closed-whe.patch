@@ -1,0 +1,39 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: lijilou <lijilou@xiaomi.corp-partner.google.com>
+Date: Wed, 8 Jan 2025 19:23:58 +0800
+Subject: [PATCH] ensure the opend resources are eventually closed when
+ IOException happen.
+
+Bug: none
+Flag: EXEMPT minor optimization
+Google: 3442220
+Change-Id: Ie4d86cc88de765cdb42270de44fa61cfb04c88d2
+
+diff --git a/services/core/java/com/android/server/wm/SnapshotPersistQueue.java b/services/core/java/com/android/server/wm/SnapshotPersistQueue.java
+index a5454546341b382b6d686bb1eac298dd91d2c90a..3eb13c52cca62ab805cd93ba3744b1d82e4a98f4 100644
+--- a/services/core/java/com/android/server/wm/SnapshotPersistQueue.java
++++ b/services/core/java/com/android/server/wm/SnapshotPersistQueue.java
+@@ -407,10 +407,8 @@ class SnapshotPersistQueue {
+             bitmap.recycle();
+ 
+             final File file = mPersistInfoProvider.getHighResolutionBitmapFile(mId, mUserId);
+-            try {
+-                FileOutputStream fos = new FileOutputStream(file);
++            try (FileOutputStream fos = new FileOutputStream(file)) {
+                 swBitmap.compress(JPEG, COMPRESS_QUALITY, fos);
+-                fos.close();
+             } catch (IOException e) {
+                 Slog.e(TAG, "Unable to open " + file + " for persisting.", e);
+                 return false;
+@@ -428,10 +426,8 @@ class SnapshotPersistQueue {
+             swBitmap.recycle();
+ 
+             final File lowResFile = mPersistInfoProvider.getLowResolutionBitmapFile(mId, mUserId);
+-            try {
+-                FileOutputStream lowResFos = new FileOutputStream(lowResFile);
++            try (FileOutputStream lowResFos = new FileOutputStream(lowResFile)) {
+                 lowResBitmap.compress(JPEG, COMPRESS_QUALITY, lowResFos);
+-                lowResFos.close();
+             } catch (IOException e) {
+                 Slog.e(TAG, "Unable to open " + lowResFile + " for persisting.", e);
+                 return false;

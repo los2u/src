@@ -1,0 +1,78 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: lijilou <lijilou@xiaomi.corp-partner.google.com>
+Date: Fri, 21 Mar 2025 10:50:15 +0800
+Subject: [PATCH] Remove the mRemoteTaskStackListeners lock.
+
+RemoteCallbackList sychronizes on RemoteCallbackList.mInterfaces for the following methods:
+
+RemoteCallbackList.register
+RemoteCallbackList.unregister
+RemoteCallbackList.beginBroadcast (creates a copy-on-write of the list, also under mLock)
+RemoteCallbackList.finishBroadcast (clears copy-on-write of the list, also under mLock)
+
+The last two are done under mLock. The following method doesn't need to hold RemoteCallbackList.mInterfaces because it only accesses an immutable copy of the list, not the modifiable list.
+
+RemoteCallbackList.getBroadcastItem (reads copy-on-write array, without mLock)
+
+The only requirement to be thread-safe with RemoteCallbackList seems to be to beginBroadcast+getBroadcastItem+finishBroadcast all in the same handler thread, so we do not need another lock to protect.
+
+Bug: none
+Flag: EXEMPT minor optimization
+Change-Id: Ia40a1570daa48945c0b82d7bc5d8d7960c16f6f7
+
+diff --git a/services/core/java/com/android/server/wm/TaskChangeNotificationController.java b/services/core/java/com/android/server/wm/TaskChangeNotificationController.java
+index c3649fe980562002a246c8f2e2410eeadfa00687..709f491a3bdc9bcb575b793e0476a325f8d4ae76 100644
+--- a/services/core/java/com/android/server/wm/TaskChangeNotificationController.java
++++ b/services/core/java/com/android/server/wm/TaskChangeNotificationController.java
+@@ -72,7 +72,6 @@ class TaskChangeNotificationController {
+     private final Handler mHandler;
+ 
+     // Task stack change listeners in a remote process.
+-    @GuardedBy("mRemoteTaskStackListeners")
+     private final RemoteCallbackList<ITaskStackListener> mRemoteTaskStackListeners =
+             new RemoteCallbackList<>();
+ 
+@@ -311,9 +310,7 @@ class TaskChangeNotificationController {
+                 }
+             }
+         } else if (listener != null) {
+-            synchronized (mRemoteTaskStackListeners) {
+-                mRemoteTaskStackListeners.register(listener);
+-            }
++            mRemoteTaskStackListeners.register(listener);
+         }
+     }
+ 
+@@ -323,24 +320,20 @@ class TaskChangeNotificationController {
+                 mLocalTaskStackListeners.remove(listener);
+             }
+         } else if (listener != null) {
+-            synchronized (mRemoteTaskStackListeners) {
+-                mRemoteTaskStackListeners.unregister(listener);
+-            }
++            mRemoteTaskStackListeners.unregister(listener);
+         }
+     }
+ 
+     private void forAllRemoteListeners(TaskStackConsumer callback, Message message) {
+-        synchronized (mRemoteTaskStackListeners) {
+-            for (int i = mRemoteTaskStackListeners.beginBroadcast() - 1; i >= 0; i--) {
+-                try {
+-                    // Make a one-way callback to the listener
+-                    callback.accept(mRemoteTaskStackListeners.getBroadcastItem(i), message);
+-                } catch (RemoteException e) {
+-                    // Handled by the RemoteCallbackList.
+-                }
++        for (int i = mRemoteTaskStackListeners.beginBroadcast() - 1; i >= 0; i--) {
++            try {
++                // Make a one-way callback to the listener
++                callback.accept(mRemoteTaskStackListeners.getBroadcastItem(i), message);
++            } catch (RemoteException e) {
++                // Handled by the RemoteCallbackList.
+             }
+-            mRemoteTaskStackListeners.finishBroadcast();
+         }
++        mRemoteTaskStackListeners.finishBroadcast();
+     }
+ 
+     private void forAllLocalListeners(TaskStackConsumer callback, Message message) {

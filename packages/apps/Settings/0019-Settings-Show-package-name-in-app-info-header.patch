@@ -1,0 +1,23 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Adithya R <gh0strider.2k18.reborn@gmail.com>
+Date: Fri, 10 Mar 2023 14:57:30 +0530
+Subject: [PATCH] Settings: Show package name in app info header
+
+Right below the icon and the app name
+
+We won't show the version name there since it wouldn't be copy-able.
+
+Change-Id: If301986194a609384af5519b5990e62a86e605d7
+
+diff --git a/src/com/android/settings/applications/appinfo/AppHeaderViewPreferenceController.java b/src/com/android/settings/applications/appinfo/AppHeaderViewPreferenceController.java
+index 554208769e3c1575422c0564b66018d55a48210f..a8a76f8b43bacf197b07af6b0663fcd12f1f8e7a 100644
+--- a/src/com/android/settings/applications/appinfo/AppHeaderViewPreferenceController.java
++++ b/src/com/android/settings/applications/appinfo/AppHeaderViewPreferenceController.java
+@@ -85,6 +85,7 @@ public class AppHeaderViewPreferenceController extends BasePreferenceController
+                 .setLabel(appEntry)
+                 .setIcon(appEntry)
+                 .setIsInstantApp(isInstantApp)
++                .setSummary(mPackageName)
+                 .done(false /* rebindActions */);
+     }
+ }

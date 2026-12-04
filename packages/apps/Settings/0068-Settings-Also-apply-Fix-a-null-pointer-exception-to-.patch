@@ -1,0 +1,35 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: someone5678 <someone5678@users.noreply.github.com>
+Date: Sat, 27 Jan 2024 03:30:03 +0900
+Subject: [PATCH] Settings: Also apply "Fix a null pointer exception" to
+ HideDevStatus
+
+Change-Id: I44d36fdad766366404e3894a0b02c1bba9a896c8
+
+diff --git a/src/com/android/settings/security/HideDeveloperStatusSettings.kt b/src/com/android/settings/security/HideDeveloperStatusSettings.kt
+index e3bfc235aea06f5b3b2fff40fdb835b6f88f2f00..11dfbb25912641eb0e9d1b697a6582b3de397713 100644
+--- a/src/com/android/settings/security/HideDeveloperStatusSettings.kt
++++ b/src/com/android/settings/security/HideDeveloperStatusSettings.kt
+@@ -57,10 +57,13 @@ class HideDeveloperStatusSettings: Fragment(R.layout.hide_developer_status_layou
+     private lateinit var recyclerView: RecyclerView
+     private lateinit var adapter: AppListAdapter
+     private lateinit var packageList: List<PackageInfo>
+-    private lateinit var appBarLayout: AppBarLayout
+     private lateinit var userManager: UserManager
+     private lateinit var userInfos: List<UserInfo>
+ 
++    private val appBarLayout: AppBarLayout by lazy{
++        requireActivity().findViewById(R.id.app_bar)
++    }
++
+     private var searchText = ""
+     private var customFilter: ((PackageInfo) -> Boolean)? = null
+     private var comparator: ((PackageInfo, PackageInfo) -> Int)? = null
+@@ -82,7 +85,6 @@ class HideDeveloperStatusSettings: Fragment(R.layout.hide_developer_status_layou
+         super.onCreate(savedInstanceState)
+         setHasOptionsMenu(true)
+         requireActivity().setTitle(getTitle())
+-        appBarLayout = requireActivity().findViewById(R.id.app_bar)
+         activityManager = requireContext().getSystemService(ActivityManager::class.java)
+         packageManager = requireContext().packageManager
+         packageList = packageManager.getInstalledPackages(PackageManager.MATCH_ANY_USER)

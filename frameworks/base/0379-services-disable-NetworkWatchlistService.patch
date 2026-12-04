@@ -1,0 +1,32 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: rmp22 <195054967+rmp22@users.noreply.github.com>
+Date: Thu, 5 Jun 2025 16:07:53 +0800
+Subject: [PATCH] services: disable NetworkWatchlistService
+
+this service performs a large number of I/O operations, which can be resource-intensive for low-spec devices, disable it
+
+Change-Id: I69263947607577c6dba97b40f4ae60bedce49134
+Signed-off-by: rmp22 <195054967+rmp22@users.noreply.github.com>
+
+diff --git a/services/core/java/com/android/server/net/watchlist/NetworkWatchlistService.java b/services/core/java/com/android/server/net/watchlist/NetworkWatchlistService.java
+index fa90e9055f04456c149ad0f4a9b0a9f8e56361a5..66f21e3227c79474a86218f661cda0dcb3e14277 100644
+--- a/services/core/java/com/android/server/net/watchlist/NetworkWatchlistService.java
++++ b/services/core/java/com/android/server/net/watchlist/NetworkWatchlistService.java
+@@ -64,7 +64,7 @@ public class NetworkWatchlistService extends INetworkWatchlistManager.Stub {
+         @Override
+         public void onStart() {
+             if (Settings.Global.getInt(getContext().getContentResolver(),
+-                    Settings.Global.NETWORK_WATCHLIST_ENABLED, 1) == 0) {
++                    Settings.Global.NETWORK_WATCHLIST_ENABLED, 0) == 0) {
+                 // Watchlist service is disabled
+                 Slog.i(TAG, "Network Watchlist service is disabled");
+                 return;
+@@ -77,7 +77,7 @@ public class NetworkWatchlistService extends INetworkWatchlistManager.Stub {
+         public void onBootPhase(int phase) {
+             if (phase == SystemService.PHASE_ACTIVITY_MANAGER_READY) {
+                 if (Settings.Global.getInt(getContext().getContentResolver(),
+-                        Settings.Global.NETWORK_WATCHLIST_ENABLED, 1) == 0) {
++                        Settings.Global.NETWORK_WATCHLIST_ENABLED, 0) == 0) {
+                     // Watchlist service is disabled
+                     Slog.i(TAG, "Network Watchlist service is disabled");
+                     return;

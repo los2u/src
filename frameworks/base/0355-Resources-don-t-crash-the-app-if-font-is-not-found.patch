@@ -1,0 +1,49 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: rmp22 <195054967+rmp22@users.noreply.github.com>
+Date: Wed, 9 Apr 2025 07:43:10 +0800
+Subject: [PATCH] Resources: don't crash the app if font is not found
+
+chrome crash:
+04-08 19:47:38.590 E/cr_JniAndroid(7847): Handling uncaught Java exception
+04-08 19:47:38.590 E/cr_JniAndroid(7847): android.content.res.Resources$NotFoundException: Font resource ID #0x7f0a0005 could not be retrieved.
+04-08 19:47:38.590 E/cr_JniAndroid(7847): 	at AF4.b(chromium-TrichromeChromeGoogle6432.aab-stable-704903833:220)
+04-08 19:47:38.590 E/cr_JniAndroid(7847): 	at AF4.a(chromium-TrichromeChromeGoogle6432.aab-stable-704903833:20)
+04-08 19:47:38.590 E/cr_JniAndroid(7847): 	at Rx5.a(chromium-TrichromeChromeGoogle6432.aab-stable-704903833:21)
+04-08 19:47:38.590 E/cr_JniAndroid(7847): 	at m56.<init>(chromium-TrichromeChromeGoogle6432.aab-stable-704903833:51)
+04-08 19:47:38.590 E/cr_JniAndroid(7847): 	at org.chromium.chrome.browser.compositor.LayerTitleCache.<init>(chromium-TrichromeChromeGoogle6432.aab-stable-704903833:84)
+04-08 19:47:38.590 E/cr_JniAndroid(7847): 	at dG2.w(chromium-TrichromeChromeGoogle6432.aab-stable-704903833:36)
+04-08 19:47:38.590 E/cr_JniAndroid(7847): 	at ve0.s2(chromium-TrichromeChromeGoogle6432.aab-stable-704903833:232)
+04-08 19:47:38.590 E/cr_JniAndroid(7847): 	at org.chromium.chrome.browser.ChromeTabbedActivity.P2(chromium-TrichromeChromeGoogle6432.aab-stable-704903833:19)
+04-08 19:47:38.590 E/cr_JniAndroid(7847): 	at org.chromium.chrome.browser.ChromeTabbedActivity.J(chromium-TrichromeChromeGoogle6432.aab-stable-704903833:86)
+04-08 19:47:38.590 E/cr_JniAndroid(7847): 	at xf0.run(chromium-TrichromeChromeGoogle6432.aab-stable-704903833:51)
+04-08 19:47:38.590 E/cr_JniAndroid(7847): 	at Y90.run(chromium-TrichromeChromeGoogle6432.aab-stable-704903833:52)
+04-08 19:47:38.590 E/cr_JniAndroid(7847): 	at org.chromium.base.task.TaskRunnerImpl.runTask(chromium-TrichromeChromeGoogle6432.aab-stable-704903833:31)
+04-08 19:47:38.590 E/cr_JniAndroid(7847): 	at android.os.MessageQueue.nativePollOnce(Native Method)
+04-08 19:47:38.590 E/cr_JniAndroid(7847): 	at android.os.MessageQueue.next(MessageQueue.java:387)
+04-08 19:47:38.590 E/cr_JniAndroid(7847): 	at android.os.Looper.loopOnce(Looper.java:189)
+04-08 19:47:38.590 E/cr_JniAndroid(7847): 	at android.os.Looper.loop(Looper.java:317)
+04-08 19:47:38.590 E/cr_JniAndroid(7847): 	at android.app.ActivityThread.main(ActivityThread.java:8934)
+04-08 19:47:38.590 E/cr_JniAndroid(7847): 	at java.lang.reflect.Method.invoke(Native Method)
+04-08 19:47:38.590 E/cr_JniAndroid(7847): 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:591)
+04-08 19:47:38.590 E/cr_JniAndroid(7847): 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:911)
+
+Change-Id: I375d1f09c8ee4c54a826803f8cd1662c03d160cb
+
+diff --git a/core/java/android/content/res/Resources.java b/core/java/android/content/res/Resources.java
+index 77aaae58a015e48da04b7e37b34faf15913d142c..872ce307568e6915350145b3d8e6dff464bd0f5b 100644
+--- a/core/java/android/content/res/Resources.java
++++ b/core/java/android/content/res/Resources.java
+@@ -492,11 +492,11 @@ public class Resources {
+             if (typeface != null) {
+                 return typeface;
+             }
++        } catch (Exception e) {
+         } finally {
+             releaseTempTypedValue(value);
+         }
+-        throw new NotFoundException("Font resource ID #0x"
+-                + Integer.toHexString(id));
++        return Typeface.SANS_SERIF;
+     }
+ 
+     @NonNull

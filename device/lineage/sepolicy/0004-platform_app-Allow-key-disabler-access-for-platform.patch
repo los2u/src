@@ -1,0 +1,18 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Pranav Vashi <neobuddy89@gmail.com>
+Date: Tue, 5 May 2020 09:38:48 +0530
+Subject: [PATCH] platform_app: Allow key disabler access for platform
+
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+
+diff --git a/common/private/platform_app.te b/common/private/platform_app.te
+index 07183e7249bf2847ecbb03f89d3f60e5b56e32be..dfe41b2d0801c20fba6250c3a7705afe6240b882 100644
+--- a/common/private/platform_app.te
++++ b/common/private/platform_app.te
+@@ -9,3 +9,6 @@ hal_client_domain(platform_app, hal_lineage_livedisplay)
+ 
+ # Allow PowerShare HAL service to be found
+ hal_client_domain(platform_app, hal_lineage_powershare)
++
++# Allow Touch HAL service to be found
++hal_client_domain(platform_app, hal_lineage_touch)

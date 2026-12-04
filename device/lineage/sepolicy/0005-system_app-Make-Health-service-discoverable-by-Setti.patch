@@ -1,0 +1,18 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Bruno Martins <bgcngm@gmail.com>
+Date: Mon, 3 Jul 2023 22:05:02 +0300
+Subject: [PATCH] system_app: Make Health service discoverable by Settings app
+
+
+diff --git a/common/private/system_app.te b/common/private/system_app.te
+index 3c0dd7bec0879afe70ab211b8f046fece06d21de..43f2bdd3b55238de617a1d54476dac672b7a2adf 100644
+--- a/common/private/system_app.te
++++ b/common/private/system_app.te
+@@ -9,6 +9,7 @@ get_prop(system_app, vendor_security_patch_level_prop)
+ 
+ # Allow access to the HALs
+ hal_client_domain(system_app, hal_lineage_fastcharge)
++hal_client_domain(system_app, hal_lineage_health)
+ hal_client_domain(system_app, hal_lineage_livedisplay)
+ hal_client_domain(system_app, hal_lineage_touch)
+ 

@@ -1,0 +1,22 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Sultanxda <sultanxda@gmail.com>
+Date: Tue, 2 Aug 2022 15:12:15 +0800
+Subject: [PATCH] core: Use 'release-keys' for build tag
+
+Some apps may check for this.
+
+Change-Id: Ibece80d0e6020efaf886d8d5f72290fa6740df7d
+
+diff --git a/core/sysprop.mk b/core/sysprop.mk
+index 5748c61a9eada64910bf7fdebabbc292f43d4cc2..092e82722a0dff5bce8f4075614920946a188ca8 100644
+--- a/core/sysprop.mk
++++ b/core/sysprop.mk
+@@ -174,7 +174,7 @@ endif
+ # Both of these tags will be removed and replaced with "release-keys"
+ # when the target-files is signed in a post-build step.
+ ifeq ($(DEFAULT_SYSTEM_DEV_CERTIFICATE),build/make/target/product/security/testkey)
+-BUILD_KEYS := test-keys
++BUILD_KEYS := release-keys
+ else ifneq ($(filter vendor/lineage-priv/%,$(DEFAULT_SYSTEM_DEV_CERTIFICATE)),)
+ BUILD_KEYS := release-keys
+ else

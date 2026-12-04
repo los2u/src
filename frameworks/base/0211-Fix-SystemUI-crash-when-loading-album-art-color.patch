@@ -1,0 +1,41 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: minaripenguin <minaripenguin@users.noreply.github.com>
+Date: Mon, 30 Dec 2024 09:51:07 +0800
+Subject: [PATCH] Fix SystemUI crash when loading album art color
+
+-log:
+
+--------- beginning of crash
+12-30 09:41:20.864  2094  2159 E AndroidRuntime: FATAL EXCEPTION: SysUiBg
+12-30 09:41:20.864  2094  2159 E AndroidRuntime: Process: com.android.systemui, PID: 2094
+12-30 09:41:20.864  2094  2159 E AndroidRuntime: java.lang.ArrayIndexOutOfBoundsException: length=0; index=8984
+12-30 09:41:20.864  2094  2159 E AndroidRuntime: 	at com.android.internal.graphics.palette.WuQuantizer.constructHistogram(WuQuantizer.java:135)
+12-30 09:41:20.864  2094  2159 E AndroidRuntime: 	at com.android.internal.graphics.palette.WuQuantizer.quantize(WuQuantizer.java:87)
+12-30 09:41:20.864  2094  2159 E AndroidRuntime: 	at com.android.internal.graphics.palette.CelebiQuantizer.quantize(CelebiQuantizer.java:45)
+12-30 09:41:20.864  2094  2159 E AndroidRuntime: 	at com.android.internal.graphics.palette.Palette$Builder.generate(Palette.java:344)
+12-30 09:41:20.864  2094  2159 E AndroidRuntime: 	at android.app.WallpaperColors.fromBitmap(WallpaperColors.java:231)
+12-30 09:41:20.864  2094  2159 E AndroidRuntime: 	at android.app.WallpaperColors.fromBitmap(WallpaperColors.java:185)
+12-30 09:41:20.864  2094  2159 E AndroidRuntime: 	at com.android.systemui.media.controls.ui.controller.MediaControlPanel.getWallpaperColor(MediaControlPanel.java:1065)
+12-30 09:41:20.864  2094  2159 E AndroidRuntime: 	at com.android.systemui.media.controls.ui.controller.MediaControlPanel.lambda$bindArtworkAndColors$11(MediaControlPanel.java:909)
+12-30 09:41:20.864  2094  2159 E AndroidRuntime: 	at com.android.systemui.media.controls.ui.controller.MediaControlPanel.$r8$lambda$1OvqKy4NhfYH72C2YMNL5X53se0(MediaControlPanel.java:0)
+12-30 09:41:20.864  2094  2159 E AndroidRuntime: 	at com.android.systemui.media.controls.ui.controller.MediaControlPanel$$ExternalSyntheticLambda15.run(R8$$SyntheticClass:0)
+
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+
+diff --git a/packages/SystemUI/src/com/android/systemui/media/controls/ui/controller/MediaControlPanel.java b/packages/SystemUI/src/com/android/systemui/media/controls/ui/controller/MediaControlPanel.java
+index 4ee65382a07606b9e600ce39a3653d7227dadc90..55718c00882766af1c304163b7125dd6bb2f3a38 100644
+--- a/packages/SystemUI/src/com/android/systemui/media/controls/ui/controller/MediaControlPanel.java
++++ b/packages/SystemUI/src/com/android/systemui/media/controls/ui/controller/MediaControlPanel.java
+@@ -1069,7 +1069,11 @@ public class MediaControlPanel {
+                     Log.d(TAG, "Cannot load wallpaper color from a recycled bitmap");
+                     return null;
+                 }
+-                return WallpaperColors.fromBitmap(artworkBitmap);
++                try {
++                    return WallpaperColors.fromBitmap(artworkBitmap);
++                } catch (Exception e) {
++                    return null;
++                }
+             } else {
+                 Drawable artworkDrawable = artworkIcon.loadDrawable(mContext);
+                 if (artworkDrawable != null) {

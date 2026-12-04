@@ -1,0 +1,36 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: minaripenguin <minaripenguin@users.noreply.github.com>
+Date: Wed, 24 Sep 2025 19:11:38 +0800
+Subject: [PATCH] JobConcurrencyManager: Reduce concurrency limit
+
+
+diff --git a/apex/jobscheduler/service/java/com/android/server/job/JobConcurrencyManager.java b/apex/jobscheduler/service/java/com/android/server/job/JobConcurrencyManager.java
+index 8f44698ffd8d196f60f767a6e445273e0975e9ad..bee1ad61038013d48679119ee5ba2cc4fbb241a0 100644
+--- a/apex/jobscheduler/service/java/com/android/server/job/JobConcurrencyManager.java
++++ b/apex/jobscheduler/service/java/com/android/server/job/JobConcurrencyManager.java
+@@ -96,24 +96,7 @@ class JobConcurrencyManager {
+ 
+     static final String CONFIG_KEY_PREFIX_CONCURRENCY = "concurrency_";
+     private static final String KEY_CONCURRENCY_LIMIT = CONFIG_KEY_PREFIX_CONCURRENCY + "limit";
+-    static final int DEFAULT_CONCURRENCY_LIMIT;
+-
+-    static {
+-        if (ActivityManager.isLowRamDeviceStatic()) {
+-            DEFAULT_CONCURRENCY_LIMIT = 8;
+-        } else {
+-            final long ramBytes = new MemInfoReader().getTotalSize();
+-            if (ramBytes <= GIGABYTES.toBytes(6)) {
+-                DEFAULT_CONCURRENCY_LIMIT = 16;
+-            } else if (ramBytes <= GIGABYTES.toBytes(8)) {
+-                DEFAULT_CONCURRENCY_LIMIT = 20;
+-            } else if (ramBytes <= GIGABYTES.toBytes(12)) {
+-                DEFAULT_CONCURRENCY_LIMIT = 32;
+-            } else {
+-                DEFAULT_CONCURRENCY_LIMIT = 40;
+-            }
+-        }
+-    }
++    static final int DEFAULT_CONCURRENCY_LIMIT = 8;
+ 
+     private static final String KEY_SCREEN_OFF_ADJUSTMENT_DELAY_MS =
+             CONFIG_KEY_PREFIX_CONCURRENCY + "screen_off_adjustment_delay_ms";

@@ -1,0 +1,26 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Veena Arvind <aveena@google.com>
+Date: Tue, 6 Jun 2023 18:42:42 +0000
+Subject: [PATCH] core: Increase timeout for UIAutomation
+
+In android U, the timeout was increased. Backporting this change to this branch to allow tests to pass for partner devices.
+
+Bug: 281653513
+
+Test: Partner device (b/281653513#comment29)
+Google: 2617830
+Change-Id: I0859bdd7005638e16b6d265f33132d17b47b7d0a
+
+diff --git a/core/java/android/app/UiAutomation.java b/core/java/android/app/UiAutomation.java
+index 6f8e335cff804352090b4ba5ef2e8366a5e52a00..c064ec94d857d5b24b4c46ca5bec2bf5ce47abd6 100644
+--- a/core/java/android/app/UiAutomation.java
++++ b/core/java/android/app/UiAutomation.java
+@@ -126,7 +126,7 @@ public final class UiAutomation {
+ 
+     private static final int CONNECTION_ID_UNDEFINED = -1;
+ 
+-    private static final long CONNECT_TIMEOUT_MILLIS = 5000;
++    private static final long CONNECT_TIMEOUT_MILLIS = 60000;
+ 
+     /** Rotation constant: Unfreeze rotation (rotating the device changes its rotation state). */
+     public static final int ROTATION_UNFREEZE = -2;

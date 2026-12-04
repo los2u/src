@@ -1,0 +1,25 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: someone5678 <someone5678@users.noreply.github.com>
+Date: Fri, 3 May 2024 12:38:53 +0800
+Subject: [PATCH] SystemUI: Disable dagger.fastInit option
+
+* This flag is intended for development, other than production
+* This reduces apk size and adds more optimization
+
+Ref:
+https://dagger.dev/dev-guide/compiler-options.html
+
+Change-Id: Ide2bd2686c7ba5d71708cad5b749d9a69a9b1466
+
+diff --git a/packages/SystemUI/Android.bp b/packages/SystemUI/Android.bp
+index e5fc3d509c306244e42b4a1611932c2ce651d00e..d4fc4ec760561555d25c93facb17c4900b80719a 100644
+--- a/packages/SystemUI/Android.bp
++++ b/packages/SystemUI/Android.bp
+@@ -521,7 +521,6 @@ android_library {
+     additional_manifests: ["LineageManifest.xml"],
+ 
+     javacflags: [
+-        "-Adagger.fastInit=enabled",
+         "-Adagger.explicitBindingConflictsWithInject=ERROR",
+         "-Adagger.strictMultibindingValidation=enabled",
+         "-Aroom.schemaLocation=frameworks/base/packages/SystemUI/schemas",

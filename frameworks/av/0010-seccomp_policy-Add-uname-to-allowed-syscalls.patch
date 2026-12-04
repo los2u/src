@@ -1,0 +1,157 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Christopher Ferris <cferris@google.com>
+Date: Fri, 12 May 2023 15:30:48 -0700
+Subject: [PATCH] seccomp_policy: Add uname to allowed syscalls
+
+Test: Ran debuggerd <PID_OF_media.swcodec>
+Change-Id: I33704daa92751537a0d1f277055b2118d2d249e5
+
+* Allow uname syscall in all seccomp
+This is needed because of the getCallingSid change in fw/n libbinder
+Pierre-Hugues Husson <phh@phh.me>
+
+Co-authored-by: Pierre-Hugues Husson <phh@phh.me>
+
+diff --git a/services/mediacodec/seccomp_policy/mediacodec-arm.policy b/services/mediacodec/seccomp_policy/mediacodec-arm.policy
+index b4a9ff6249b4d3f010323d036cb4ad312c52dcfa..813fed3436bb233760bbfc4f7b5ce55dbbd846f6 100644
+--- a/services/mediacodec/seccomp_policy/mediacodec-arm.policy
++++ b/services/mediacodec/seccomp_policy/mediacodec-arm.policy
+@@ -57,6 +57,7 @@ fstatat64: 1
+ ugetrlimit: 1
+ getdents64: 1
+ getrandom: 1
++uname: 1
+ 
+ @include /system/etc/seccomp_policy/crash_dump.arm.policy
+ 
+diff --git a/services/mediacodec/seccomp_policy/mediacodec-arm64.policy b/services/mediacodec/seccomp_policy/mediacodec-arm64.policy
+index b4a9ff6249b4d3f010323d036cb4ad312c52dcfa..813fed3436bb233760bbfc4f7b5ce55dbbd846f6 100644
+--- a/services/mediacodec/seccomp_policy/mediacodec-arm64.policy
++++ b/services/mediacodec/seccomp_policy/mediacodec-arm64.policy
+@@ -57,6 +57,7 @@ fstatat64: 1
+ ugetrlimit: 1
+ getdents64: 1
+ getrandom: 1
++uname: 1
+ 
+ @include /system/etc/seccomp_policy/crash_dump.arm.policy
+ 
+diff --git a/services/mediacodec/seccomp_policy/mediacodec-x86.policy b/services/mediacodec/seccomp_policy/mediacodec-x86.policy
+index 4bcc077ce8c90dfdf14e5d695f0f2e327379710b..3c5561a32d46b6d2413bf9aaf34eaf95898d1cc6 100644
+--- a/services/mediacodec/seccomp_policy/mediacodec-x86.policy
++++ b/services/mediacodec/seccomp_policy/mediacodec-x86.policy
+@@ -68,6 +68,7 @@ gettid: 1
+ sched_yield: 1
+ getpid: 1
+ gettid: 1
++uname: 1
+ 
+ @include /system/etc/seccomp_policy/crash_dump.x86.policy
+ @include /system/etc/seccomp_policy/code_coverage.x86.policy
+diff --git a/services/mediacodec/seccomp_policy/mediacodec-x86_64.policy b/services/mediacodec/seccomp_policy/mediacodec-x86_64.policy
+index 4bcc077ce8c90dfdf14e5d695f0f2e327379710b..3c5561a32d46b6d2413bf9aaf34eaf95898d1cc6 100644
+--- a/services/mediacodec/seccomp_policy/mediacodec-x86_64.policy
++++ b/services/mediacodec/seccomp_policy/mediacodec-x86_64.policy
+@@ -68,6 +68,7 @@ gettid: 1
+ sched_yield: 1
+ getpid: 1
+ gettid: 1
++uname: 1
+ 
+ @include /system/etc/seccomp_policy/crash_dump.x86.policy
+ @include /system/etc/seccomp_policy/code_coverage.x86.policy
+diff --git a/services/mediacodec/seccomp_policy/mediaswcodec-arm.policy b/services/mediacodec/seccomp_policy/mediaswcodec-arm.policy
+index 92f0745954b1e7151955ae258b8e1d51e346c4cf..da4934adc20f9146d811248c900b313e5e152912 100644
+--- a/services/mediacodec/seccomp_policy/mediaswcodec-arm.policy
++++ b/services/mediacodec/seccomp_policy/mediaswcodec-arm.policy
+@@ -86,5 +86,6 @@ getegid32: 1
+ getgroups32: 1
+ sysinfo: 1
+ setsockopt: 1
++uname: 1
+ 
+ @include /apex/com.android.media.swcodec/etc/seccomp_policy/code_coverage.arm.policy
+diff --git a/services/mediacodec/seccomp_policy/mediaswcodec-arm64.policy b/services/mediacodec/seccomp_policy/mediaswcodec-arm64.policy
+index 4317cccfdd19800c8ef7038c8be8710ab6a3061c..b242f393b34fef6dba6f7fc0a1c16a5b1d35c164 100644
+--- a/services/mediacodec/seccomp_policy/mediaswcodec-arm64.policy
++++ b/services/mediacodec/seccomp_policy/mediaswcodec-arm64.policy
+@@ -79,6 +79,7 @@ getgid: 1
+ getegid: 1
+ getgroups: 1
+ sysinfo: 1
++uname: 1
+ 
+ # Android profiler (heapprofd, traced_perf) additions, where not already
+ # covered by the rest of the file, or by builtin minijail allow-listing of
+diff --git a/services/mediacodec/seccomp_policy/mediaswcodec-x86.policy b/services/mediacodec/seccomp_policy/mediaswcodec-x86.policy
+index 9bafe7bc55c63a9521ce1ad61e48f0b710e6c19f..398e9c98e38373a7745076ce2e2f09a1c5950bfe 100644
+--- a/services/mediacodec/seccomp_policy/mediaswcodec-x86.policy
++++ b/services/mediacodec/seccomp_policy/mediaswcodec-x86.policy
+@@ -68,6 +68,7 @@ gettid: 1
+ sched_yield: 1
+ getpid: 1
+ gettid: 1
++uname: 1
+ 
+ @include /apex/com.android.media.swcodec/etc/seccomp_policy/crash_dump.x86.policy
+ @include /apex/com.android.media.swcodec/etc/seccomp_policy/code_coverage.x86.policy
+diff --git a/services/mediacodec/seccomp_policy/mediaswcodec-x86_64.policy b/services/mediacodec/seccomp_policy/mediaswcodec-x86_64.policy
+index b0ed0402bb605002f91abc62a3318b4e740af4ab..25a25f6ee6536079568a7800afffc4b87b033432 100644
+--- a/services/mediacodec/seccomp_policy/mediaswcodec-x86_64.policy
++++ b/services/mediacodec/seccomp_policy/mediaswcodec-x86_64.policy
+@@ -68,6 +68,7 @@ gettid: 1
+ sched_yield: 1
+ getpid: 1
+ gettid: 1
++uname: 1
+ 
+ @include /apex/com.android.media.swcodec/etc/seccomp_policy/crash_dump.x86_64.policy
+ @include /apex/com.android.media.swcodec/etc/seccomp_policy/code_coverage.x86_64.policy
+diff --git a/services/mediaextractor/seccomp_policy/mediaextractor-arm.policy b/services/mediaextractor/seccomp_policy/mediaextractor-arm.policy
+index e1f7fe726515f088e6d21880a6a4d907eb3a7046..a0f1f916be27a768e01221eea75528ff2ff26912 100644
+--- a/services/mediaextractor/seccomp_policy/mediaextractor-arm.policy
++++ b/services/mediaextractor/seccomp_policy/mediaextractor-arm.policy
+@@ -59,6 +59,7 @@ mremap: arg3 == 3 || arg3 == MREMAP_MAYMOVE
+ # for FileSource
+ readlinkat: 1
+ _llseek: 1
++uname: 1
+ 
+ @include /apex/com.android.media/etc/seccomp_policy/crash_dump.arm.policy
+ @include /apex/com.android.media/etc/seccomp_policy/code_coverage.arm.policy
+diff --git a/services/mediaextractor/seccomp_policy/mediaextractor-arm64.policy b/services/mediaextractor/seccomp_policy/mediaextractor-arm64.policy
+index e54c9187e7e6e7ecc7b412fa12f0ac382df0a9ad..98ae9916895e30032d350daa19e1b59665faffbd 100644
+--- a/services/mediaextractor/seccomp_policy/mediaextractor-arm64.policy
++++ b/services/mediaextractor/seccomp_policy/mediaextractor-arm64.policy
+@@ -56,6 +56,7 @@ sched_yield: 1
+ setsockopt: 1
+ sendmsg: 1
+ set_tid_address: 1
++uname: 1
+ 
+ @include /apex/com.android.media/etc/seccomp_policy/crash_dump.arm64.policy
+ @include /apex/com.android.media/etc/seccomp_policy/code_coverage.arm64.policy
+diff --git a/services/mediaextractor/seccomp_policy/mediaextractor-x86.policy b/services/mediaextractor/seccomp_policy/mediaextractor-x86.policy
+index 5b3762712d49e57d36aa59e04613e89e2dbc5e01..f82bc3569c77be89c0a458e9db1f2cab2c2f8b0a 100644
+--- a/services/mediaextractor/seccomp_policy/mediaextractor-x86.policy
++++ b/services/mediaextractor/seccomp_policy/mediaextractor-x86.policy
+@@ -58,6 +58,7 @@ gettid: 1
+ sched_yield: 1
+ getpid: 1
+ gettid: 1
++uname: 1
+ 
+ @include /apex/com.android.media/etc/seccomp_policy/crash_dump.x86.policy
+ @include /apex/com.android.media/etc/seccomp_policy/code_coverage.x86.policy
+diff --git a/services/mediaextractor/seccomp_policy/mediaextractor-x86_64.policy b/services/mediaextractor/seccomp_policy/mediaextractor-x86_64.policy
+index 51df1a238d4a070612b97dea0e70ff7b0c4ae80e..3f99457703076f82ec41f7843c36197d60704793 100644
+--- a/services/mediaextractor/seccomp_policy/mediaextractor-x86_64.policy
++++ b/services/mediaextractor/seccomp_policy/mediaextractor-x86_64.policy
+@@ -52,6 +52,7 @@ gettid: 1
+ sched_yield: 1
+ getpid: 1
+ gettid: 1
++uname: 1
+ 
+ @include /apex/com.android.media/etc/seccomp_policy/crash_dump.x86_64.policy
+ @include /apex/com.android.media/etc/seccomp_policy/code_coverage.x86_64.policy

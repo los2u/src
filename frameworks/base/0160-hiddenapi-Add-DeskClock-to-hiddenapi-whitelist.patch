@@ -1,0 +1,24 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Qimeng Pan <quic_qimengp@quicinc.com>
+Date: Mon, 20 Nov 2023 14:04:10 +0800
+Subject: [PATCH] hiddenapi: Add DeskClock to hiddenapi whitelist
+
+DeskClock uses hiddenapi, after its targetSDK was
+upgraded to 30, it cannot access hiddenapi.
+So, add it to hiddenapi whitelist.
+
+Change-Id: Icda768bac9847aed5b84f219eb96230eb69cebc1
+CRs-Fixed: 3374676
+
+diff --git a/data/etc/hiddenapi-package-whitelist.xml b/data/etc/hiddenapi-package-whitelist.xml
+index 98f5824011ae2627b3ccfe2ae10973cbf4acf64c..1c2cc613e9f6bffacf64af854024e7953e859bc4 100644
+--- a/data/etc/hiddenapi-package-whitelist.xml
++++ b/data/etc/hiddenapi-package-whitelist.xml
+@@ -40,6 +40,7 @@ Do NOT include any apps that are updatable via Play Store!
+   <hidden-api-whitelisted-app package="com.android.dreams.basic" />
+   <hidden-api-whitelisted-app package="com.android.gallery" />
+   <hidden-api-whitelisted-app package="com.android.launcher3" />
++  <hidden-api-whitelisted-app package="com.android.deskclock" />
+   <hidden-api-whitelisted-app package="com.android.mtp" />
+   <hidden-api-whitelisted-app package="com.android.musicfx" />
+   <hidden-api-whitelisted-app package="com.android.permissioncontroller" />

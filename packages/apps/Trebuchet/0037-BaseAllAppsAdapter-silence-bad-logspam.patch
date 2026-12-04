@@ -1,0 +1,26 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: John Galt <johngaltfirstrun@gmail.com>
+Date: Wed, 25 Feb 2026 14:29:29 -0500
+Subject: [PATCH] BaseAllAppsAdapter: silence bad logspam
+
+
+diff --git a/src/com/android/launcher3/allapps/BaseAllAppsAdapter.java b/src/com/android/launcher3/allapps/BaseAllAppsAdapter.java
+index 60bf3eacc68a8863b4e2059dfa1d16bb932a494e..2d572a702db0131012d1745793bd27808cf2630a 100644
+--- a/src/com/android/launcher3/allapps/BaseAllAppsAdapter.java
++++ b/src/com/android/launcher3/allapps/BaseAllAppsAdapter.java
+@@ -282,6 +282,7 @@ public abstract class BaseAllAppsAdapter<T extends Context & ActivityContext> ex
+                                     privateProfileManager.getReadyToAnimate())
+                                 && privateProfileManager.getCurrentState() == STATE_ENABLED
+                                 ? 0 : 1);
++			/*
+                         Log.d(TAG, "onBindViewHolder: "
+                                 + "isPrivateSpaceItem: " + isPrivateSpaceItem
+                         + " isStateTransitioning: " + privateProfileManager.isStateTransitioning()
+@@ -289,6 +290,7 @@ public abstract class BaseAllAppsAdapter<T extends Context & ActivityContext> ex
+                         + " readyToAnimate: " + privateProfileManager.getReadyToAnimate()
+                         + " currentState: " + privateProfileManager.getCurrentState()
+                         + " currentAlpha: " + icon.getAlpha());
++			*/
+                     }
+                     // Views can still be bounded before the app list is updated hence showing icons
+                     // after collapsing.

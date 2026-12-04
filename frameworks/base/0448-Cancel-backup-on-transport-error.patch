@@ -1,0 +1,24 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Tommy Webb <tommy@calyxinstitute.org>
+Date: Thu, 27 Jun 2024 20:46:59 +0000
+Subject: [PATCH] Cancel backup on transport error
+
+When a transport returns TRANSPORT_ERROR, cancel the backup right away
+instead of waiting five minutes for a timeout before canceling.
+
+Co-authored-by: Torsten Grote <t@grobox.de>
+Change-Id: Ie2c305d89e66176f14d99d92b04f1390d9d9b1ed
+
+diff --git a/services/backup/java/com/android/server/backup/fullbackup/PerformFullTransportBackupTask.java b/services/backup/java/com/android/server/backup/fullbackup/PerformFullTransportBackupTask.java
+index 990c9416e38de266be814b68bab97875ae06db71..c419253100687fb2775ee26640a016a60db04e39 100644
+--- a/services/backup/java/com/android/server/backup/fullbackup/PerformFullTransportBackupTask.java
++++ b/services/backup/java/com/android/server/backup/fullbackup/PerformFullTransportBackupTask.java
+@@ -508,6 +508,8 @@ public class PerformFullTransportBackupTask extends FullBackupTask implements Ba
+                                     BackupManagerMonitor.LOG_EVENT_CATEGORY_TRANSPORT,
+                                     null);
+                             mBackupRunner.sendQuotaExceeded(totalRead, quota);
++                        } else if (backupPackageStatus == BackupTransport.TRANSPORT_ERROR) {
++                            mBackupRunner.handleCancel(false);
+                         }
+                     }
+ 

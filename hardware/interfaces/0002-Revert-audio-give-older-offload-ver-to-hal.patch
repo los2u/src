@@ -1,0 +1,20 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: fukiame <fukiame@proton.me>
+Date: Thu, 19 Nov 2026 03:02:40 +0700
+Subject: [PATCH] Revert "audio: give older offload ver to hal"
+
+This reverts commit 1fd25cfa1a39a898edf783966e182a10318a5e3d.
+
+diff --git a/audio/common/all-versions/default/HidlUtils.cpp b/audio/common/all-versions/default/HidlUtils.cpp
+index 379e63456913ba9b64958a0f65af389ad4a84e98..c0dcd80ac0482eb8ac291dd7bd44c0a0f1dec2aa 100644
+--- a/audio/common/all-versions/default/HidlUtils.cpp
++++ b/audio/common/all-versions/default/HidlUtils.cpp
+@@ -153,8 +153,6 @@ status_t HidlUtils::audioOffloadInfoFromHal(const audio_offload_info_t& halOfflo
+ status_t HidlUtils::audioOffloadInfoToHal(const AudioOffloadInfo& offload,
+                                           audio_offload_info_t* halOffload) {
+     *halOffload = AUDIO_INFO_INITIALIZER;
+-    halOffload->version = 1;
+-    halOffload->size = 0x40;
+     halOffload->sample_rate = offload.sampleRateHz;
+     halOffload->channel_mask = static_cast<audio_channel_mask_t>(offload.channelMask);
+     halOffload->format = static_cast<audio_format_t>(offload.format);

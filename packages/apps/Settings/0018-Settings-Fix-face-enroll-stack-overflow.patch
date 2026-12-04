@@ -1,0 +1,24 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: hoffc <quic_hoffc@quicinc.com>
+Date: Tue, 3 Dec 2024 15:13:58 +0800
+Subject: [PATCH] Settings: Fix face enroll stack overflow
+
+Stack overflow occurs when enrolling face.
+
+Buganizer: 381974811
+Google: 3389339
+Change-Id: I9c5ae8f07f5ce9174b270abfef313bcf12fd2c57
+
+diff --git a/src/com/android/settings/biometrics/face/FaceEnrollEnrolling.java b/src/com/android/settings/biometrics/face/FaceEnrollEnrolling.java
+index 32d2a11c6c844d73a8af79254e52e47309bbd46c..d520cd64f43e0d449a2d724d42fe5a6a9ca18e19 100644
+--- a/src/com/android/settings/biometrics/face/FaceEnrollEnrolling.java
++++ b/src/com/android/settings/biometrics/face/FaceEnrollEnrolling.java
+@@ -144,7 +144,7 @@ public class FaceEnrollEnrolling extends BiometricsEnrollEnrolling {
+ 
+     @Override
+     protected void startEnrollmentInternal() {
+-        super.startEnrollment();
++        super.startEnrollmentInternal();
+         mPreviewFragment = (FaceEnrollPreviewFragment) getSupportFragmentManager()
+                 .findFragmentByTag(TAG_FACE_PREVIEW);
+         if (mPreviewFragment == null) {

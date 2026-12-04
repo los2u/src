@@ -1,0 +1,44 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: jhenrique09 <jhsv09@gmail.com>
+Date: Tue, 23 Aug 2022 17:11:54 -0300
+Subject: [PATCH] init: Spoof more props
+
+Change-Id: Ic0ddbd6a0dd40c877248f7864082eddab2b32366
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+
+diff --git a/init/property_service.cpp b/init/property_service.cpp
+index 9448c51e75a6f861a8c3499d78019189e0413839..e8e8550cd27c0857329afe1e08375a167f07f5a2 100644
+--- a/init/property_service.cpp
++++ b/init/property_service.cpp
+@@ -1421,7 +1421,6 @@ static void ProcessBootconfig() {
+ }
+ 
+ static void SetSafetyNetProps() {
+-
+     InitPropertySet("ro.boot.flash.locked", "1");
+     InitPropertySet("ro.boot.vbmeta.device_state", "locked");
+     InitPropertySet("ro.boot.verifiedbootstate", "green");
+@@ -1430,15 +1429,22 @@ static void SetSafetyNetProps() {
+     InitPropertySet("ro.warranty_bit", "0");
+     InitPropertySet("ro.debuggable", "0");
+     InitPropertySet("ro.secure", "1");
++    InitPropertySet("ro.bootimage.build.type", "user");
+     InitPropertySet("ro.build.type", "user");
+     InitPropertySet("ro.build.keys", "release-keys");
+     InitPropertySet("ro.build.tags", "release-keys");
+     InitPropertySet("ro.system.build.tags", "release-keys");
++    InitPropertySet("ro.product.build.type", "user");
++    InitPropertySet("ro.odm.build.type", "user");
++    InitPropertySet("ro.system.build.type", "user");
++    InitPropertySet("ro.system_ext.build.type", "user");
++    InitPropertySet("ro.vendor.build.type", "user");
++    InitPropertySet("ro.vendor_dlkm.build.type", "user");
+     InitPropertySet("ro.vendor.boot.warranty_bit", "0");
+     InitPropertySet("ro.vendor.warranty_bit", "0");
+     InitPropertySet("vendor.boot.vbmeta.device_state", "locked");
+     InitPropertySet("vendor.boot.verifiedbootstate", "green");
+-
++    InitPropertySet("oplusboot.verifiedbootstate", "green");
+ }
+ 
+ void PropertyInit() {

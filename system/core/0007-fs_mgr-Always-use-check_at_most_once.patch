@@ -1,0 +1,31 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Juhyung Park <qkrwngud825@gmail.com>
+Date: Wed, 23 Oct 2024 12:15:10 +0800
+Subject: [PATCH] fs_mgr: Always use "check_at_most_once"
+
+dm-verity's overhead is non-negligible.
+
+As we're optimizing for performance over security, always use
+"check_at_most_once".
+
+This feature is available on kernels v4.17 and onwards and is
+equivalent to CONFIG_DM_ANDROID_VERITY_AT_MOST_ONCE_DEFAULT_ENABLED
+on older kernels.
+
+Change-Id: Ib8b13d8429ac62bb1553ae81a7175d33fdb2e471
+Signed-off-by: Juhyung Park <qkrwngud825@gmail.com>
+
+diff --git a/fs_mgr/libfs_avb/avb_util.cpp b/fs_mgr/libfs_avb/avb_util.cpp
+index 37c9eabb8f70dabebb705d55caef16d49f22d40a..4464b6b4bad903196d45d96c107b34387415ddc6 100644
+--- a/fs_mgr/libfs_avb/avb_util.cpp
++++ b/fs_mgr/libfs_avb/avb_util.cpp
+@@ -80,9 +80,7 @@ bool ConstructVerityTable(const FsAvbHashtreeDescriptor& hashtree_desc,
+     // Always use ignore_zero_blocks.
+     target.IgnoreZeroBlocks();
+ 
+-    if (hashtree_desc.flags & AVB_HASHTREE_DESCRIPTOR_FLAGS_CHECK_AT_MOST_ONCE) {
+         target.CheckAtMostOnce();
+-    }
+ 
+     LINFO << "Built verity table: '" << target.GetParameterString() << "'";
+ 

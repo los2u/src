@@ -1,0 +1,32 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Niraj kumar Mishra <nmishr@codeaurora.org>
+Date: Fri, 6 Oct 2017 17:42:30 +0530
+Subject: [PATCH] Crash occured due to null pointer exception.
+
+Reason: Trying to access remote device
+object (mobjectdevice)which have been set to NULL before.
+
+Fix:Avoid handling state changes for invalid devices(NULL)
+
+CRs-Fixed: 2121814
+
+Change-Id: Ib6429bac9b72e933850e6a0f7f670f1f5b2313f8
+PS2: Kill log spam
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+
+diff --git a/packages/SettingsLib/src/com/android/settingslib/bluetooth/LocalBluetoothProfileManager.java b/packages/SettingsLib/src/com/android/settingslib/bluetooth/LocalBluetoothProfileManager.java
+index 8dfeb559a8b5dc6983a82b14e6abb3aa98e2e30d..3070a641599cdf6cac98885fc248f82a5387b078 100644
+--- a/packages/SettingsLib/src/com/android/settingslib/bluetooth/LocalBluetoothProfileManager.java
++++ b/packages/SettingsLib/src/com/android/settingslib/bluetooth/LocalBluetoothProfileManager.java
+@@ -330,6 +330,11 @@ public class LocalBluetoothProfileManager {
+         }
+ 
+         public void onReceive(Context context, Intent intent, BluetoothDevice device) {
++            if (device == null) {
++                if(DEBUG) Log.d(TAG, "StateChangedHandler receives state-change for invalid device");
++                return;
++            }
++
+             CachedBluetoothDevice cachedDevice = mDeviceManager.findDevice(device);
+             if (cachedDevice == null) {
+                 Log.w(TAG, "StateChangedHandler found new device: " + device);

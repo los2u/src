@@ -1,0 +1,26 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: LibXZR <i@xzr.moe>
+Date: Tue, 28 Jun 2022 18:08:19 +0800
+Subject: [PATCH] BrightnessMappingStrategy: Don't reset brightness adjustment
+ on clearUserDataPoints()
+
+Before this commit, brightness adjustment gets reset conditionally
+after display inactive for a specific timeout. That's not good
+because it discards user preference. Do not reset it so we are able
+to make the preference permanent.
+
+Change-Id: I7159d36cc13e52b7b8ed23e2b2859cca353890d5
+Signed-off-by: LibXZR <i@xzr.moe>
+
+diff --git a/services/core/java/com/android/server/display/BrightnessMappingStrategy.java b/services/core/java/com/android/server/display/BrightnessMappingStrategy.java
+index 570d5d0fc1346eb20c643458cd71a5d3bfdb0f8f..66ee0188618c20e1aca0285fc7c00a06e81a812b 100644
+--- a/services/core/java/com/android/server/display/BrightnessMappingStrategy.java
++++ b/services/core/java/com/android/server/display/BrightnessMappingStrategy.java
+@@ -1023,7 +1023,6 @@ public abstract class BrightnessMappingStrategy {
+                     PLOG.start("clear user data points")
+                             .logPoint("user data point", mUserLux, mUserBrightness);
+                 }
+-                mAutoBrightnessAdjustment = 0;
+                 mUserLux = INVALID_LUX;
+                 mUserBrightness = PowerManager.BRIGHTNESS_INVALID_FLOAT;
+                 computeSpline();

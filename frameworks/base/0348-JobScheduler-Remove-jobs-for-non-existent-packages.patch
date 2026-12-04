@@ -1,0 +1,40 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Pranav Vashi <neobuddy89@gmail.com>
+Date: Sun, 11 Aug 2024 14:35:37 +0530
+Subject: [PATCH] JobScheduler: Remove jobs for non-existent packages
+
+* System packages removed when upgrading ROM, will still have scheduled jobs.
+* If there is non-existent package and job exist after starting, remove the job.
+
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+
+diff --git a/apex/jobscheduler/service/java/com/android/server/job/controllers/ComponentController.java b/apex/jobscheduler/service/java/com/android/server/job/controllers/ComponentController.java
+index 9d4cba18b4b15c47c0ac22a9a303f439df1cabe4..9220008e2a2fc9d0be087acb41424d663c086a19 100644
+--- a/apex/jobscheduler/service/java/com/android/server/job/controllers/ComponentController.java
++++ b/apex/jobscheduler/service/java/com/android/server/job/controllers/ComponentController.java
+@@ -157,6 +157,7 @@ public class ComponentController extends StateController {
+         }
+ 
+         ServiceInfo si;
++        boolean jobCleared = false;
+         try {
+             // createContextAsUser may potentially be expensive
+             // TODO: cache user context or improve ContextImpl implementation if this becomes
+@@ -168,12 +169,16 @@ public class ComponentController extends StateController {
+             if (mService.areUsersStartedLocked(jobStatus)) {
+                 // User is fully unlocked but PM still says the package doesn't exist.
+                 Slog.e(TAG, "Job exists for non-existent package: " + service.getPackageName());
++                mService.getJobStore().remove(jobStatus, true);
++                jobCleared = true;
+             }
+             // Write null to the cache so we don't keep querying PM.
+             si = null;
+         }
+         final String processName = si == null ? null : si.processName;
+-        mServiceProcessCache.add(userId, service, processName);
++        if (!jobCleared) {
++            mServiceProcessCache.add(userId, service, processName);
++        }
+ 
+         return processName;
+     }

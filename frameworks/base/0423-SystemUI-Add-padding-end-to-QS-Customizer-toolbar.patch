@@ -1,0 +1,20 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: rmp22 <195054967+rmp22@users.noreply.github.com>
+Date: Sat, 15 Mar 2025 09:00:05 +0800
+Subject: [PATCH] SystemUI: Add padding end to QS Customizer toolbar
+
+Change-Id: Iaf1ef5df5c09599c001d8baa8236024e1572a37f
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+
+diff --git a/packages/SystemUI/res/layout/qs_customize_panel_content.xml b/packages/SystemUI/res/layout/qs_customize_panel_content.xml
+index 156c98333f3aa366ace0f4990cae209289921ccf..febb52708cdcbda8bc7c3312ef657c7e1fa67875 100644
+--- a/packages/SystemUI/res/layout/qs_customize_panel_content.xml
++++ b/packages/SystemUI/res/layout/qs_customize_panel_content.xml
+@@ -36,6 +36,7 @@
+             android:layout_width="match_parent"
+             android:layout_height="wrap_content"
+             android:background="@drawable/qs_customizer_toolbar"
++            android:paddingEnd="16dp"
+             android:navigationContentDescription="@*android:string/action_bar_up_description"
+             android:titleTextAppearance="@*android:style/TextAppearance.DeviceDefault.Widget.ActionBar.Title"
+             style="@style/QSCustomizeToolbar"

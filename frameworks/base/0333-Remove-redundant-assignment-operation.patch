@@ -1,0 +1,29 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: lijilou <lijilou@xiaomi.corp-partner.google.com>
+Date: Wed, 2 Apr 2025 11:38:12 +0800
+Subject: [PATCH] Remove redundant assignment operation.
+
+The mClientToken var is final and Nonnull,so we can not change it and use it directly.
+
+Bug: none
+Flag: EXEMPT minor optimization
+Change-Id: Ic7efc7c6ca9a28324e0547d58e9d7ecf1717654b
+
+diff --git a/services/core/java/com/android/server/wm/WindowContextListenerController.java b/services/core/java/com/android/server/wm/WindowContextListenerController.java
+index 6d0da1fd36f5ed8a915b81a71de275c8273ef128..bbcce805fb28d5028ecfa41311094ca03a4c3187 100644
+--- a/services/core/java/com/android/server/wm/WindowContextListenerController.java
++++ b/services/core/java/com/android/server/wm/WindowContextListenerController.java
+@@ -287,11 +287,10 @@ class WindowContextListenerController {
+         }
+ 
+         private void register(boolean shouldDispatchConfig) {
+-            final IBinder token = mClientToken;
+             if (mDeathRecipient == null) {
+-                throw new IllegalStateException("Invalid client token: " + token);
++                throw new IllegalStateException("Invalid client token: " + mClientToken);
+             }
+-            mListeners.putIfAbsent(token, this);
++            mListeners.putIfAbsent(mClientToken, this);
+             mContainer.registerWindowContainerListener(this, shouldDispatchConfig);
+         }
+ 

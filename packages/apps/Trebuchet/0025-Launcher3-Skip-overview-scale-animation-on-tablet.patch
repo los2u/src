@@ -1,0 +1,28 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: PugzAreCute <me@pugzarecute.com>
+Date: Fri, 8 Mar 2024 20:32:22 +0530
+Subject: [PATCH] Launcher3: Skip overview scale animation on tablet
+
+* Calling doScrollScale() on a tablet causes the app to become "small" and then expands to fit the screen when scrolling
+* Bug has been reproduced on nabu(Xiaomi Pad 5), pipa(Xiaomi Pad 6) and gta4xl(Samsung Tab S6 Lite)
+* Original patch was by kfkcome(https://github.com/Kfkcome/android_packages_apps_Launcher3/commit/69c0319666cbb84e34a65cb770c4c4188253d50c)
+
+Co-authored-by: Pranav Vashi <neobuddy89@gmail.com>
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+Change-Id: I0cfbaf7d7b3adb73efefe3a77b863c0a7df1e959
+[adapted to 15 qpr2]
+Signed-off-by: rmp22 <195054967+rmp22@users.noreply.github.com>
+
+diff --git a/quickstep/src/com/android/quickstep/views/RecentsView.java b/quickstep/src/com/android/quickstep/views/RecentsView.java
+index a44caf3f21c8f9325b1cc683e86a4d2c13718d68..4811f76adcf3ad0e6d148bd2467fbc9ab16f1853 100644
+--- a/quickstep/src/com/android/quickstep/views/RecentsView.java
++++ b/quickstep/src/com/android/quickstep/views/RecentsView.java
+@@ -6689,7 +6689,7 @@ public abstract class RecentsView<
+     }
+ 
+     private void doScrollScale() {
+-        if (showAsGrid())
++        if (showAsGrid() || mContainer.getDeviceProfile().isTablet)
+             return;
+ 
+         //nick@lmo-20231004 if rotating launcher is enabled, rotation works differently

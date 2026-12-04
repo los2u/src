@@ -1,0 +1,235 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Pranav Vashi <neobuddy89@gmail.com>
+Date: Sat, 26 Nov 2022 22:25:49 +0530
+Subject: [PATCH] Fix settings pref switch for multi-user
+
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+
+diff --git a/packages/LineagePreferenceLib/java/lineageos/preference/LineageSecureSettingMainSwitchPreference.java b/packages/LineagePreferenceLib/java/lineageos/preference/LineageSecureSettingMainSwitchPreference.java
+index 9ad62aadba7da6c2b391ccee3405ece6c6a2bd7a..1d0d62a07f073d8d612b62acae6d0684917bcefb 100644
+--- a/packages/LineagePreferenceLib/java/lineageos/preference/LineageSecureSettingMainSwitchPreference.java
++++ b/packages/LineagePreferenceLib/java/lineageos/preference/LineageSecureSettingMainSwitchPreference.java
+@@ -6,6 +6,7 @@
+ package lineageos.preference;
+ 
+ import android.content.Context;
++import android.os.UserHandle;
+ import android.util.AttributeSet;
+ 
+ import androidx.preference.PreferenceDataStore;
+@@ -35,13 +36,13 @@ public class LineageSecureSettingMainSwitchPreference extends MainSwitchPreferen
+     private class DataStore extends PreferenceDataStore {
+         @Override
+         public void putBoolean(String key, boolean value) {
+-            LineageSettings.Secure.putInt(getContext().getContentResolver(), key, value ? 1 : 0);
++            LineageSettings.Secure.putIntForUser(getContext().getContentResolver(), key, value ? 1 : 0, UserHandle.USER_CURRENT);
+         }
+ 
+         @Override
+         public boolean getBoolean(String key, boolean defaultValue) {
+-            return LineageSettings.Secure.getInt(getContext().getContentResolver(), key,
+-                    defaultValue ? 1 : 0) != 0;
++            return LineageSettings.Secure.getIntForUser(getContext().getContentResolver(), key,
++                    defaultValue ? 1 : 0, UserHandle.USER_CURRENT) != 0;
+         }
+     }
+ }
+diff --git a/packages/LineagePreferenceLib/java/lineageos/preference/LineageSecureSettingSwitchPreference.java b/packages/LineagePreferenceLib/java/lineageos/preference/LineageSecureSettingSwitchPreference.java
+index 3347e81de7b512f346c50b930e3e7f33de8032ec..d052dc24dae40ed1fafc4a06de26b148bf8ecc35 100644
+--- a/packages/LineagePreferenceLib/java/lineageos/preference/LineageSecureSettingSwitchPreference.java
++++ b/packages/LineagePreferenceLib/java/lineageos/preference/LineageSecureSettingSwitchPreference.java
+@@ -7,6 +7,7 @@
+ package lineageos.preference;
+ 
+ import android.content.Context;
++import android.os.UserHandle;
+ import android.util.AttributeSet;
+ 
+ import lineageos.providers.LineageSettings;
+@@ -32,12 +33,12 @@ public class LineageSecureSettingSwitchPreference extends SelfRemovingSwitchPref
+ 
+     @Override
+     protected void putBoolean(String key, boolean value) {
+-        LineageSettings.Secure.putInt(getContext().getContentResolver(), key, value ? 1 : 0);
++        LineageSettings.Secure.putIntForUser(getContext().getContentResolver(), key, value ? 1 : 0, UserHandle.USER_CURRENT);
+     }
+ 
+     @Override
+     protected boolean getBoolean(String key, boolean defaultValue) {
+-        return LineageSettings.Secure.getInt(getContext().getContentResolver(),
+-                key, defaultValue ? 1 : 0) != 0;
++        return LineageSettings.Secure.getIntForUser(getContext().getContentResolver(),
++                key, defaultValue ? 1 : 0, UserHandle.USER_CURRENT) != 0;
+     }
+ }
+diff --git a/packages/LineagePreferenceLib/java/lineageos/preference/LineageSystemSettingMainSwitchPreference.java b/packages/LineagePreferenceLib/java/lineageos/preference/LineageSystemSettingMainSwitchPreference.java
+index f0d1847a64503698d1ab7584d7c64a0916039c5f..a88c60274e14cfde6cc9515ce84694d23a93061e 100644
+--- a/packages/LineagePreferenceLib/java/lineageos/preference/LineageSystemSettingMainSwitchPreference.java
++++ b/packages/LineagePreferenceLib/java/lineageos/preference/LineageSystemSettingMainSwitchPreference.java
+@@ -6,6 +6,7 @@
+ package lineageos.preference;
+ 
+ import android.content.Context;
++import android.os.UserHandle;
+ import android.util.AttributeSet;
+ 
+ import androidx.preference.PreferenceDataStore;
+@@ -35,13 +36,13 @@ public class LineageSystemSettingMainSwitchPreference extends MainSwitchPreferen
+     private class DataStore extends PreferenceDataStore {
+         @Override
+         public void putBoolean(String key, boolean value) {
+-            LineageSettings.System.putInt(getContext().getContentResolver(), key, value ? 1 : 0);
++            LineageSettings.System.putIntForUser(getContext().getContentResolver(), key, value ? 1 : 0, UserHandle.USER_CURRENT);
+         }
+ 
+         @Override
+         public boolean getBoolean(String key, boolean defaultValue) {
+-            return LineageSettings.System.getInt(getContext().getContentResolver(), key,
+-                    defaultValue ? 1 : 0) != 0;
++            return LineageSettings.System.getIntForUser(getContext().getContentResolver(), key,
++                    defaultValue ? 1 : 0, UserHandle.USER_CURRENT) != 0;
+         }
+     }
+ }
+diff --git a/packages/LineagePreferenceLib/java/lineageos/preference/LineageSystemSettingSwitchPreference.java b/packages/LineagePreferenceLib/java/lineageos/preference/LineageSystemSettingSwitchPreference.java
+index 17103902f9fcff659beddac4dd3eaa5392a3d418..52ed9d0599dcdc7a095b09f58aa35f343db5308a 100644
+--- a/packages/LineagePreferenceLib/java/lineageos/preference/LineageSystemSettingSwitchPreference.java
++++ b/packages/LineagePreferenceLib/java/lineageos/preference/LineageSystemSettingSwitchPreference.java
+@@ -7,6 +7,7 @@
+ package lineageos.preference;
+ 
+ import android.content.Context;
++import android.os.UserHandle;
+ import android.util.AttributeSet;
+ 
+ import lineageos.providers.LineageSettings;
+@@ -32,12 +33,12 @@ public class LineageSystemSettingSwitchPreference extends SelfRemovingSwitchPref
+ 
+     @Override
+     protected void putBoolean(String key, boolean value) {
+-        LineageSettings.System.putInt(getContext().getContentResolver(), key, value ? 1 : 0);
++        LineageSettings.System.putIntForUser(getContext().getContentResolver(), key, value ? 1 : 0, UserHandle.USER_CURRENT);
+     }
+ 
+     @Override
+     protected boolean getBoolean(String key, boolean defaultValue) {
+-        return LineageSettings.System.getInt(getContext().getContentResolver(),
+-                key, defaultValue ? 1 : 0) != 0;
++        return LineageSettings.System.getIntForUser(getContext().getContentResolver(),
++                key, defaultValue ? 1 : 0, UserHandle.USER_CURRENT) != 0;
+     }
+ }
+diff --git a/packages/LineagePreferenceLib/java/lineageos/preference/SecureSettingMainSwitchPreference.java b/packages/LineagePreferenceLib/java/lineageos/preference/SecureSettingMainSwitchPreference.java
+index a12dde0838db19ca51847ec405178c31c549147c..5abf4aa4923973ce80d4364ffcd14424a24556a7 100644
+--- a/packages/LineagePreferenceLib/java/lineageos/preference/SecureSettingMainSwitchPreference.java
++++ b/packages/LineagePreferenceLib/java/lineageos/preference/SecureSettingMainSwitchPreference.java
+@@ -6,6 +6,7 @@
+ package lineageos.preference;
+ 
+ import android.content.Context;
++import android.os.UserHandle;
+ import android.provider.Settings;
+ import android.util.AttributeSet;
+ 
+@@ -33,13 +34,13 @@ public class SecureSettingMainSwitchPreference extends MainSwitchPreference {
+     private class DataStore extends PreferenceDataStore {
+         @Override
+         public void putBoolean(String key, boolean value) {
+-            Settings.Secure.putInt(getContext().getContentResolver(), key, value ? 1 : 0);
++            Settings.Secure.putIntForUser(getContext().getContentResolver(), key, value ? 1 : 0, UserHandle.USER_CURRENT);
+         }
+ 
+         @Override
+         public boolean getBoolean(String key, boolean defaultValue) {
+-            return Settings.Secure.getInt(getContext().getContentResolver(), key,
+-                    defaultValue ? 1 : 0) != 0;
++            return Settings.Secure.getIntForUser(getContext().getContentResolver(), key,
++                    defaultValue ? 1 : 0, UserHandle.USER_CURRENT) != 0;
+         }
+     }
+ }
+diff --git a/packages/LineagePreferenceLib/java/lineageos/preference/SecureSettingSwitchPreference.java b/packages/LineagePreferenceLib/java/lineageos/preference/SecureSettingSwitchPreference.java
+index 31d11d82add23a5191ef8befc4775c035fff8061..da1364f57ed0546c46ef4b8520e7aabe0df5d5b5 100644
+--- a/packages/LineagePreferenceLib/java/lineageos/preference/SecureSettingSwitchPreference.java
++++ b/packages/LineagePreferenceLib/java/lineageos/preference/SecureSettingSwitchPreference.java
+@@ -7,6 +7,7 @@
+ package lineageos.preference;
+ 
+ import android.content.Context;
++import android.os.UserHandle;
+ import android.provider.Settings;
+ import android.util.AttributeSet;
+ 
+@@ -31,12 +32,12 @@ public class SecureSettingSwitchPreference extends SelfRemovingSwitchPreference
+ 
+     @Override
+     protected void putBoolean(String key, boolean value) {
+-        Settings.Secure.putInt(getContext().getContentResolver(), key, value ? 1 : 0);
++        Settings.Secure.putIntForUser(getContext().getContentResolver(), key, value ? 1 : 0, UserHandle.USER_CURRENT);
+     }
+ 
+     @Override
+     protected boolean getBoolean(String key, boolean defaultValue) {
+-        return Settings.Secure.getInt(getContext().getContentResolver(),
+-                key, defaultValue ? 1 : 0) != 0;
++        return Settings.Secure.getIntForUser(getContext().getContentResolver(),
++                key, defaultValue ? 1 : 0, UserHandle.USER_CURRENT) != 0;
+     }
+ }
+diff --git a/packages/LineagePreferenceLib/java/lineageos/preference/SystemSettingMainSwitchPreference.java b/packages/LineagePreferenceLib/java/lineageos/preference/SystemSettingMainSwitchPreference.java
+index 38ac17cfcae27eb3e7cd7e3e68fe257e835dacbd..52aa70ffd06cc4d78f8cfd3331d75acdb18175c5 100644
+--- a/packages/LineagePreferenceLib/java/lineageos/preference/SystemSettingMainSwitchPreference.java
++++ b/packages/LineagePreferenceLib/java/lineageos/preference/SystemSettingMainSwitchPreference.java
+@@ -6,6 +6,7 @@
+ package lineageos.preference;
+ 
+ import android.content.Context;
++import android.os.UserHandle;
+ import android.provider.Settings;
+ import android.util.AttributeSet;
+ 
+@@ -33,13 +34,13 @@ public class SystemSettingMainSwitchPreference extends MainSwitchPreference {
+     private class DataStore extends PreferenceDataStore {
+         @Override
+         public void putBoolean(String key, boolean value) {
+-            Settings.System.putInt(getContext().getContentResolver(), key, value ? 1 : 0);
++            Settings.System.putIntForUser(getContext().getContentResolver(), key, value ? 1 : 0, UserHandle.USER_CURRENT);
+         }
+ 
+         @Override
+         public boolean getBoolean(String key, boolean defaultValue) {
+-            return Settings.System.getInt(getContext().getContentResolver(), key,
+-                    defaultValue ? 1 : 0) != 0;
++            return Settings.System.getIntForUser(getContext().getContentResolver(), key,
++                    defaultValue ? 1 : 0, UserHandle.USER_CURRENT) != 0;
+         }
+     }
+ }
+diff --git a/packages/LineagePreferenceLib/java/lineageos/preference/SystemSettingSwitchPreference.java b/packages/LineagePreferenceLib/java/lineageos/preference/SystemSettingSwitchPreference.java
+index de38d1a410d085fb1a4f076dd2ca464d967401ee..b23bce685fd701e28a92b497b5b63b14e211ade8 100644
+--- a/packages/LineagePreferenceLib/java/lineageos/preference/SystemSettingSwitchPreference.java
++++ b/packages/LineagePreferenceLib/java/lineageos/preference/SystemSettingSwitchPreference.java
+@@ -7,6 +7,7 @@
+ package lineageos.preference;
+ 
+ import android.content.Context;
++import android.os.UserHandle;
+ import android.provider.Settings;
+ import android.util.AttributeSet;
+ 
+@@ -31,12 +32,12 @@ public class SystemSettingSwitchPreference extends SelfRemovingSwitchPreference
+ 
+     @Override
+     protected void putBoolean(String key, boolean value) {
+-        Settings.System.putInt(getContext().getContentResolver(), key, value ? 1 : 0);
++        Settings.System.putIntForUser(getContext().getContentResolver(), key, value ? 1 : 0, UserHandle.USER_CURRENT);
+     }
+ 
+     @Override
+     protected boolean getBoolean(String key, boolean defaultValue) {
+-        return Settings.System.getInt(getContext().getContentResolver(),
+-                key, defaultValue ? 1 : 0) != 0;
++        return Settings.System.getIntForUser(getContext().getContentResolver(),
++                key, defaultValue ? 1 : 0, UserHandle.USER_CURRENT) != 0;
+     }
+ }

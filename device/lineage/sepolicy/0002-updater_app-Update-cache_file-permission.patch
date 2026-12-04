@@ -1,0 +1,22 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Jabiyeff <cebiyevanar@gmail.com>
+Date: Tue, 19 Jan 2021 23:39:23 +0400
+Subject: [PATCH] updater_app: Update cache_file permission
+
+[ 7157.242340] type=1400 audit(1611084174.947:6818): avc: denied { write } for comm="crdroid.updater" name="recovery" dev="mmcblk0p25" ino=22699 scontext=u:r:updater_app:s0:c512,c768 tcontext=u:object_r:cache_file:s0 tclass=dir permissive=0 app=com.crdroid.updater
+
+Signed-off-by: Jabiyeff <cebiyevanar@gmail.com>
+
+diff --git a/common/private/updater_app.te b/common/private/updater_app.te
+index 657588ffba9200718ebf2a14f525e7906003141c..250ce04295adf8cb87808d695a560e38691913ea 100644
+--- a/common/private/updater_app.te
++++ b/common/private/updater_app.te
+@@ -14,7 +14,7 @@ allow updater_app update_engine_service:service_manager find;
+ allow updater_app app_data_file:dir create_dir_perms;
+ allow updater_app app_data_file:{ file lnk_file } create_file_perms;
+ 
+-allow updater_app cache_file:dir r_dir_perms;
++allow updater_app cache_file:dir rw_dir_perms;
+ 
+ allow updater_app cache_recovery_file:dir rw_dir_perms;
+ allow updater_app cache_recovery_file:file create_file_perms;

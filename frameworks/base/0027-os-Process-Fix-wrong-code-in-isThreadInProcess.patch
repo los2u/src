@@ -1,0 +1,27 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: leo zhang <ziziz20190510@gmail.com>
+Date: Wed, 4 Mar 2020 13:56:23 +0800
+Subject: [PATCH] os: Process: Fix wrong code in isThreadInProcess
+
+rename the "tid" and "pid" variables that had the names inverted.
+
+Change-Id: I920136bb9636fbf5ebb4adfd01f46eda4e39a7da
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+
+diff --git a/core/java/android/os/Process.java b/core/java/android/os/Process.java
+index e7282435ad46bfc775cc7fc57d3de9f4d94f4257..38b5efc96252290b361b561dd0081ab2a7c1991d 100644
+--- a/core/java/android/os/Process.java
++++ b/core/java/android/os/Process.java
+@@ -1647,10 +1647,10 @@ public class Process {
+      * @return true if this thread belongs to a process
+      * @hide
+      */
+-    public static final boolean isThreadInProcess(int tid, int pid) {
++    public static final boolean isThreadInProcess(int pid, int tid) {
+         StrictMode.ThreadPolicy oldPolicy = StrictMode.allowThreadDiskReads();
+         try {
+-            if (Os.access("/proc/" + tid + "/task/" + pid, OsConstants.F_OK)) {
++            if (Os.access("/proc/" + pid + "/task/" + tid, OsConstants.F_OK)) {
+                 return true;
+             } else {
+                 return false;

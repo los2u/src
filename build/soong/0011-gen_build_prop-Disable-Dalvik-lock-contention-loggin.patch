@@ -1,0 +1,23 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: beanstown106 <nbenis106@gmail.com>
+Date: Sun, 26 Jan 2025 02:55:18 +0800
+Subject: [PATCH] gen_build_prop: Disable Dalvik lock contention logging as it
+ isnt needed
+
+Change-Id: Ie2df691de4cfe7de229f32994fad50db9f1781a1
+
+diff --git a/scripts/gen_build_prop.py b/scripts/gen_build_prop.py
+index d8cbf4a83b98be86079822e16862dd4d2cf1b880..9ad29a38774b34db92b69dcfc71bbaa0566227e7 100644
+--- a/scripts/gen_build_prop.py
++++ b/scripts/gen_build_prop.py
+@@ -371,10 +371,6 @@ def append_additional_system_props(args):
+     # Allow mock locations by default for non user builds
+     props.append("ro.allow.mock.location=1")
+ 
+-  if enable_dalvik_lock_contention_logging:
+-    # Enable Dalvik lock contention logging.
+-    props.append("dalvik.vm.lockprof.threshold=500")
+-
+   if enable_target_debugging:
+     # Target is more debuggable and adbd is on by default
+     props.append("ro.debuggable=1")

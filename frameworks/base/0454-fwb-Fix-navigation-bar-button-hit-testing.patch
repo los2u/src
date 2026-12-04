@@ -1,0 +1,43 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: SahilSonar <sss.sonar2003@gmail.com>
+Date: Sun, 31 Jan 2021 15:56:00 +0100
+Subject: [PATCH] fwb: Fix navigation bar button hit testing
+
+[ HrX03 - POSP ]
+
+Turns out putting stuff in front of buttons actually stops touch from going through, who would've guessed. This commit just moves the buttons (which were in the lower z layer) on top by moving it on the frame layout
+
+Signed-off-by: SahilSonar <sss.sonar2003@gmail.com>
+Change-Id: I3675d312a23a8f783468e51066850feaa1b957f6
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+
+diff --git a/packages/SystemUI/res/layout/navigation_layout.xml b/packages/SystemUI/res/layout/navigation_layout.xml
+index 5c6c9a4e6e2845b3fdc9486bc4426d685213b0e9..d1429f75e327a0e7dbd3f11bfe23d85bf074f304 100644
+--- a/packages/SystemUI/res/layout/navigation_layout.xml
++++ b/packages/SystemUI/res/layout/navigation_layout.xml
+@@ -36,19 +36,19 @@
+         systemui:isVertical="false">
+ 
+         <LinearLayout
+-            android:id="@+id/ends_group"
+-            android:layout_width="match_parent"
++            android:id="@+id/center_group"
++            android:layout_width="wrap_content"
+             android:layout_height="match_parent"
++            android:layout_gravity="center"
++            android:gravity="center"
+             android:orientation="horizontal"
+             android:clipToPadding="false"
+             android:clipChildren="false" />
+ 
+         <LinearLayout
+-            android:id="@+id/center_group"
+-            android:layout_width="wrap_content"
++            android:id="@+id/ends_group"
++            android:layout_width="match_parent"
+             android:layout_height="match_parent"
+-            android:layout_gravity="center"
+-            android:gravity="center"
+             android:orientation="horizontal"
+             android:clipToPadding="false"
+             android:clipChildren="false" />

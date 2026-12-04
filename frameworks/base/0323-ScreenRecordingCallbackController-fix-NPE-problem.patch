@@ -1,0 +1,28 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: lijilou <lijilou@xiaomi.corp-partner.google.com>
+Date: Wed, 18 Dec 2024 15:21:31 +0800
+Subject: [PATCH] ScreenRecordingCallbackController: fix NPE problem.
+
+the getActivity mehod of WindowContainer may be return null if no match activity find.
+
+Test: OEM monkey test
+Flag: EXEMPT bugfix
+Bug: 384839854
+Change-Id: I1916ccbd9783a4f8c65450797a587c8af57ec070
+
+diff --git a/services/core/java/com/android/server/wm/ScreenRecordingCallbackController.java b/services/core/java/com/android/server/wm/ScreenRecordingCallbackController.java
+index 38e0115098850fc3066db53f959b07827f66e62b..efc68aac03230d19c57eaf695b8bcc518536e51e 100644
+--- a/services/core/java/com/android/server/wm/ScreenRecordingCallbackController.java
++++ b/services/core/java/com/android/server/wm/ScreenRecordingCallbackController.java
+@@ -95,8 +95,9 @@ public class ScreenRecordingCallbackController {
+         if (mediaProjectionInfo.getLaunchCookie() == null) {
+             mRecordedWC = (WindowContainer) mWms.mRoot.getDefaultDisplay();
+         } else {
+-            mRecordedWC = mWms.mRoot.getActivity(activity -> activity.mLaunchCookie
+-                    == mediaProjectionInfo.getLaunchCookie().binder).getTask();
++            final ActivityRecord matchingActivity = mWms.mRoot.getActivity(activity ->
++                    activity.mLaunchCookie == mediaProjectionInfo.getLaunchCookie().binder);
++            mRecordedWC = matchingActivity != null ? matchingActivity.getTask() : null;
+         }
+     }
+ 

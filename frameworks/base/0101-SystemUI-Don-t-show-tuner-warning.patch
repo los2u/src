@@ -1,0 +1,27 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Danny Lin <danny@kdrag0n.dev>
+Date: Mon, 7 Jun 2021 23:43:01 -0700
+Subject: [PATCH] SystemUI: Don't show tuner warning
+
+The tuner is safe to use now that we've removed obsolete and unstable
+options from production builds.
+
+Change-Id: I83bfddc1ec28591a668b16ff71f15e61d8b16fba
+Reviewed-on: https://review.statixos.com/c/android_frameworks_base/+/7177
+Reviewed-by: Anay Wadhera <anay1018@gmail.com>
+Tested-by: Anay Wadhera <anay1018@gmail.com>
+
+diff --git a/packages/SystemUI/res/xml/tuner_prefs.xml b/packages/SystemUI/res/xml/tuner_prefs.xml
+index aab0b1e8ab511bba4c44ecc8ec6cf001d2650c51..b15fde2f6cf0aad760c6f0a3699a56a373564cb4 100644
+--- a/packages/SystemUI/res/xml/tuner_prefs.xml
++++ b/packages/SystemUI/res/xml/tuner_prefs.xml
+@@ -63,9 +63,4 @@
+             android:title="@string/plugins"
+             android:fragment="com.android.systemui.tuner.PluginFragment" />
+ 
+-    <!-- Warning, this goes last. -->
+-    <Preference
+-        android:summary="@string/tuner_persistent_warning"
+-        android:selectable="false" />
+-
+ </PreferenceScreen>

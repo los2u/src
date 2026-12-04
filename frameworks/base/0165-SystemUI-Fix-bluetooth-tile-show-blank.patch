@@ -1,0 +1,30 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Wanhong Jiang <ot_wanhong.jiang@mediatek.com>
+Date: Tue, 12 Jul 2022 14:17:02 +0800
+Subject: [PATCH] SystemUI: Fix bluetooth tile show blank
+
+When quickly click the bluetooth tile to switch the state, sometimes,
+the state switch to "ON", but state.secondaryLabel is empty,
+so secondary.visibility will set to "GONE".
+
+Bug:
+Test:
+1. Drag down the tile bar
+2. Select "bluetooth" and quickly turn it to on/off.
+3. Repeat turn on and off many times.
+
+Change-Id: I711631da36f8a9a80d2112670e32cc580db78cbf
+
+diff --git a/packages/SystemUI/src/com/android/systemui/qs/tileimpl/QSTileViewImpl.kt b/packages/SystemUI/src/com/android/systemui/qs/tileimpl/QSTileViewImpl.kt
+index ba2d99e0d69943cf6e370c6c5bfdadcab670f5b3..995ee7faffeb18e286885c58f078cad67bbd8274 100644
+--- a/packages/SystemUI/src/com/android/systemui/qs/tileimpl/QSTileViewImpl.kt
++++ b/packages/SystemUI/src/com/android/systemui/qs/tileimpl/QSTileViewImpl.kt
+@@ -712,7 +712,7 @@ constructor(
+         if (!Objects.equals(secondaryLabel.text, state.secondaryLabel)) {
+             secondaryLabel.text = state.secondaryLabel
+             secondaryLabel.visibility =
+-                if (TextUtils.isEmpty(state.secondaryLabel)) {
++                if (TextUtils.isEmpty(secondaryLabel.text)) {
+                     GONE
+                 } else {
+                     VISIBLE

@@ -1,0 +1,48 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: "muzbit.kim" <muzbit.kim@lge.com>
+Date: Thu, 7 Nov 2013 14:18:23 +0900
+Subject: [PATCH] SQLiteDatabase: Catch corrupt exception during transaction
+
+If corruption occurs in a transaction running, DB file should be deleted.
+
+Signed-off-by: muzbit.kim <muzbit.kim@lge.com>
+Signed-off-by: mydongistiny <jaysonedson@gmail.com>
+Signed-off-by: SagarMakhar <sagarmakhar@gmail.com>
+Signed-off-by: Arghya Chanda <arghyac35@gmail.com>
+Signed-off-by: SagarMakhar <sagarmakhar@gmail.com>
+Change-Id: I5b3a122ebe51770966c334021ab6717d5ff081c3
+
+diff --git a/core/java/android/database/sqlite/SQLiteDatabase.java b/core/java/android/database/sqlite/SQLiteDatabase.java
+index 0de08ddc286d362798e8378a3f16fa096bc6fa56..89a71bd9fe9479b7f2ae86e9c45a132cfe08646b 100644
+--- a/core/java/android/database/sqlite/SQLiteDatabase.java
++++ b/core/java/android/database/sqlite/SQLiteDatabase.java
+@@ -844,6 +844,9 @@ public final class SQLiteDatabase extends SQLiteClosable {
+             boolean readOnly = (mode == SQLiteSession.TRANSACTION_MODE_DEFERRED);
+             getThreadSession().beginTransaction(mode, listener,
+                     getThreadDefaultConnectionFlags(readOnly), null);
++        } catch (SQLiteDatabaseCorruptException ex) {
++            onCorruption();
++            throw ex;
+         } finally {
+             releaseReference();
+         }
+@@ -857,6 +860,9 @@ public final class SQLiteDatabase extends SQLiteClosable {
+         acquireReference();
+         try {
+             getThreadSession().endTransaction(null);
++        } catch (SQLiteDatabaseCorruptException ex) {
++            onCorruption();
++            throw ex;
+         } finally {
+             releaseReference();
+         }
+@@ -974,6 +980,9 @@ public final class SQLiteDatabase extends SQLiteClosable {
+         acquireReference();
+         try {
+             return getThreadSession().yieldTransaction(sleepAfterYieldDelay, throwIfUnsafe, null);
++        } catch (SQLiteDatabaseCorruptException ex) {
++            onCorruption();
++            throw ex;
+         } finally {
+             releaseReference();
+         }

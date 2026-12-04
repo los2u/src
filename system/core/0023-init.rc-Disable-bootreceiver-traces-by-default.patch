@@ -1,0 +1,32 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Divyanand Rangu <quic_drangu@quicinc.com>
+Date: Wed, 1 Mar 2023 11:27:13 +0530
+Subject: [PATCH] init.rc: Disable bootreceiver traces by default
+
+These traces consume about 10MB of inode cache memory
+in slabs and are not actively used on production devices.
+So, disable them by default.
+
+CRs-Fixed: 3420855
+Change-Id: Icce7b467fa98299c51d7b1b18251c8ae32271c2c
+
+diff --git a/rootdir/init.rc b/rootdir/init.rc
+index 09a19365fbdd9755b39ce9f5031c1cbfa356cf87..d810304be4e9b5ef84d6d98e053fa97f1b4827f4 100644
+--- a/rootdir/init.rc
++++ b/rootdir/init.rc
+@@ -674,14 +674,8 @@ on late-fs
+     # Load trusted keys from dm-verity protected partitions
+     exec -- /system/bin/fsverity_init --load-verified-keys
+ 
+-# Only enable the bootreceiver tracing instance for kernels 5.10 and above.
+-on late-fs && property:ro.kernel.version=4.19
+-    setprop bootreceiver.enable 0
+-on late-fs && property:ro.kernel.version=5.4
+-    setprop bootreceiver.enable 0
+ on late-fs
+-    # Bootreceiver tracing instance is enabled by default.
+-    setprop bootreceiver.enable ${bootreceiver.enable:-1}
++    setprop bootreceiver.enable 0
+ 
+ on property:ro.product.cpu.abilist64=* && property:bootreceiver.enable=1
+     # Set up a tracing instance for system_server to monitor error_report_end events.

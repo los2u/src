@@ -1,0 +1,42 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Pranav Vashi <neobuddy89@gmail.com>
+Date: Thu, 3 Apr 2025 09:37:31 +0530
+Subject: [PATCH] SystemUI: Show autobrightness icon in slider by default
+
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+
+diff --git a/packages/SystemUI/src/com/android/systemui/qs/QSPanelController.java b/packages/SystemUI/src/com/android/systemui/qs/QSPanelController.java
+index a25dd1a91123ffac6fd8b7fe56eddeda746ba0e0..cfd2091726d20ad927a94af9e6ff8be390ad0e7f 100644
+--- a/packages/SystemUI/src/com/android/systemui/qs/QSPanelController.java
++++ b/packages/SystemUI/src/com/android/systemui/qs/QSPanelController.java
+@@ -108,7 +108,7 @@ public class QSPanelController extends QSPanelControllerBase<QSPanel> {
+                         TunerService.parseIntegerSwitch(LineageSettings.Secure.getStringForUser(
+                                 mView.getContext().getContentResolver(),
+                                 LineageSettings.Secure.QS_SHOW_AUTO_BRIGHTNESS,
+-                                mSelectedUserInteractor.getSelectedUserId()), false) ? View.VISIBLE
++                                mSelectedUserInteractor.getSelectedUserId()), true) ? View.VISIBLE
+                                 : View.GONE);
+             } else if (LineageSettings.Secure.getUriFor(
+                     LineageSettings.Secure.QS_SHOW_BRIGHTNESS_SLIDER).equals(uri)
+diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/policy/BrightnessMirrorController.java b/packages/SystemUI/src/com/android/systemui/statusbar/policy/BrightnessMirrorController.java
+index 9537937aa2175559177ad71dc4a9c74a0c4efab8..9ca4fd8f695c99eaec5ab4f9d839bea40e4e1dcd 100644
+--- a/packages/SystemUI/src/com/android/systemui/statusbar/policy/BrightnessMirrorController.java
++++ b/packages/SystemUI/src/com/android/systemui/statusbar/policy/BrightnessMirrorController.java
+@@ -86,7 +86,7 @@ public class BrightnessMirrorController implements MirrorController {
+                 com.android.internal.R.bool.config_automatic_brightness_available);
+         mShouldShowAutoBrightness = LineageSettings.Secure.getIntForUser(
+                 mBrightnessMirror.getContext().getContentResolver(),
+-                LineageSettings.Secure.QS_SHOW_AUTO_BRIGHTNESS, 0,
++                LineageSettings.Secure.QS_SHOW_AUTO_BRIGHTNESS, 1,
+                 userTracker.getUserId()) != 0;
+         updateIcon();
+         mBrightnessMirror.getContext().getContentResolver().registerContentObserver(
+@@ -96,7 +96,7 @@ public class BrightnessMirrorController implements MirrorController {
+                     public void onChange(boolean selfChange) {
+                         mShouldShowAutoBrightness = LineageSettings.Secure.getIntForUser(
+                                 mBrightnessMirror.getContext().getContentResolver(),
+-                                LineageSettings.Secure.QS_SHOW_AUTO_BRIGHTNESS, 0,
++                                LineageSettings.Secure.QS_SHOW_AUTO_BRIGHTNESS, 1,
+                                 userTracker.getUserId()) != 0;
+                         updateIcon();
+                     }

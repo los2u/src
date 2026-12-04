@@ -1,0 +1,55 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: rmp22 <195054967+rmp22@users.noreply.github.com>
+Date: Tue, 17 Nov 2026 00:40:57 +0700
+Subject: [PATCH] Settings: HideDeveloperStatusSettings: import axion changes
+
+Change-Id: Ief9be2f850fa4005953cbf1ee984dae73a5f2341
+Signed-off-by: fukiame <fukiame@proton.me>
+
+diff --git a/src/com/android/settings/security/HideDeveloperStatusSettings.kt b/src/com/android/settings/security/HideDeveloperStatusSettings.kt
+index 11dfbb25912641eb0e9d1b697a6582b3de397713..e16f3a4aadb01042571f0e51311364864f0e16cb 100644
+--- a/src/com/android/settings/security/HideDeveloperStatusSettings.kt
++++ b/src/com/android/settings/security/HideDeveloperStatusSettings.kt
+@@ -219,17 +219,17 @@ class HideDeveloperStatusSettings: Fragment(R.layout.hide_developer_status_layou
+     private fun refreshList() {
+         var list = packageList.filter {
+             if (!showSystem) {
+-                !it.applicationInfo.isSystemApp()
++                !(it.applicationInfo?.isSystemApp() ?: false)
+                 && !resources.getStringArray(
+                         R.array.hide_developer_status_hidden_apps)
+-                            .asList().contains(it.applicationInfo.packageName)
+-                && !it.applicationInfo.packageName.contains("android.settings")
++                            .asList().contains(it.applicationInfo?.packageName)
++                && !(it.applicationInfo?.packageName?.contains("android.settings") ?: false)
+             } else {
+                 !resources.getStringArray(
+                     R.array.hide_developer_status_hidden_apps)
+-                        .asList().contains(it.applicationInfo.packageName)
+-                && !it.applicationInfo.packageName.contains("android.settings")
+-                && !it.applicationInfo.isResourceOverlay()
++                        .asList().contains(it.applicationInfo?.packageName)
++                && !(it.applicationInfo?.packageName?.contains("android.settings") ?: false)
++                && !(it.applicationInfo?.isResourceOverlay() ?: false)
+             }
+         }.filter {
+             getLabel(it).contains(searchText, true)
+@@ -247,15 +247,16 @@ class HideDeveloperStatusSettings: Fragment(R.layout.hide_developer_status_layou
+         if (::adapter.isInitialized) adapter.submitList(list.map { appInfoFromPackageInfo(it) })
+     }
+ 
++
+     private fun appInfoFromPackageInfo(packageInfo: PackageInfo) =
+         AppInfo(
+             packageInfo.packageName,
+             getLabel(packageInfo),
+-            packageInfo.applicationInfo.loadIcon(packageManager),
++            packageInfo.applicationInfo?.loadIcon(packageManager)!!
+         )
+     
+     private fun getLabel(packageInfo: PackageInfo) =
+-        packageInfo.applicationInfo.loadLabel(packageManager).toString()
++        packageInfo.applicationInfo?.loadLabel(packageManager).toString()
+ 
+     private inner class AppListAdapter: ListAdapter<AppInfo, AppListViewHolder>(itemCallback) {
+         private val selectedIndices = mutableSetOf<Int>()

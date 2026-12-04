@@ -1,0 +1,76 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Thecrazyskull <anaskarbila@gmail.com>
+Date: Fri, 10 Feb 2017 09:38:50 -0500
+Subject: [PATCH] Launcher3: Double tap on home screen to turn off screen
+
+Change-Id: I554c005d5e523aca0842c78a353686e86af1a7f2
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+
+diff --git a/AndroidManifest-common.xml b/AndroidManifest-common.xml
+index 316df799acdd6a7544670b2001f254fc5766ee1c..f15357b81eb1c48f1fec3abc85ab40d69c1e01f7 100644
+--- a/AndroidManifest-common.xml
++++ b/AndroidManifest-common.xml
+@@ -49,6 +49,7 @@
+     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+     <uses-permission android:name="android.permission.USE_BIOMETRIC" />
+     <uses-permission android:name="android.permission.ACCESS_CONTEXTUAL_SEARCH" />
++    <uses-permission android:name="android.permission.DEVICE_POWER" />
+ 
+     <!--
+     Permissions required for read/write access to the workspace data. These permission name
+diff --git a/quickstep/AndroidManifest.xml b/quickstep/AndroidManifest.xml
+index 6e9f6b9641b4fdbd78442f4520406eff915d571a..8764c5c43ce9b07e2158c52eb8bf49c9efe99b23 100644
+--- a/quickstep/AndroidManifest.xml
++++ b/quickstep/AndroidManifest.xml
+@@ -43,6 +43,8 @@
+     <uses-permission android:name="android.permission.REGISTER_STATS_PULL_ATOM"/>
+ 
+     <uses-permission android:name="android.permission.SYSTEM_APPLICATION_OVERLAY" />
++    
++    <uses-permission android:name="android.permission.DEVICE_POWER" />
+ 
+     <!--
+     Permission required to access profiles which are otherwise hidden
+diff --git a/src/com/android/launcher3/touch/WorkspaceTouchListener.java b/src/com/android/launcher3/touch/WorkspaceTouchListener.java
+index 0ff10c26a582fcc11a24eaaf0d86898f43c33a8a..a957e7a3ae281681d3b77275639664a1e37c6450 100644
+--- a/src/com/android/launcher3/touch/WorkspaceTouchListener.java
++++ b/src/com/android/launcher3/touch/WorkspaceTouchListener.java
+@@ -27,8 +27,10 @@ import static com.android.launcher3.logging.StatsLogManager.LauncherEvent.LAUNCH
+ import static com.android.launcher3.logging.StatsLogManager.LauncherEvent.LAUNCHER_SPLIT_SELECTION_EXIT_INTERRUPTED;
+ import static com.android.launcher3.logging.StatsLogManager.LauncherEvent.LAUNCHER_WORKSPACE_LONGPRESS;
+ 
++import android.content.Context;
+ import android.graphics.PointF;
+ import android.graphics.Rect;
++import android.os.PowerManager;
+ import android.view.GestureDetector;
+ import android.view.HapticFeedbackConstants;
+ import android.view.MotionEvent;
+@@ -73,6 +75,8 @@ public class WorkspaceTouchListener extends GestureDetector.SimpleOnGestureListe
+ 
+     private int mLongPressState = STATE_CANCELLED;
+ 
++    private final PowerManager mPm;
++
+     private final GestureDetector mGestureDetector;
+ 
+     public WorkspaceTouchListener(Launcher launcher, Workspace<?> workspace) {
+@@ -81,6 +85,7 @@ public class WorkspaceTouchListener extends GestureDetector.SimpleOnGestureListe
+         // Use twice the touch slop as we are looking for long press which is more
+         // likely to cause movement.
+         mTouchSlop = 2 * ViewConfiguration.get(launcher).getScaledTouchSlop();
++        mPm = (PowerManager) workspace.getContext().getSystemService(Context.POWER_SERVICE);
+         mGestureDetector = new GestureDetector(workspace.getContext(), this);
+     }
+ 
+@@ -215,4 +220,10 @@ public class WorkspaceTouchListener extends GestureDetector.SimpleOnGestureListe
+             }
+         }
+     }
++
++    @Override
++    public boolean onDoubleTap(MotionEvent event) {
++        mPm.goToSleep(event.getEventTime());
++        return true;
++    }
+ }

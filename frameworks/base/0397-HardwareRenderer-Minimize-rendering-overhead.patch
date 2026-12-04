@@ -1,0 +1,22 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: rmp22 <195054967+rmp22@users.noreply.github.com>
+Date: Wed, 5 Mar 2025 16:51:27 +0800
+Subject: [PATCH] HardwareRenderer: Minimize rendering overhead
+
+Change-Id: I451531f68b723b0d3d5c2c27c2f3b1dd6b7edea1
+
+diff --git a/graphics/java/android/graphics/HardwareRenderer.java b/graphics/java/android/graphics/HardwareRenderer.java
+index 940cd93c53f2b37d8903c44fd5647a12ccfe0e21..1a7aa9f2e04fd7536fd13f8d80c3f49955124149 100644
+--- a/graphics/java/android/graphics/HardwareRenderer.java
++++ b/graphics/java/android/graphics/HardwareRenderer.java
+@@ -1349,8 +1349,8 @@ public class HardwareRenderer {
+ 
+             initDisplayInfo();
+ 
+-            nSetIsHighEndGfx(ActivityManager.isHighEndGfx());
+-            nSetIsLowRam(ActivityManager.isLowRamDeviceStatic());
++            nSetIsHighEndGfx(false);
++            nSetIsLowRam(true);
+             // Defensively clear out the context in case we were passed a context that can leak
+             // if we live longer than it, e.g. an activity context.
+             mContext = null;

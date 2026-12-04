@@ -1,0 +1,21 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: jhenrique09 <jhenrique09.mcz@hotmail.com>
+Date: Mon, 9 Sep 2019 22:22:39 -0300
+Subject: [PATCH] product: Don't add generic targets on lunch menu
+
+Change-Id: I508f1499ad74333609a5da892a844f73a00d92e8
+
+diff --git a/target/product/AndroidProducts.mk b/target/product/AndroidProducts.mk
+index 07eb96db2ac47af3672946a2654e4337af8a534d..ce502debf37932230ab51fd7f9d572527785c947 100644
+--- a/target/product/AndroidProducts.mk
++++ b/target/product/AndroidProducts.mk
+@@ -81,9 +81,3 @@ PRODUCT_MAKEFILES += \
+     $(LOCAL_DIR)/module_x86.mk \
+     $(LOCAL_DIR)/module_x86_64.mk \
+     $(LOCAL_DIR)/module_x86_64only.mk \
+-
+-COMMON_LUNCH_CHOICES := \
+-    aosp_arm64-trunk_staging-eng \
+-    aosp_arm-trunk_staging-eng \
+-    aosp_x86_64-trunk_staging-eng \
+-    aosp_x86-trunk_staging-eng \

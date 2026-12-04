@@ -1,0 +1,29 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Ido Ben-Hur <idoybh2@gmail.com>
+Date: Tue, 1 Oct 2024 22:43:31 +0300
+Subject: [PATCH] DocumentsUI: config: show search bar and disable all caps
+
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+
+diff --git a/res/values/config.xml b/res/values/config.xml
+index 5624d2509ea6fc197d29aa65cf86e2af07d1640b..72f64aa83a3d18f9875a3bffe2e6e8bae2495809 100644
+--- a/res/values/config.xml
++++ b/res/values/config.xml
+@@ -27,7 +27,7 @@
+     <bool name="full_bar_search_view">true</bool>
+ 
+     <!-- Indicates if showing as search bar design -->
+-    <bool name="show_search_bar">false</bool>
++    <bool name="show_search_bar">true</bool>
+ 
+     <!-- Indicates if showing hidden files by default -->
+     <bool name="show_hidden_files_by_default">false</bool>
+@@ -65,7 +65,7 @@
+     <bool name="config_default_show_device_root">true</bool>
+ 
+     <!-- Whether to show capitalize string on Button -->
+-    <bool name="config_button_all_caps">true</bool>
++    <bool name="config_button_all_caps">false</bool>
+ 
+     <!-- This option allows us to hide the Files app icon from launcher on Android Go device.
+     Android Go device will have Files Go app for file management. -->

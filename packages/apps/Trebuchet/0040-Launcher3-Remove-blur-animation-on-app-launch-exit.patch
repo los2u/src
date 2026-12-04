@@ -1,0 +1,105 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: minaripenguin <minaripenguin@users.noreply.github.com>
+Date: Thu, 17 Aug 2023 10:38:04 +0800
+Subject: [PATCH] Launcher3: Remove blur animation on app launch/exit
+
+* this animator is triggerred on app launch/exit causing janks and lags on most devices since the effect is most likely not noticeable and google removed the system property check for blur app launch remove the code for performance concerns
+
+Change-Id: I49a2ea1f411ff1a51f43f9b181fc97383fa789e9
+Signed-off-by: minaripenguin <minaripenguin@users.noreply.github.com>
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+
+diff --git a/quickstep/src/com/android/launcher3/QuickstepTransitionManager.java b/quickstep/src/com/android/launcher3/QuickstepTransitionManager.java
+index 2759816fa5c41e216b74dfe629e710389b21e697..d0abebd5705c295151100cc891db38fc55118d49 100644
+--- a/quickstep/src/com/android/launcher3/QuickstepTransitionManager.java
++++ b/quickstep/src/com/android/launcher3/QuickstepTransitionManager.java
+@@ -933,11 +933,7 @@ public class QuickstepTransitionManager implements OnDeviceProfileChangeListener
+ 
+         // If app targets are translucent, do not animate the background as it causes a visible
+         // flicker when it resets itself at the end of its animation.
+-        if (appTargetsAreTranslucent || !launcherClosing) {
+-            animatorSet.play(appAnimator);
+-        } else {
+-            animatorSet.playTogether(appAnimator, getBackgroundAnimator());
+-        }
++        animatorSet.play(appAnimator);
+         return animatorSet;
+     }
+ 
+@@ -1073,62 +1069,10 @@ public class QuickstepTransitionManager implements OnDeviceProfileChangeListener
+ 
+         // If app targets are translucent, do not animate the background as it causes a visible
+         // flicker when it resets itself at the end of its animation.
+-        if (appTargetsAreTranslucent || !launcherClosing) {
+-            animatorSet.play(appAnimator);
+-        } else {
+-            animatorSet.playTogether(appAnimator, getBackgroundAnimator());
+-        }
++        animatorSet.play(appAnimator);
+         return animatorSet;
+     }
+ 
+-    /**
+-     * Returns animator that controls depth/blur of the background.
+-     */
+-    private ObjectAnimator getBackgroundAnimator() {
+-        // When launching an app from overview that doesn't map to a task, we still want to just
+-        // blur the wallpaper instead of the launcher surface as well
+-        boolean allowBlurringLauncher = mLauncher.getStateManager().getState() != OVERVIEW
+-                && BlurUtils.supportsBlursOnWindows();
+-
+-        LaunchDepthController depthController = new LaunchDepthController(mLauncher);
+-        ObjectAnimator backgroundRadiusAnim = ObjectAnimator.ofFloat(depthController.stateDepth,
+-                        MULTI_PROPERTY_VALUE, BACKGROUND_APP.getDepth(mLauncher))
+-                        .setDuration(APP_LAUNCH_DURATION);
+-
+-        if (allowBlurringLauncher) {
+-            // Create a temporary effect layer, that lives on top of launcher, so we can apply
+-            // the blur to it. The EffectLayer will be fullscreen, which will help with caching
+-            // optimizations on the SurfaceFlinger side:
+-            // - Results would be able to be cached as a texture
+-            // - There won't be texture allocation overhead, because EffectLayers don't have
+-            //   buffers
+-            ViewRootImpl viewRootImpl = mLauncher.getDragLayer().getViewRootImpl();
+-            SurfaceControl parent = viewRootImpl != null
+-                    ? viewRootImpl.getSurfaceControl()
+-                    : null;
+-            SurfaceControl dimLayer = new SurfaceControl.Builder()
+-                    .setName("Blur layer")
+-                    .setParent(parent)
+-                    .setOpaque(false)
+-                    .setHidden(false)
+-                    .setEffectLayer()
+-                    .build();
+-
+-            backgroundRadiusAnim.addListener(AnimatorListeners.forEndCallback(() ->
+-                    new SurfaceControl.Transaction().remove(dimLayer).apply()));
+-        }
+-
+-        backgroundRadiusAnim.addListener(
+-                AnimatorListeners.forEndCallback(() -> {
+-                    // reset the depth to match the main depth controller's depth
+-                    depthController.stateDepth
+-                            .setValue(mLauncher.getDepthController().stateDepth.getValue());
+-                    depthController.dispose();
+-                }));
+-
+-        return backgroundRadiusAnim;
+-    }
+-
+     /**
+      * Registers remote animations used when closing apps to home screen.
+      */
+@@ -1700,12 +1644,6 @@ public class QuickstepTransitionManager implements OnDeviceProfileChangeListener
+                             true /* animateOverviewScrim */, launcherView).getAnimators());
+                 }
+ 
+-                if (!areAllTargetsTranslucent(appTargets)) {
+-                    anim.play(ObjectAnimator.ofFloat(mLauncher.getDepthController().stateDepth,
+-                            MULTI_PROPERTY_VALUE,
+-                            BACKGROUND_APP.getDepth(mLauncher), NORMAL.getDepth(mLauncher)));
+-                }
+-
+                 // We play StaggeredWorkspaceAnim as a part of the closing window animation.
+                 playWorkspaceReveal = false;
+             }

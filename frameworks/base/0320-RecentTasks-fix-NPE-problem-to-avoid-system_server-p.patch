@@ -1,0 +1,29 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: v-liupengfei6 <v-liupengfei6@xiaomi.corp-partner.google.com>
+Date: Mon, 16 Dec 2024 16:20:23 +0800
+Subject: [PATCH] RecentTasks:fix NPE problem to avoid system_server process
+ crash.
+
+It is possible for a task.getBaseIntent() method call to return a null object, so it is necessary to determine whether it is null before calling it
+
+Test: atest
+Bug: 384431818
+Change-Id: Id4d9ad2addba4f0a7f298b6d752b3c4ed14b422a
+
+diff --git a/services/core/java/com/android/server/wm/RecentTasks.java b/services/core/java/com/android/server/wm/RecentTasks.java
+index 3d79f060aee4cafe4b3f700c6c89ff27cf92776c..543ef3adb97f1459d8c67102a03c8fe525c6024f 100644
+--- a/services/core/java/com/android/server/wm/RecentTasks.java
++++ b/services/core/java/com/android/server/wm/RecentTasks.java
+@@ -1516,9 +1516,9 @@ class RecentTasks {
+             boolean skipExcludedCheck) {
+         if (!skipExcludedCheck) {
+             // Keep the most recent task of home display even if it is excluded from recents.
+-            final boolean isExcludeFromRecents =
+-                    (task.getBaseIntent().getFlags() & FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS)
+-                            == FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS;
++            final boolean isExcludeFromRecents = task.getBaseIntent() != null
++                    && (task.getBaseIntent().getFlags() & FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS)
++                    == FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS;
+             if (isExcludeFromRecents) {
+                 if (DEBUG_RECENTS_TRIM_TASKS) {
+                     Slog.d(TAG,

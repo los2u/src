@@ -1,0 +1,20 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Dan Cartier <nospamdan1@gmail.com>
+Date: Mon, 3 Dec 2018 16:59:59 -0500
+Subject: [PATCH] Settings: Show me more than 4 items in the menus
+
+Change-Id: I883a8dc7567a96f540354ccb0aad69ac7602ce0c
+
+diff --git a/src/com/android/settings/SettingsPreferenceFragment.java b/src/com/android/settings/SettingsPreferenceFragment.java
+index 363d601d0d139b488fa75bfcea8c5bef3fba0a6a..c657011c5c1325cc71a42344e93e7a729f4c0fa6 100644
+--- a/src/com/android/settings/SettingsPreferenceFragment.java
++++ b/src/com/android/settings/SettingsPreferenceFragment.java
+@@ -297,7 +297,7 @@ public abstract class SettingsPreferenceFragment extends InstrumentedPreferenceF
+      * Only override this method if the initial expanded child must be determined at run time.
+      */
+     public int getInitialExpandedChildCount() {
+-        return 0;
++        return Integer.MAX_VALUE;
+     }
+ 
+     /**

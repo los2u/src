@@ -1,0 +1,70 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: aswin7469 <aswinas@pixysos.com>
+Date: Sun, 29 Oct 2023 14:41:34 +0100
+Subject: [PATCH] Settings: Pull navigation mode settings out
+
+* matches Pixel Stock
+
+Squashed:
+
+    From: SuperDroidBond <superdroidbond@yahoo.com>
+    Date: Thu, 9 Jul 2020 00:29:11 +0530
+    Subject: Settings: Separate System Navigation Pref from AOSP Gestures
+
+    Change-Id: Ib1d524644966601a5e8f9528de7cf6b7d0be2085
+    Signed-off-by: SuperDroidBond <superdroidbond@yahoo.com>
+
+[neobuddy89: Fix indentation and add back keywords.]
+
+Signed-off-by: aswin7469 <aswinas@pixysos.com>
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+
+diff --git a/res/drawable/ic_hand_gesture.xml b/res/drawable/ic_hand_gesture.xml
+new file mode 100644
+index 0000000000000000000000000000000000000000..2fddba1737513ae481a56d4c2ba2210b4b5ff75f
+--- /dev/null
++++ b/res/drawable/ic_hand_gesture.xml
+@@ -0,0 +1,4 @@
++<?xml version="1.0" encoding="utf-8"?>
++<vector xmlns:android="http://schemas.android.com/apk/res/android" android:tint="?android:attr/colorControlNormal" android:height="24dp" android:width="24dp" android:viewportWidth="24" android:viewportHeight="24">
++    <path android:fillColor="#ffffffff" android:pathData="M19.5,23.5 L18.35,21.15 16,20 18.35,18.875 19.5,16.5 20.625,18.875 23,20 20.625,21.15ZM14,14.5Q14,14.5 14,14.5Q14,14.5 14,14.5Q14,14.5 14,14.5Q14,14.5 14,14.5Q14,14.5 14,14.5Q14,14.5 14,14.5Q14,14.5 14,14.5Q14,14.5 14,14.5Q14,14.5 14,14.5Q14,14.5 14,14.5Q14,14.5 14,14.5Q14,14.5 14,14.5Q14,14.5 14,14.5Q14,14.5 14,14.5Q14,14.5 14,14.5Q14,14.5 14,14.5Q14,14.5 14,14.5Q14,14.5 14,14.5Q14,14.5 14,14.5Q14,14.5 14,14.5Q14,14.5 14,14.5Q14,14.5 14,14.5Q14,14.5 14,14.5Q14,14.5 14,14.5Q14,14.5 14,14.5Q14,14.5 14,14.5ZM11.45,24H14V22H11.45Q11.025,22 10.525,21.837Q10.025,21.675 9.75,21.4L3.9,15.3L4.4,14.8L10,17.65V4.8Q10,4.575 10.137,4.437Q10.275,4.3 10.5,4.3Q10.725,4.3 10.863,4.437Q11,4.575 11,4.8V12H13V2.5Q13,2.275 13.137,2.137Q13.275,2 13.5,2Q13.725,2 13.863,2.137Q14,2.275 14,2.5V12H16V3.4Q16,3.2 16.138,3.05Q16.275,2.9 16.5,2.9Q16.725,2.9 16.863,3.05Q17,3.2 17,3.4V12H19V6.15Q19,5.925 19.138,5.787Q19.275,5.65 19.5,5.65Q19.725,5.65 19.863,5.787Q20,5.925 20,6.15V14.5H22V6.15Q22,5.1 21.275,4.375Q20.55,3.65 19.5,3.65Q19.375,3.65 19.25,3.65Q19.125,3.65 19,3.7V3.4Q19,2.375 18.275,1.637Q17.55,0.9 16.5,0.9Q16.225,0.9 16,0.937Q15.775,0.975 15.55,1.1Q15.2,0.6 14.675,0.3Q14.15,0 13.5,0Q12.625,0 11.812,0.55Q11,1.1 11,2.35Q10.875,2.3 10.75,2.3Q10.625,2.3 10.5,2.3Q9.45,2.3 8.725,3.025Q8,3.75 8,4.8V14.4L5.35,13.05Q4.775,12.775 4.163,12.85Q3.55,12.925 3.05,13.35L1,15.15L8.3,22.75Q8.875,23.35 9.75,23.675Q10.625,24 11.45,24ZM4,8.5 L2.95,6.3 0.75,5.25 2.95,4.2 4,2 5.05,4.2 7.25,5.35 5.05,6.3Z"/>
++</vector>
+diff --git a/res/xml/gestures.xml b/res/xml/gestures.xml
+index 21fbbae5a527c695f99bc8a988cd733da302fccf..ce2aeeb202bb06a959be4c569bd8f2e3e6ffaeac 100644
+--- a/res/xml/gestures.xml
++++ b/res/xml/gestures.xml
+@@ -54,12 +54,12 @@
+         settings:searchable="false"
+         settings:controller="com.android.settings.gestures.DoubleTwistPreferenceController" />
+ 
+-    <Preference
++    <!--Preference
+         android:key="gesture_system_navigation_input_summary"
+         android:title="@string/system_navigation_title"
+         android:fragment="com.android.settings.gestures.SystemNavigationGestureSettings"
+         settings:controller="com.android.settings.gestures.SystemNavigationPreferenceController"
+-        settings:keywords="@string/keywords_system_navigation" />
++        settings:keywords="@string/keywords_system_navigation" />-->
+ 
+     <Preference
+         android:key="gesture_one_handed"
+diff --git a/res/xml/system_dashboard_fragment.xml b/res/xml/system_dashboard_fragment.xml
+index 83cdf64fc004fabf1268c80e6b41781bc46ec136..ba7f31d7c8973eb6f3161c504e6c90985238c8ef 100644
+--- a/res/xml/system_dashboard_fragment.xml
++++ b/res/xml/system_dashboard_fragment.xml
+@@ -46,6 +46,15 @@
+         android:fragment="com.android.settings.inputmethod.TouchpadAndMouseSettings"
+         settings:controller="com.android.settings.inputmethod.TouchpadAndMouseSettingsController"/>
+ 
++    <Preference
++        android:icon="@drawable/ic_hand_gesture"
++        android:key="gesture_system_navigation_input_summary"
++        android:title="@string/system_navigation_title"
++        android:order="-253"
++        android:fragment="com.android.settings.gestures.SystemNavigationGestureSettings"
++        settings:controller="com.android.settings.gestures.SystemNavigationPreferenceController"
++        settings:keywords="@string/keywords_system_navigation" />
++
+     <Preference
+         android:key="gesture_settings"
+         android:title="@string/gesture_preference_title"

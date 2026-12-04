@@ -1,0 +1,65 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: rmp22 <195054967+rmp22@users.noreply.github.com>
+Date: Mon, 18 Aug 2025 16:48:59 +0800
+Subject: [PATCH] Launcher3: Removing overview vibration haptics
+
+animating and vibrating at the same time is heavy
+
+Change-Id: I921265e16df58841b7e8d8ac643336179d421ad7
+Signed-off-by: rmp22 <195054967+rmp22@users.noreply.github.com>
+
+diff --git a/quickstep/src/com/android/launcher3/uioverrides/touchcontrollers/TaskViewTouchController.java b/quickstep/src/com/android/launcher3/uioverrides/touchcontrollers/TaskViewTouchController.java
+index 202276e1e95ebf79a693d581d7b531f05d880748..b9b90c1d719586c56b2d2edefaaa690eea38318e 100644
+--- a/quickstep/src/com/android/launcher3/uioverrides/touchcontrollers/TaskViewTouchController.java
++++ b/quickstep/src/com/android/launcher3/uioverrides/touchcontrollers/TaskViewTouchController.java
+@@ -39,7 +39,6 @@ import com.android.launcher3.touch.SingleAxisSwipeDetector;
+ import com.android.launcher3.util.DisplayController;
+ import com.android.launcher3.util.FlingBlockCheck;
+ import com.android.launcher3.util.TouchController;
+-import com.android.launcher3.util.VibratorWrapper;
+ import com.android.launcher3.views.BaseDragLayer;
+ import com.android.quickstep.orientation.RecentsPagedOrientationHandler;
+ import com.android.quickstep.util.VibrationConstants;
+@@ -374,8 +373,6 @@ public abstract class TaskViewTouchController<CONTAINER extends Context & Recent
+         mCurrentAnimation.startWithVelocity(mContainer, goingToEnd, Math.abs(velocity),
+                 mEndDisplacement, animationDuration);
+         if (goingUp && goingToEnd && !mIsDismissHapticRunning) {
+-            VibratorWrapper.INSTANCE.get(mContainer).vibrate(TASK_DISMISS_VIBRATION_PRIMITIVE,
+-                    TASK_DISMISS_VIBRATION_PRIMITIVE_SCALE, TASK_DISMISS_VIBRATION_FALLBACK);
+             mIsDismissHapticRunning = true;
+         }
+ 
+diff --git a/quickstep/src/com/android/quickstep/views/RecentsView.java b/quickstep/src/com/android/quickstep/views/RecentsView.java
+index 3bb7faf82377f28bfe6df4af6efee0124e605522..93c151ca30089ab348d22069e60c201a41fab4e4 100644
+--- a/quickstep/src/com/android/quickstep/views/RecentsView.java
++++ b/quickstep/src/com/android/quickstep/views/RecentsView.java
+@@ -179,7 +179,6 @@ import com.android.launcher3.util.SplitConfigurationOptions.StagePosition;
+ import com.android.launcher3.util.Themes;
+ import com.android.launcher3.util.TraceHelper;
+ import com.android.launcher3.util.TranslateEdgeEffect;
+-import com.android.launcher3.util.VibratorWrapper;
+ import com.android.launcher3.util.ViewPool;
+ import com.android.quickstep.BaseContainerInterface;
+ import com.android.quickstep.GestureState;
+@@ -1757,21 +1756,10 @@ public abstract class RecentsView<
+ 
+     @Override
+     protected void onEdgeAbsorbingScroll() {
+-        vibrateForScroll();
+     }
+ 
+     @Override
+     protected void onScrollOverPageChanged() {
+-        vibrateForScroll();
+-    }
+-
+-    private void vibrateForScroll() {
+-        long now = SystemClock.uptimeMillis();
+-        if (now - mScrollLastHapticTimestamp > mScrollHapticMinGapMillis) {
+-            mScrollLastHapticTimestamp = now;
+-            VibratorWrapper.INSTANCE.get(mContext).vibrate(SCROLL_VIBRATION_PRIMITIVE,
+-                    SCROLL_VIBRATION_PRIMITIVE_SCALE, SCROLL_VIBRATION_FALLBACK);
+-        }
+     }
+ 
+     @Override

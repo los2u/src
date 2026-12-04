@@ -1,0 +1,38 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: lijilou <lijilou@xiaomi.corp-partner.google.com>
+Date: Mon, 16 Dec 2024 15:31:52 +0800
+Subject: [PATCH] PowerStatsLogger: ensure the opend stream is closed when
+ IOException happen.
+
+Bug: none
+Flag: EXEMPT minor optimization
+Google: 3412242
+Change-Id: Ic035870b886ac13a6c8c38ad484eec2840cc3165
+
+diff --git a/services/core/java/com/android/server/powerstats/PowerStatsLogger.java b/services/core/java/com/android/server/powerstats/PowerStatsLogger.java
+index e80a86d73f90b3d4f90542e86a68326a0e515b21..4fd026a6dc52bedec42eea4847beae57d7c71d59 100644
+--- a/services/core/java/com/android/server/powerstats/PowerStatsLogger.java
++++ b/services/core/java/com/android/server/powerstats/PowerStatsLogger.java
+@@ -285,14 +285,20 @@ public final class PowerStatsLogger extends Handler {
+     }
+ 
+     private void updateCacheFile(String cacheFilename, byte[] data) {
++        AtomicFile atomicCachedFile = null;
++        FileOutputStream fos = null;
+         try {
+-            final AtomicFile atomicCachedFile =
++            atomicCachedFile =
+                     new AtomicFile(new File(mDataStoragePath, cacheFilename));
+-            final FileOutputStream fos = atomicCachedFile.startWrite();
++            fos = atomicCachedFile.startWrite();
+             fos.write(data);
+             atomicCachedFile.finishWrite(fos);
+         } catch (IOException e) {
+             Slog.e(TAG, "Failed to write current data to cached file", e);
++            if (fos != null) {
++                atomicCachedFile.failWrite(fos);
++            }
++            return;
+         }
+     }
+ 

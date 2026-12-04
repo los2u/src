@@ -1,0 +1,51 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Danny Lin <danny@kdrag0n.dev>
+Date: Tue, 5 Oct 2021 21:02:42 -0700
+Subject: [PATCH] ColorStateList: Switch to ZCAM for lightness modulation
+
+Our ThemeOverlayController implementation is overlaying all modulated
+surface colors that are in the framework, but we can't do that for
+android:lStar usage in third-party apps or SettingsLib switch tracks.
+
+The current CAM16-based implementation *usually* works fine, but
+Google's gamut mapping algorithm causes noticeable hue shifting in
+extreme light/dark shades (e.g. L* = 98 and 5), CAM16's hue linearity
+issues notwithstanding. It also appears to be reducing chroma more than
+expected at L* 98, particularly for red hues.
+
+To improve modulated color quality, switch to the same color appearance
+and gamut mapping algorithm used in our Monet theme engine
+(ThemeOverlayController): ZCAM. This relies on our new pure Java
+implementation of ZCAM in the framework.
+
+Change-Id: Id4d1a2d5340a70092181f93e1abc4bb6e993496e
+
+diff --git a/core/java/android/content/res/ColorStateList.java b/core/java/android/content/res/ColorStateList.java
+index 0a264e34b94a119d6123caefcedc8b1da13bf0e7..a6d7d9e1ce38837fa7caf6c59843d010e16f8f7d 100644
+--- a/core/java/android/content/res/ColorStateList.java
++++ b/core/java/android/content/res/ColorStateList.java
+@@ -38,8 +38,10 @@ import android.util.proto.ProtoOutputStream;
+ import android.util.proto.ProtoUtils;
+ 
+ import com.android.internal.R;
+-import com.android.internal.graphics.ColorUtils;
+-import com.android.internal.graphics.cam.Cam;
++import com.android.internal.graphics.color.CieLab;
++import com.android.internal.graphics.color.CieXyzAbs;
++import com.android.internal.graphics.color.Zcam;
++import com.android.internal.graphics.color.ZcamGamut;
+ import com.android.internal.util.ArrayUtils;
+ import com.android.internal.util.GrowingArrayUtils;
+ 
+@@ -563,8 +565,9 @@ public class ColorStateList extends ComplexColor implements Parcelable {
+         final int alpha = MathUtils.constrain((int) (baseAlpha * alphaMod + 0.5f), 0, 255);
+ 
+         if (validLStar) {
+-            final Cam baseCam = ColorUtils.colorToCAM(baseColor);
+-            baseColor = ColorUtils.CAMToColor(baseCam.getHue(), baseCam.getChroma(), lStar);
++            final Zcam baseZcam = new Zcam(new CieXyzAbs(baseColor));
++            baseZcam.lightness = CieLab.lToZcamJz(lStar);
++            baseColor = ZcamGamut.clipToRgb8(baseZcam);
+         }
+ 
+         return (baseColor & 0xFFFFFF) | (alpha << 24);

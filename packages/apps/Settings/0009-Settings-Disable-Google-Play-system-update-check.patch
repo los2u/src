@@ -1,0 +1,19 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ezio84 <brabus84@gmail.com>
+Date: Sun, 29 Dec 2019 08:54:58 +0100
+Subject: [PATCH] Settings: Disable Google Play system update check
+
+
+diff --git a/src/com/android/settings/deviceinfo/firmwareversion/MainlineModuleVersionPreferenceController.java b/src/com/android/settings/deviceinfo/firmwareversion/MainlineModuleVersionPreferenceController.java
+index b65497f6808f7c6dc6774496c9127fdc7feea5de..0bf18f9daa5c31e220968438e990fc074e353d2d 100644
+--- a/src/com/android/settings/deviceinfo/firmwareversion/MainlineModuleVersionPreferenceController.java
++++ b/src/com/android/settings/deviceinfo/firmwareversion/MainlineModuleVersionPreferenceController.java
+@@ -71,7 +71,7 @@ public class MainlineModuleVersionPreferenceController extends BasePreferenceCon
+ 
+     @Override
+     public int getAvailabilityStatus() {
+-        return !TextUtils.isEmpty(mModuleVersion) ? AVAILABLE : UNSUPPORTED_ON_DEVICE;
++        return UNSUPPORTED_ON_DEVICE;
+     }
+ 
+     private void initModules() {

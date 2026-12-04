@@ -1,0 +1,24 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Amit Shekhar <ashekhar@qualcomm.corp-partner.google.com>
+Date: Fri, 30 Sep 2022 09:54:54 -0700
+Subject: [PATCH] CCodecConfig: Fix temporal-layering to schema conversion
+
+Currently temporal-layering to schema conversion misses execution of
+last 'else-if' block. This leads to the bug where layercount will not be
+converted. Fix last block execution by removing condition check.
+
+Change-Id: I432cb810892fb221b0a50f7a16c1c2d1aef677f2
+
+diff --git a/media/codec2/sfplugin/CCodecConfig.cpp b/media/codec2/sfplugin/CCodecConfig.cpp
+index 897a696f7f6773f010993f80f480a0bd4688ee25..db0b9009219b78c77ce99064e9652184a5a5f25c 100644
+--- a/media/codec2/sfplugin/CCodecConfig.cpp
++++ b/media/codec2/sfplugin/CCodecConfig.cpp
+@@ -1483,7 +1483,7 @@ sp<AMessage> CCodecConfig::getFormatForDomain(
+                             "android.generic.%u+%u",
+                             layering->m.layerCount - layering->m.bLayerCount,
+                             layering->m.bLayerCount));
+-                } else if (layering->m.bLayerCount) {
++                } else {
+                     msg->setString(KEY_TEMPORAL_LAYERING, AStringPrintf(
+                             "android.generic.%u", layering->m.layerCount));
+                 }

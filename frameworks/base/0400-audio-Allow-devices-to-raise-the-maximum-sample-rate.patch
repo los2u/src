@@ -1,0 +1,22 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: cLick1338 <cLick1338@users.noreply.github.com>
+Date: Sun, 18 Oct 2026 18:59:27 +0300
+Subject: [PATCH] audio: Allow devices to raise the maximum sample rate
+
+Change-Id: I2c703e4408494fcaa7260e6bb7b86853df1f69b8
+
+diff --git a/core/jni/android_media_AudioSystem.cpp b/core/jni/android_media_AudioSystem.cpp
+index 3d4036b5e8b50cd3c6cdc2b54b595e3d4515d187..b857db8d630d85ac982625f7cf3c84db41c1712e 100644
+--- a/core/jni/android_media_AudioSystem.cpp
++++ b/core/jni/android_media_AudioSystem.cpp
+@@ -2729,7 +2729,9 @@ static jint android_media_AudioSystem_getMaxChannelCount(JNIEnv *env, jobject th
+ }
+ 
+ static jint android_media_AudioSystem_getMaxSampleRate(JNIEnv *env, jobject thiz) {
+-    return SAMPLE_RATE_HZ_MAX;
++    // Allow direct PCM above the mixer limit on devices that support it.
++    return base::GetIntProperty<jint>(
++            "ro.audio.max_sample_rate", SAMPLE_RATE_HZ_MAX, SAMPLE_RATE_HZ_MAX, 384000);
+ }
+ 
+ static jint android_media_AudioSystem_getMinSampleRate(JNIEnv *env, jobject thiz) {

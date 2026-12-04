@@ -1,0 +1,25 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: someone5678 <59456192+someone5678@users.noreply.github.com>
+Date: Sat, 28 Dec 2024 20:37:31 +0900
+Subject: [PATCH] SystemUI: Disable DebugLogger for release build
+
+Change-Id: I4175e5bc550eded51be1f3608dfa233d576570ef
+
+diff --git a/packages/SystemUI/src-debug/com/android/systemui/log/DebugLogger.kt b/packages/SystemUI/src-debug/com/android/systemui/log/DebugLogger.kt
+index 8d1de0e65da546f0a5640e897471e23c0dee7f6d..a4330ba998a0f274a71e5c19d5ea6983545e0342 100644
+--- a/packages/SystemUI/src-debug/com/android/systemui/log/DebugLogger.kt
++++ b/packages/SystemUI/src-debug/com/android/systemui/log/DebugLogger.kt
+@@ -71,12 +71,6 @@ object DebugLogger {
+         error: Throwable? = null,
+         message: () -> String,
+     ) {
+-        if (enabled) {
+-            if (error == null) {
+-                Log.println(priority, tag, message())
+-            } else {
+-                Log.printlns(LOG_ID_MAIN, priority, tag, message(), error)
+-            }
+-        }
++        // no-op.
+     }
+ }

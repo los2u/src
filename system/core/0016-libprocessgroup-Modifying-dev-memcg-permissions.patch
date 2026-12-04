@@ -1,0 +1,27 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Karthik Gopalan <gkarth@codeaurora.org>
+Date: Tue, 3 Dec 2019 18:54:38 +0530
+Subject: [PATCH] libprocessgroup: Modifying /dev/memcg permissions
+
+Modifying /dev/memcg permissions to align to
+the child-nodes.
+
+CRs-Fixed: 2576458
+
+Change-Id: Ib6ba063ad3fb5d4052dff341c1f2e3bf3a35df5d
+
+diff --git a/libprocessgroup/profiles/cgroups.json b/libprocessgroup/profiles/cgroups.json
+index 3e4393df2078c8cd08a50de48a8555f5320f83e9..7a10b2d25df5149371d48c2eebb996dcf5d8cefd 100644
+--- a/libprocessgroup/profiles/cgroups.json
++++ b/libprocessgroup/profiles/cgroups.json
+@@ -24,8 +24,8 @@
+     {
+       "Controller": "memory",
+       "Path": "/dev/memcg",
+-      "Mode": "0700",
+-      "UID": "root",
++      "Mode": "0755",
++      "UID": "system",
+       "GID": "system",
+       "Optional": true
+     }

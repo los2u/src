@@ -1,0 +1,46 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: rmp22 <195054967+rmp22@users.noreply.github.com>
+Date: Tue, 15 Apr 2025 06:46:38 +0800
+Subject: [PATCH] RecentsView: fix crash caused by null first floating tastview
+
+issue: https://github.com/AxionAOSP/issue_tracker/issues/17
+
+--------- beginning of crash
+04-15 06:23:28.168  7153  7153 E AndroidRuntime: FATAL EXCEPTION: main
+04-15 06:23:28.168  7153  7153 E AndroidRuntime: Process: com.android.launcher3, PID: 7153
+04-15 06:23:28.168  7153  7153 E AndroidRuntime: java.lang.NullPointerException: Attempt to invoke virtual method 'void com.android.quickstep.views.FloatingTaskView.getBoundsOnScreen(android.graphics.Rect)' on a null object reference
+04-15 06:23:28.168  7153  7153 E AndroidRuntime: 	at com.android.quickstep.views.RecentsView.confirmSplitSelect(RecentsView.java:5437)
+04-15 06:23:28.168  7153  7153 E AndroidRuntime: 	at com.android.quickstep.views.TaskView.confirmSecondSplitSelectApp(TaskView.kt:1281)
+04-15 06:23:28.168  7153  7153 E AndroidRuntime: 	at com.android.quickstep.views.TaskView.onClick(TaskView.kt:1020)
+04-15 06:23:28.168  7153  7153 E AndroidRuntime: 	at com.android.quickstep.views.TaskView.access$onClick(TaskView.kt:95)
+04-15 06:23:28.168  7153  7153 E AndroidRuntime: 	at com.android.quickstep.views.TaskView$1.onClick(TaskView.kt:491)
+04-15 06:23:28.168  7153  7153 E AndroidRuntime: 	at android.view.View.performClick(View.java:8081)
+04-15 06:23:28.168  7153  7153 E AndroidRuntime: 	at android.view.View.performClickInternal(View.java:8058)
+04-15 06:23:28.168  7153  7153 E AndroidRuntime: 	at android.view.View.-$$Nest$mperformClickInternal(Unknown Source:0)
+04-15 06:23:28.168  7153  7153 E AndroidRuntime: 	at android.view.View$PerformClick.run(View.java:31522)
+04-15 06:23:28.168  7153  7153 E AndroidRuntime: 	at android.os.Handler.handleCallback(Handler.java:991)
+04-15 06:23:28.168  7153  7153 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:102)
+04-15 06:23:28.168  7153  7153 E AndroidRuntime: 	at android.os.Looper.loopOnce(Looper.java:232)
+04-15 06:23:28.168  7153  7153 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:317)
+04-15 06:23:28.168  7153  7153 E AndroidRuntime: 	at android.app.ActivityThread.main(ActivityThread.java:8934)
+04-15 06:23:28.168  7153  7153 E AndroidRuntime: 	at java.lang.reflect.Method.invoke(Native Method)
+04-15 06:23:28.168  7153  7153 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:591)
+04-15 06:23:28.168  7153  7153 E AndroidRuntime: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:911)
+
+Change-Id: Ieee6cfabd3a685ac4fbc125cfe3aebffbd7cdd29
+Signed-off-by: rmp22 <195054967+rmp22@users.noreply.github.com>
+
+diff --git a/quickstep/src/com/android/quickstep/views/RecentsView.java b/quickstep/src/com/android/quickstep/views/RecentsView.java
+index 4811f76adcf3ad0e6d148bd2467fbc9ab16f1853..3bb7faf82377f28bfe6df4af6efee0124e605522 100644
+--- a/quickstep/src/com/android/quickstep/views/RecentsView.java
++++ b/quickstep/src/com/android/quickstep/views/RecentsView.java
+@@ -5367,6 +5367,9 @@ public abstract class RecentsView<
+                 .addScrimBehindAnim(pendingAnimation, mContainer, getContext());
+         FloatingTaskView firstFloatingTaskView =
+                 mSplitSelectStateController.getFirstFloatingTaskView();
++        if (firstFloatingTaskView == null) {
++            return false;
++        }
+         firstFloatingTaskView.getBoundsOnScreen(firstTaskStartingBounds);
+         firstFloatingTaskView.addConfirmAnimation(pendingAnimation,
+                 new RectF(firstTaskStartingBounds), firstTaskEndingBounds,

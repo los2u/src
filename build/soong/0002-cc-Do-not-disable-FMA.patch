@@ -1,0 +1,21 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: John Galt <johngaltfirstrun@gmail.com>
+Date: Sat, 10 Feb 2024 22:10:43 +0800
+Subject: [PATCH] cc: Do not disable FMA
+
+Unsafe FMA is entirely contained to fast, not default on
+
+diff --git a/cc/config/global.go b/cc/config/global.go
+index b19682d2ad2b94cdb0bafcff49b7e70897b5a138..df1a8bbd834622a51cf642ac8a42c20148d3855b 100644
+--- a/cc/config/global.go
++++ b/cc/config/global.go
+@@ -124,9 +124,6 @@ var (
+ 		// color codes if it is not running in a terminal.
+ 		"-fcolor-diagnostics",
+ 
+-		// Turn off FMA which got enabled by default in clang-r445002 (http://b/218805949)
+-		"-ffp-contract=off",
+-
+ 		// Google C++ style does not allow exceptions, turn them off by default.
+ 		"-fno-exceptions",
+ 

@@ -1,0 +1,28 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: arter97 <qkrwngud825@gmail.com>
+Date: Tue, 7 Apr 2015 18:46:33 +0900
+Subject: [PATCH] aapt: Default to 0 compression ratio
+
+Modern devices now has a blazing fast NAND that storage speed is not the bottle-neck when it comes to reading apks.
+
+So use 0 compression ratio for improving speed and memory usage.
+
+Change-Id: I20820ed514eddb02164df5d65e870a80f9332172
+Signed-off-by: arter97 <qkrwngud825@gmail.com>
+Signed-off-by: Anushek Prasal <anushekprasal@gmail.com>
+
+diff --git a/tools/aapt/Main.cpp b/tools/aapt/Main.cpp
+index 66a05101c2a14895e6af5572e8729f5a6cffc1f0..86d72499514d1bacb4bf6b41e73c16a326744d24 100644
+--- a/tools/aapt/Main.cpp
++++ b/tools/aapt/Main.cpp
+@@ -281,8 +281,8 @@ int main(int argc, char* const argv[])
+     int result = 1;    // pessimistically assume an error.
+     int tolerance = 0;
+ 
+-    /* default to compression */
+-    bundle.setCompressionMethod(ZipEntry::kCompressDeflated);
++    /* default to 0 compression */
++    bundle.setCompressionMethod(ZipEntry::kCompressStored);
+ 
+     if (argc < 2) {
+         wantUsage = true;

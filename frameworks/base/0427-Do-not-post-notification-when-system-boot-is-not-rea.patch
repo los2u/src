@@ -1,0 +1,49 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: lijilou <lijilou@xiaomi.corp-partner.google.com>
+Date: Fri, 24 Jan 2025 14:23:41 +0800
+Subject: [PATCH] Do not post notification when system boot is not ready.
+
+When the system boot is not ready,receive update port add message from the AIDL/HIDL, but the system_server boot is not ready, so the notification service may not publish.
+
+Test: monkey test
+Flag: EXEMPT bugfix
+Bug: 391982620
+Google: 3464559
+Change-Id: I22f96286f5440b07dbf5470643bd69b6fe878a4f
+
+diff --git a/services/usb/java/com/android/server/usb/UsbPortManager.java b/services/usb/java/com/android/server/usb/UsbPortManager.java
+index 55a89239b8642daec56e6dd81517be3686041b83..86468b0cf82130d2b4a04bc06d982e37ad941b16 100644
+--- a/services/usb/java/com/android/server/usb/UsbPortManager.java
++++ b/services/usb/java/com/android/server/usb/UsbPortManager.java
+@@ -200,7 +200,11 @@ public class UsbPortManager implements IBinder.DeathRecipient {
+         mHandler.sendEmptyMessage(MSG_SYSTEM_READY);
+     }
+ 
+-    private void updateContaminantNotification() {
++    private void updateContaminantNotificationLocked() {
++        if (mNotificationManager == null) {
++            return;
++        }
++
+         PortInfo currentPortInfo = null;
+         Resources r = mContext.getResources();
+         int contaminantStatus = UsbPortStatus.CONTAMINANT_DETECTION_NOT_DETECTED;
+@@ -1171,7 +1175,7 @@ public class UsbPortManager implements IBinder.DeathRecipient {
+     private void handlePortLocked(PortInfo portInfo, IndentingPrintWriter pw) {
+         sendPortChangedBroadcastLocked(portInfo);
+         logToStatsd(portInfo, pw);
+-        updateContaminantNotification();
++        updateContaminantNotificationLocked();
+     }
+ 
+     private void handlePortAddedLocked(PortInfo portInfo, IndentingPrintWriter pw) {
+@@ -1433,6 +1437,9 @@ public class UsbPortManager implements IBinder.DeathRecipient {
+                 case MSG_SYSTEM_READY: {
+                     mNotificationManager = (NotificationManager)
+                             mContext.getSystemService(Context.NOTIFICATION_SERVICE);
++                    synchronized (mLock) {
++                        updateContaminantNotificationLocked();
++                    }
+                     break;
+                 }
+             }

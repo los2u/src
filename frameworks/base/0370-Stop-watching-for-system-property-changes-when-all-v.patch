@@ -1,0 +1,37 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: lijilou <lijilou@xiaomi.corp-partner.google.com>
+Date: Mon, 21 Apr 2025 15:36:18 +0800
+Subject: [PATCH] Stop watching for system property changes when all view is
+ removed.
+
+Bug: none
+Flag: EXEMPT minor optimization
+Change-Id: I2761cb9e6126240386c2dc24e8886d59b6fa0891
+
+diff --git a/core/java/android/view/WindowManagerGlobal.java b/core/java/android/view/WindowManagerGlobal.java
+index f50ea9106a6147970f560b3c5a1d4918d1146fa8..19019674f9096f903c52ca4e601309fb400eda74 100644
+--- a/core/java/android/view/WindowManagerGlobal.java
++++ b/core/java/android/view/WindowManagerGlobal.java
+@@ -562,7 +562,7 @@ public final class WindowManagerGlobal {
+     }
+ 
+     void doRemoveView(ViewRootImpl root) {
+-        boolean allViewsRemoved;
++        final boolean allViewsRemoved;
+         synchronized (mLock) {
+             final int index = mRoots.indexOf(root);
+             if (index >= 0) {
+@@ -572,6 +572,13 @@ public final class WindowManagerGlobal {
+                 mDyingViews.remove(view);
+             }
+             allViewsRemoved = mRoots.isEmpty();
++
++            // If we don't have any views anymore in our process, stop watching
++            // for system property changes.
++            if (allViewsRemoved && mSystemPropertyUpdater != null) {
++                SystemProperties.removeChangeCallback(mSystemPropertyUpdater);
++                mSystemPropertyUpdater = null;
++            }
+         }
+ 
+         // If we don't have any views anymore in our process, we no longer need the

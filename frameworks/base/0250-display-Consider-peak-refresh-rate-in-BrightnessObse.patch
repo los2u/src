@@ -1,0 +1,81 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Adithya R <gh0strider.2k18.reborn@gmail.com>
+Date: Tue, 5 Sep 2023 17:03:03 +0530
+Subject: [PATCH] display: Consider peak refresh rate in BrightnessObserver
+
+If the peak refresh rate set by the user is lower than the low/high
+zone refresh set in the device overlay, it switches to 60Hz. This is
+not ideal, as for example, the user may have set the peak refresh rate
+to 90Hz (while the overlay defines 120Hz as the refresh rate in the low
+brightness zone), but at low brightness the display enters 60Hz instead
+of staying at 90Hz, leading to poor UX.
+
+Use the minimum of the user-set peak brightness and the predefined
+refresh rate of the brightness zone to avoid this behaviour.
+
+Change-Id: Ia69fd5e8221bedb05b958d1eedebb4823ad4a9b7
+
+diff --git a/services/core/java/com/android/server/display/mode/DisplayModeDirector.java b/services/core/java/com/android/server/display/mode/DisplayModeDirector.java
+index 8423e19117640b4eac2da11bedff49d9b08938b8..8e4d9c6f3782b11c2330add754d35bb0335bc3c2 100644
+--- a/services/core/java/com/android/server/display/mode/DisplayModeDirector.java
++++ b/services/core/java/com/android/server/display/mode/DisplayModeDirector.java
+@@ -1817,6 +1817,7 @@ public class DisplayModeDirector {
+         @Nullable
+         private SparseArray<RefreshRateRange> mHighZoneRefreshRateForThermals;
+         private int mRefreshRateInHighZone;
++        private int mPeakRefreshRate;
+ 
+         @Nullable
+         private List<IdleScreenRefreshRateTimeoutLuxThresholdPoint>
+@@ -2092,10 +2093,16 @@ public class DisplayModeDirector {
+         @VisibleForTesting
+         public void onRefreshRateSettingChangedLocked(float min, float max) {
+             boolean changeable = (max - min > 1f && max > 60f);
+-            if (mRefreshRateChangeable != changeable) {
++            int peakRefreshRate = Math.round(Math.max(min, max));
++            if (mRefreshRateChangeable != changeable || mPeakRefreshRate != peakRefreshRate) {
+                 mRefreshRateChangeable = changeable;
+-                updateSensorStatus();
+-                if (!changeable) {
++                mPeakRefreshRate = peakRefreshRate;
++                if (changeable) {
++                    synchronized (mLock) {
++                        onBrightnessChangedLocked();
++                    }
++                } else {
++                    updateSensorStatus();
+                     removeFlickerRefreshRateVotes();
+                 }
+             }
+@@ -2443,6 +2450,7 @@ public class DisplayModeDirector {
+                 return;
+             }
+ 
++            int refreshRateInLowZone = Math.min(mPeakRefreshRate, mRefreshRateInLowZone);
+             boolean insideLowZone = hasValidLowZone() && isInsideLowZone(mBrightness, mAmbientLux);
+             if (insideLowZone) {
+                 if (hasLowLightVrrConfig()) {
+@@ -2450,7 +2458,7 @@ public class DisplayModeDirector {
+                             .getRefreshRateData().lowLightBlockingZoneSupportedModes);
+                 } else {
+                     refreshRateVote = Vote.forPhysicalRefreshRates(
+-                            mRefreshRateInLowZone, mRefreshRateInLowZone);
++                            refreshRateInLowZone, refreshRateInLowZone);
+                     refreshRateSwitchingVote = Vote.forDisableRefreshRateSwitching();
+                 }
+                 if (mLowZoneRefreshRateForThermals != null) {
+@@ -2464,12 +2472,12 @@ public class DisplayModeDirector {
+                 }
+             }
+ 
++            int refreshRateInHighZone = Math.min(mPeakRefreshRate, mRefreshRateInHighZone);
+             boolean insideHighZone = hasValidHighZone()
+                     && isInsideHighZone(mBrightness, mAmbientLux);
+             if (insideHighZone) {
+                 refreshRateVote =
+-                        Vote.forPhysicalRefreshRates(mRefreshRateInHighZone,
+-                                mRefreshRateInHighZone);
++                        Vote.forPhysicalRefreshRates(refreshRateInHighZone, refreshRateInHighZone);
+                 if (mHighZoneRefreshRateForThermals != null) {
+                     RefreshRateRange range = SkinThermalStatusObserver
+                             .findBestMatchingRefreshRateRange(mThermalStatus,

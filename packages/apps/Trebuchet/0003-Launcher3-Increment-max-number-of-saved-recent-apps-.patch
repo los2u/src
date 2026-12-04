@@ -1,0 +1,27 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Sourajit Karmakar <sourajitk@statixos.com>
+Date: Wed, 12 Jul 2023 06:12:35 +0800
+Subject: [PATCH] Launcher3: Increment max number of saved recent apps
+ thumbnails
+
+Limiting this to 3 does not make sense since most users keep at least
+6 six apps in their app switcher. Having the thumbnail cached is much
+more convinient and helps the user get contextual information even if
+the app is unloaded from memory.
+
+Change-Id: Ia6476799231ac303044859933538020294598894
+Signed-off-by: minaripenguin <minaripenguin@users.noreply.github.com>
+
+diff --git a/quickstep/res/values/config.xml b/quickstep/res/values/config.xml
+index f415673e0f5ad5c7bd466b26bb2daff5d39fd554..9b1bd0ee40021042ee0a7a92f55ddc920154eda8 100644
+--- a/quickstep/res/values/config.xml
++++ b/quickstep/res/values/config.xml
+@@ -39,7 +39,7 @@
+ 
+     <!-- The number of thumbnails and icons to keep in the cache. The thumbnail cache size also
+          determines how many thumbnails will be fetched in the background. -->
+-    <integer name="recentsThumbnailCacheSize">3</integer>
++    <integer name="recentsThumbnailCacheSize">6</integer>
+     <integer name="recentsIconCacheSize">12</integer>
+     <integer name="recentsScrollHapticMinGapMillis">20</integer>
+ 

@@ -1,0 +1,20 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: minaripenguin <minaripenguin@users.noreply.github.com>
+Date: Wed, 24 Sep 2025 18:24:19 +0800
+Subject: [PATCH] AppStandbyController: Limit auto restricted bucket delay
+
+
+diff --git a/apex/jobscheduler/service/java/com/android/server/usage/AppStandbyController.java b/apex/jobscheduler/service/java/com/android/server/usage/AppStandbyController.java
+index 9871d713178e14a609a3fadb51b5fbcee6fc9635..f4f609cfce5a73ac058a8fbf2bc2b67c66f35937 100644
+--- a/apex/jobscheduler/service/java/com/android/server/usage/AppStandbyController.java
++++ b/apex/jobscheduler/service/java/com/android/server/usage/AppStandbyController.java
+@@ -2671,9 +2671,7 @@ public class AppStandbyController
+ 
+                 final ActivityManager activityManager =
+                         (ActivityManager) mContext.getSystemService(Context.ACTIVITY_SERVICE);
+-                if (activityManager.isLowRamDevice() || ActivityManager.isSmallBatteryDevice()) {
+                     mAutoRestrictedBucketDelayMs = 12 * ONE_HOUR;
+-                }
+             } else if (phase == PHASE_BOOT_COMPLETED) {
+                 // mWellbeingApp needs to be initialized lazily after boot to allow for roles to be
+                 // parsed and the wellbeing role-holder to be assigned

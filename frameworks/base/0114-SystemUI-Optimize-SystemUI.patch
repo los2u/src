@@ -1,0 +1,31 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: minaripenguin <minaripenguin@users.noreply.github.com>
+Date: Mon, 8 Jul 2024 11:03:44 +0800
+Subject: [PATCH] SystemUI: Optimize SystemUI
+
+* Do not shrink resources
+* Ignore R8 optimizations warnings
+minaripenguin <minaripenguin@users.noreply.github.com>
+
+diff --git a/packages/SystemUI/Android.bp b/packages/SystemUI/Android.bp
+index d4fc4ec760561555d25c93facb17c4900b80719a..b10a63c9833559f2437cd1d70d22bfc46221fb0b 100644
+--- a/packages/SystemUI/Android.bp
++++ b/packages/SystemUI/Android.bp
+@@ -938,14 +938,14 @@ systemui_optimized_java_defaults {
+                 enabled: true,
+                 optimize: true,
+                 shrink: true,
+-                shrink_resources: true,
++                shrink_resources: false,
+                 optimized_shrink_resources: true,
+-                ignore_warnings: false,
++                ignore_warnings: true,
+                 proguard_compatibility: false,
+             },
+             conditions_default: {
+                 optimize: {
+-                    ignore_warnings: false,
++                    ignore_warnings: true,
+                     proguard_compatibility: false,
+                 },
+             },

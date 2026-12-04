@@ -1,0 +1,24 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Pranav Vashi <neobuddy89@gmail.com>
+Date: Fri, 22 Jul 2022 12:08:54 +0800
+Subject: [PATCH] bacon: Remove target obj files ones build completes
+
+* Unnecessarily takes up space and clears out only when building clean.
+
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+
+diff --git a/build/tasks/bacon.mk b/build/tasks/bacon.mk
+index 272a4b8efa60ff2f6c3f935bb6567b79df77782d..c06175b9c3fdfb65f5bc3e974a1b54cf5f09a63b 100644
+--- a/build/tasks/bacon.mk
++++ b/build/tasks/bacon.mk
+@@ -21,8 +21,9 @@ LINEAGE_TARGET_PACKAGE := $(PRODUCT_OUT)/lineage-$(LINEAGE_VERSION).zip
+ SHA256 := prebuilts/build-tools/path/$(HOST_PREBUILT_TAG)/sha256sum
+ 
+ $(LINEAGE_TARGET_PACKAGE): $(INTERNAL_OTA_PACKAGE_TARGET)
+-	$(hide) ln -f $(INTERNAL_OTA_PACKAGE_TARGET) $(LINEAGE_TARGET_PACKAGE)
++	$(hide) mv -f $(INTERNAL_OTA_PACKAGE_TARGET) $(LINEAGE_TARGET_PACKAGE)
+ 	$(hide) $(SHA256) $(LINEAGE_TARGET_PACKAGE) | sed "s|$(PRODUCT_OUT)/||" > $(LINEAGE_TARGET_PACKAGE).sha256sum
++	$(hide) rm -rf $(call intermediates-dir-for,PACKAGING,target_files)
+ 	@echo "Package Complete: $(LINEAGE_TARGET_PACKAGE)" >&2
+ 
+ .PHONY: bacon

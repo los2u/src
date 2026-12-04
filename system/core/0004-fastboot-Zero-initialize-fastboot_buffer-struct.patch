@@ -1,0 +1,28 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Luca Weiss <luca.weiss@fairphone.com>
+Date: Thu, 18 Apr 2024 09:47:03 +0800
+Subject: [PATCH] fastboot: Zero-initialize fastboot_buffer struct
+
+The functions load_buf_fd()/load_buf() are not guaranteed to write all
+struct members, e.g. buf->sz doesn't get an assignment in some
+circumstances and as such is used uninitialized in various places, which
+leads to code paths being taken that shouldn't be (e.g. in
+copy_avb_footer).
+
+See https://gitlab.archlinux.org/archlinux/packaging/packages/android-tools/-/issues/4
+
+Change-Id: Ibdeda8fa47b95df46dd69a87e04d0e66734db2fe
+
+diff --git a/fastboot/fastboot.cpp b/fastboot/fastboot.cpp
+index d716b9f2b5f5914fd743bd24080da918801e0205..bfdf01b9688ca3776721f19d52796102fd7a30e6 100644
+--- a/fastboot/fastboot.cpp
++++ b/fastboot/fastboot.cpp
+@@ -1524,7 +1524,7 @@ void do_flash(const char* pname, const char* fname, const bool apply_vbmeta,
+         die("do flash was called without a valid flashing plan");
+     }
+     verbose("Do flash %s %s", pname, fname);
+-    struct fastboot_buffer buf;
++    struct fastboot_buffer buf{};
+ 
+     if (fp->source) {
+         unique_fd fd = fp->source->OpenFile(fname);

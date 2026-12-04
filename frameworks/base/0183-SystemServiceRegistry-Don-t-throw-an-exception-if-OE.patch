@@ -1,0 +1,23 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Scott Warner <Tortel1210@gmail.com>
+Date: Sun, 27 Jan 2019 13:14:12 -0500
+Subject: [PATCH] SystemServiceRegistry: Don't throw an exception if OEM_LOCK
+ is missing
+
+Throwing an exception crashes development settings
+
+Change-Id: Idf76112ce98f1b3002bb68d6ed245fafdc7e1505
+
+diff --git a/core/java/android/app/SystemServiceRegistry.java b/core/java/android/app/SystemServiceRegistry.java
+index d0eece85cf2145498dab16fc4a5e41e6fe3019d5..db29833b7404db62c08793605bf2f9ba2fcbda02 100644
+--- a/core/java/android/app/SystemServiceRegistry.java
++++ b/core/java/android/app/SystemServiceRegistry.java
+@@ -1124,7 +1124,7 @@ public final class SystemServiceRegistry {
+                 new StaticServiceFetcher<OemLockManager>() {
+             @Override
+             public OemLockManager createService() throws ServiceNotFoundException {
+-                IBinder b = ServiceManager.getServiceOrThrow(Context.OEM_LOCK_SERVICE);
++                IBinder b = ServiceManager.getService(Context.OEM_LOCK_SERVICE);
+                 IOemLockService oemLockService = IOemLockService.Stub.asInterface(b);
+                 if (oemLockService != null) {
+                     return new OemLockManager(oemLockService);

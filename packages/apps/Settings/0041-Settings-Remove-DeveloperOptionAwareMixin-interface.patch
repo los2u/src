@@ -1,0 +1,26 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: minaripenguin <minaripenguin@users.noreply.github.com>
+Date: Sat, 7 Jun 2025 23:17:18 +0800
+Subject: [PATCH] Settings: Remove DeveloperOptionAwareMixin interface
+
+* Allows accessing running services activity without enabling developer options
+
+Signed-off-by: minaripenguin <minaripenguin@users.noreply.github.com>
+
+diff --git a/src/com/android/settings/applications/RunningServices.java b/src/com/android/settings/applications/RunningServices.java
+index 4d1c166f904e380819fa9a912257ce2ff2bca4a7..c75fe0698bcbc67e3cb105e6a35e68b405f178fa 100644
+--- a/src/com/android/settings/applications/RunningServices.java
++++ b/src/com/android/settings/applications/RunningServices.java
+@@ -26,11 +26,9 @@ import android.view.ViewGroup;
+ 
+ import com.android.settings.R;
+ import com.android.settings.SettingsPreferenceFragment;
+-import com.android.settings.development.DeveloperOptionAwareMixin;
+ import com.android.settings.widget.LoadingViewController;
+ 
+-public class RunningServices extends SettingsPreferenceFragment implements
+-        DeveloperOptionAwareMixin {
++public class RunningServices extends SettingsPreferenceFragment {
+ 
+     private static final int SHOW_RUNNING_SERVICES = 1;
+     private static final int SHOW_BACKGROUND_PROCESSES = 2;

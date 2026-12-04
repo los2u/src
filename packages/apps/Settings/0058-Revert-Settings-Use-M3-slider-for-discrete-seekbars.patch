@@ -1,0 +1,23 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: fukiame <fukiame@proton.me>
+Date: Mon, 16 Nov 2026 04:35:42 +0700
+Subject: [PATCH] Revert "Settings: Use M3 slider for discrete seekbars"
+
+This reverts commit fc4c34f687779cbd17043207e962ab510c929d58.
+
+diff --git a/res/layout/icon_discrete_slider.xml b/res/layout/icon_discrete_slider.xml
+index e06c94357d5ff436a77b8d5ad945b73846a20495..1319987c740bf0e528287dc17f2d63a05b3d2641 100644
+--- a/res/layout/icon_discrete_slider.xml
++++ b/res/layout/icon_discrete_slider.xml
+@@ -42,9 +42,9 @@
+             android:tintMode="src_in" />
+     </FrameLayout>
+ 
+-    <com.android.settingslib.widget.DiscreteRoundedSeekBar
++    <SeekBar
+         android:id="@*android:id/seekbar"
+-        style="@style/SeekBar.SettingsLib.Discrete"
++        style="@android:style/Widget.Material.SeekBar.Discrete"
+         android:layout_width="0dp"
+         android:layout_height="48dp"
+         android:layout_gravity="center_vertical"

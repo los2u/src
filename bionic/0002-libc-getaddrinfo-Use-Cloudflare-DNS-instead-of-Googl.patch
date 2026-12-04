@@ -1,0 +1,20 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Chirayu Desai <chirayudesai1@gmail.com>
+Date: Sat, 5 Dec 2020 03:11:49 +0530
+Subject: [PATCH] libc: getaddrinfo: Use Cloudflare DNS instead of Google DNS
+
+Change-Id: Ide51c086d2570aa5ecf28868e13f4f1672a4ff8a
+
+diff --git a/libc/dns/net/getaddrinfo.c b/libc/dns/net/getaddrinfo.c
+index d0c11d2b03f2b33ec8ab196dad1fa12c701df1e4..41e159ef7d3903d09c3cde4bfc834c51091fcfde 100644
+--- a/libc/dns/net/getaddrinfo.c
++++ b/libc/dns/net/getaddrinfo.c
+@@ -385,7 +385,7 @@ static int
+ _have_ipv4(unsigned mark, uid_t uid) {
+ 	static const struct sockaddr_in sin_test = {
+ 		.sin_family = AF_INET,
+-		.sin_addr.s_addr = __constant_htonl(0x08080808L)  // 8.8.8.8
++		.sin_addr.s_addr = __constant_htonl(0x01010101L)  // 1.1.1.1
+ 	};
+ 	sockaddr_union addr = { .in = sin_test };
+ 	return _find_src_addr(&addr.generic, NULL, mark, uid) == 1;

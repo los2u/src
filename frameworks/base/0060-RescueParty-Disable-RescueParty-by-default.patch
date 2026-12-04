@@ -1,0 +1,23 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: minaripenguin <minaripenguin@users.noreply.github.com>
+Date: Thu, 11 May 2023 19:44:11 +0800
+Subject: [PATCH] RescueParty: Disable RescueParty by default
+
+* this doesn't go well for poor trees that ships oem apps(camera, audio mods, HBM filters), some oem apps may continuously crash causing rescue party to be triggered
+
+Change-Id: I03e886368ff3975097d1a3dfcd0d89692eafb931
+Signed-off-by: minaripenguin <minaripenguin@users.noreply.github.com>
+
+diff --git a/packages/CrashRecovery/services/platform/java/com/android/server/RescueParty.java b/packages/CrashRecovery/services/platform/java/com/android/server/RescueParty.java
+index 2bb72fb43dff14f1509d483fb9ffbd8449fc390f..d1d90c422bd4a35ce77ac0e91f6bfae84ba53e25 100644
+--- a/packages/CrashRecovery/services/platform/java/com/android/server/RescueParty.java
++++ b/packages/CrashRecovery/services/platform/java/com/android/server/RescueParty.java
+@@ -197,7 +197,7 @@ public class RescueParty {
+         }
+ 
+         // One last-ditch check
+-        if (SystemProperties.getBoolean(PROP_DISABLE_RESCUE, false)) {
++        if (SystemProperties.getBoolean(PROP_DISABLE_RESCUE, true)) {
+             Slog.v(TAG, "Disabled because of manual property");
+             return true;
+         }

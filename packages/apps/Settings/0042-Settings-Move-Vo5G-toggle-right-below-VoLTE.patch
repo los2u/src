@@ -1,0 +1,37 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Adithya R <gh0strider.2k18.reborn@gmail.com>
+Date: Thu, 8 May 2025 14:29:09 +0800
+Subject: [PATCH] Settings: Move Vo5G toggle right below VoLTE
+
+Change-Id: Ibb221a2cfcc131f125968370d419c1567389f468
+
+diff --git a/res/xml/mobile_network_settings.xml b/res/xml/mobile_network_settings.xml
+index a1a2276ee14ff671cf4f14ce31cd2e2b6495c1f7..1b19f83b1e386a646eea63e77384cdbed08dda61 100644
+--- a/res/xml/mobile_network_settings.xml
++++ b/res/xml/mobile_network_settings.xml
+@@ -149,6 +149,12 @@
+             settings:keywords="@string/keywords_enhance_4g_lte"
+             settings:controller="com.android.settings.network.telephony.Enhanced4gAdvancedCallingPreferenceController"/>
+ 
++        <!-- Settings search is handled by NrAdvancedCallingSearchItem. -->
++        <com.android.settings.spa.preference.ComposePreference
++            android:key="nr_advanced_calling"
++            settings:searchable="false"
++            settings:controller="com.android.settings.network.telephony.NrAdvancedCallingPreferenceController"/>
++
+         <SwitchPreferenceCompat
+             android:key="contact_discovery_opt_in"
+             android:title="@string/contact_discovery_opt_in_title"
+@@ -310,12 +316,6 @@
+             android:summary="@string/require_cellular_encryption_summary"
+             settings:controller=
+                 "com.android.settings.network.telephony.NullAlgorithmsPreferenceController"/>
+-
+-        <!-- Settings search is handled by NrAdvancedCallingSearchItem. -->
+-        <com.android.settings.spa.preference.ComposePreference
+-            android:key="nr_advanced_calling"
+-            settings:searchable="false"
+-            settings:controller="com.android.settings.network.telephony.NrAdvancedCallingPreferenceController"/>
+     </PreferenceCategory>
+ 
+     <Preference

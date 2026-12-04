@@ -1,0 +1,50 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: alphime <109449075+alphime@users.noreply.github.com>
+Date: Sat, 24 Aug 2024 00:53:32 +0800
+Subject: [PATCH] SystemUI: Update track title and artist on metadata change
+
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+
+diff --git a/packages/SystemUI/src/com/android/systemui/media/controls/ui/controller/MediaControlPanel.java b/packages/SystemUI/src/com/android/systemui/media/controls/ui/controller/MediaControlPanel.java
+index 55718c00882766af1c304163b7125dd6bb2f3a38..f29313b0ad6841fc87d4f550348b5abda05a80e6 100644
+--- a/packages/SystemUI/src/com/android/systemui/media/controls/ui/controller/MediaControlPanel.java
++++ b/packages/SystemUI/src/com/android/systemui/media/controls/ui/controller/MediaControlPanel.java
+@@ -55,6 +55,7 @@ import android.graphics.drawable.GradientDrawable;
+ import android.graphics.drawable.Icon;
+ import android.graphics.drawable.LayerDrawable;
+ import android.graphics.drawable.TransitionDrawable;
++import android.media.MediaMetadata;
+ import android.media.session.MediaController;
+ import android.media.session.MediaSession;
+ import android.media.session.PlaybackState;
+@@ -569,6 +570,7 @@ public class MediaControlPanel {
+ 
+         if (mToken != null) {
+             mController = new MediaController(mContext, mToken);
++            mController.registerCallback(mCb);
+         } else {
+             mController = null;
+         }
+@@ -1988,5 +1990,22 @@ public class MediaControlPanel {
+                 interactedSubcardRank,
+                 interactedSubcardCardinality);
+     }
++
++    /** 
++      * Here is to solve the problem that the panel title and artist are not syncing in time 
++      * @author alphi-wang-cn
++      */ 
++     private final MediaController.Callback mCb = new MediaController.Callback() { 
++         @Override 
++         public void onMetadataChanged(MediaMetadata metadata) { 
++            if (metadata != null) { 
++                 String title = metadata.getString(MediaMetadata.METADATA_KEY_TITLE); 
++                 String artist = metadata.getString(MediaMetadata.METADATA_KEY_ARTIST); 
++                 mMediaViewHolder.getTitleText().setText(title); 
++                 mMediaViewHolder.getArtistText().setText(artist); 
++                 mMediaViewController.refreshState();        // measure view and refresh the state 
++            }
++         } 
++     };
+ }
+ 

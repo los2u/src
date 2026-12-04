@@ -1,0 +1,235 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: fukiame <fukiame@proton.me>
+Date: Mon, 16 Nov 2026 08:12:25 +0700
+Subject: [PATCH] Settings: AboutPhone: los2u changes
+
+- kill icons
+- round less
+- pad less
+
+Change-Id: I2f70ab9996fa580051b0eb7557c64b63aa2fb3af
+Signed-off-by: fukiame <fukiame@proton.me>
+
+diff --git a/res/layout/rom_banner.xml b/res/layout/rom_banner.xml
+index a1ddcc2ec6b8d766e270643ece90e24e45662bcc..529a3c7f5aec5a721657ae6eba60fd0b34c705dc 100644
+--- a/res/layout/rom_banner.xml
++++ b/res/layout/rom_banner.xml
+@@ -14,7 +14,7 @@
+         android:layout_marginHorizontal="24dp"
+         android:layout_gravity="center_horizontal"
+         app:cardElevation="0dp"
+-        app:cardCornerRadius="28dp"
++        app:cardCornerRadius="16dp"
+         app:strokeWidth="0dp">
+ 
+         <FrameLayout
+@@ -34,11 +34,11 @@
+                 android:layout_width="wrap_content"
+                 android:layout_height="wrap_content"
+                 android:layout_gravity="bottom|start"
+-                android:layout_marginStart="20dp"
+-                android:layout_marginBottom="20dp"
++                android:layout_marginStart="16dp"
++                android:layout_marginBottom="16dp"
+                 android:paddingHorizontal="12dp"
+                 android:paddingVertical="6dp"
+-                android:text="AxionOS"
++                android:text="los2u"
+                 android:textColor="@android:color/white"
+                 android:textSize="14sp"
+                 android:textStyle="bold"
+@@ -49,7 +49,7 @@
+     <GridLayout
+         android:layout_width="match_parent"
+         android:layout_height="wrap_content"
+-        android:layout_marginTop="16dp"
++        android:layout_marginTop="8dp"
+         android:columnCount="2"
+         android:rowCount="2"
+         android:paddingHorizontal="16dp">
+@@ -61,7 +61,7 @@
+             android:layout_margin="8dp"
+             android:layout_columnWeight="1"
+             app:cardElevation="0dp"
+-            app:cardCornerRadius="28dp"
++            app:cardCornerRadius="16dp"
+             app:cardBackgroundColor="@color/settingslib_preference_bg_color">
+ 
+             <LinearLayout
+@@ -72,12 +72,6 @@
+                 android:orientation="vertical"
+                 android:padding="16dp">
+ 
+-                <ImageView
+-                    android:layout_width="40dp"
+-                    android:layout_height="40dp"
+-                    android:src="@drawable/ic_device_name"
+-                    android:layout_marginBottom="16dp" />
+-
+                 <TextView
+                     android:layout_width="wrap_content"
+                     android:layout_height="wrap_content"
+@@ -103,7 +97,7 @@
+             android:layout_margin="8dp"
+             android:layout_columnWeight="1"
+             app:cardElevation="0dp"
+-            app:cardCornerRadius="28dp"
++            app:cardCornerRadius="16dp"
+             app:cardBackgroundColor="@color/settingslib_preference_bg_color">
+ 
+             <LinearLayout
+@@ -112,16 +106,6 @@
+                 android:orientation="vertical"
+                 android:padding="16dp">
+ 
+-                <com.google.android.material.card.MaterialCardView
+-                    android:layout_width="40dp"
+-                    android:layout_height="40dp"
+-                    android:layout_marginBottom="16dp"
+-                    app:cardBackgroundColor="@color/ic_device_name_storage_center_color"
+-                    app:cardCornerRadius="100dp"
+-                    app:strokeColor="@color/ic_device_name_storage_outer_color"
+-                    app:strokeWidth="3dp">
+-                </com.google.android.material.card.MaterialCardView>
+-
+                 <TextView
+                     android:layout_width="wrap_content"
+                     android:layout_height="wrap_content"
+@@ -145,19 +129,18 @@
+             android:layout_margin="8dp"
+             android:layout_columnSpan="2"
+             app:cardElevation="0dp"
+-            app:cardCornerRadius="28dp"
++            app:cardCornerRadius="16dp"
+             app:cardBackgroundColor="@color/settingslib_preference_bg_color">
+ 
+             <LinearLayout
+                 android:layout_width="match_parent"
+                 android:layout_height="wrap_content"
+                 android:orientation="vertical"
+-                android:padding="20dp">
++                android:padding="16dp">
+ 
+                 <TextView
+                     android:layout_width="wrap_content"
+                     android:layout_height="wrap_content"
+-                    android:layout_marginTop="5dp"
+                     android:text="Maintainer"
+                     android:textSize="12sp"
+                     android:textColor="?android:attr/textColorPrimary" />
+@@ -169,12 +152,12 @@
+                     android:textSize="14sp"
+                     android:textColor="?android:attr/textColorPrimary"
+                     android:textStyle="bold"
+-                    android:layout_marginBottom="9dp" />
++                    android:layout_marginBottom="8dp" />
+ 
+                 <TextView
+                     android:layout_width="wrap_content"
+                     android:layout_height="wrap_content"
+-                    android:layout_marginTop="9dp"
++                    android:layout_marginTop="8dp"
+                     android:text="Processor"
+                     android:textSize="12sp"
+                     android:textColor="?android:attr/textColorPrimary" />
+@@ -186,12 +169,12 @@
+                     android:textSize="14sp"
+                     android:textColor="?android:attr/textColorPrimary"
+                     android:textStyle="bold"
+-                    android:layout_marginBottom="9dp" />
++                    android:layout_marginBottom="8dp" />
+ 
+                 <TextView
+                     android:layout_width="wrap_content"
+                     android:layout_height="wrap_content"
+-                    android:layout_marginTop="9dp"
++                    android:layout_marginTop="8dp"
+                     android:text="RAM"
+                     android:textSize="12sp"
+                     android:textColor="?android:attr/textColorPrimary" />
+@@ -203,58 +186,57 @@
+                     android:textSize="14sp"
+                     android:textColor="?android:attr/textColorPrimary"
+                     android:textStyle="bold"
+-                    android:layout_marginBottom="9dp" />
++                    android:layout_marginBottom="8dp" />
+ 
+                 <TextView
+                     android:layout_width="wrap_content"
+                     android:layout_height="wrap_content"
+-                    android:text="Camera"
++                    android:layout_marginTop="8dp"
++                    android:text="Battery"
+                     android:textSize="12sp"
+-                    android:textColor="?android:attr/textColorPrimary"
+-                    android:layout_marginTop="8dp" />
++                    android:textColor="?android:attr/textColorPrimary" />
+ 
+                 <TextView
+-                    android:id="@+id/camera_info" 
++                    android:id="@+id/battery_info"
+                     android:layout_width="wrap_content"
+                     android:layout_height="wrap_content"
+                     android:textSize="14sp"
+                     android:textColor="?android:attr/textColorPrimary"
+                     android:textStyle="bold"
+-                    android:layout_marginBottom="9dp" />
++                    android:layout_marginBottom="8dp" />
+ 
+                 <TextView
+                     android:layout_width="wrap_content"
+                     android:layout_height="wrap_content"
+-                    android:layout_marginTop="9dp"
+-                    android:text="Battery"
++                    android:text="Display"
+                     android:textSize="12sp"
+-                    android:textColor="?android:attr/textColorPrimary" />
++                    android:textColor="?android:attr/textColorPrimary"
++                    android:layout_marginTop="8dp" />
+ 
+                 <TextView
+-                    android:id="@+id/battery_info"
++                    android:id="@+id/display_info"
+                     android:layout_width="wrap_content"
+                     android:layout_height="wrap_content"
+                     android:textSize="14sp"
+                     android:textColor="?android:attr/textColorPrimary"
+                     android:textStyle="bold"
+-                    android:layout_marginBottom="9dp" />
++                    android:layout_marginBottom="8dp" />
+ 
+                 <TextView
+                     android:layout_width="wrap_content"
+                     android:layout_height="wrap_content"
+-                    android:text="Display"
++                    android:text="Camera"
+                     android:textSize="12sp"
+                     android:textColor="?android:attr/textColorPrimary"
+                     android:layout_marginTop="8dp" />
+ 
+                 <TextView
+-                    android:id="@+id/display_info"
++                    android:id="@+id/camera_info"
+                     android:layout_width="wrap_content"
+                     android:layout_height="wrap_content"
+                     android:textSize="14sp"
+                     android:textColor="?android:attr/textColorPrimary"
+-                    android:textStyle="bold"
+-                    android:layout_marginBottom="5dp" />
++                    android:textStyle="bold"/>
+             </LinearLayout>
+         </com.google.android.material.card.MaterialCardView>
+ 
+diff --git a/src/com/android/settings/deviceinfo/aboutphone/BannerPreferenceController.kt b/src/com/android/settings/deviceinfo/aboutphone/BannerPreferenceController.kt
+index 2805f2df9e3d688fa5dc2e813c0ef19de6d0a59b..9e40a1587f310132c4f58563144cc9fb87ed10c0 100644
+--- a/src/com/android/settings/deviceinfo/aboutphone/BannerPreferenceController.kt
++++ b/src/com/android/settings/deviceinfo/aboutphone/BannerPreferenceController.kt
+@@ -39,7 +39,7 @@ class BannerPreferenceController(context: Context) : AbstractPreferenceControlle
+     val deviceNameText = bannerPreference.findViewById<TextView>(R.id.device_name)
+     deviceNameText?.text = getDeviceName()
+ 
+-    bannerPreference.findViewById<TextView>(R.id.banner_text)?.text = "AxionOS v${getOSVersion()}"
++    bannerPreference.findViewById<TextView>(R.id.banner_text)?.text = "los2u v${getOSVersion()}"
+ 
+     bannerPreference.findViewById<TextView>(R.id.storage_info)?.text =
+       "${DeviceInfoUtil.getStorageUsed(mContext)} / ${DeviceInfoUtil.getStorageTotal(mContext)}"

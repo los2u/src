@@ -1,0 +1,23 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Pranav <npv12@iitbbs.ac.in>
+Date: Tue, 12 Apr 2022 10:40:56 +0530
+Subject: [PATCH] Launcher3: return if recentsView is null
+
+Change-Id: I91787882991df06ed6b3c71a36b106917855d773
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+
+diff --git a/quickstep/src/com/android/quickstep/TaskViewUtils.java b/quickstep/src/com/android/quickstep/TaskViewUtils.java
+index ecb17f66442879063e0c62b09ae693f688fadb19..4c0966ff51724b394aa438b6afe7f7682ca73f4f 100644
+--- a/quickstep/src/com/android/quickstep/TaskViewUtils.java
++++ b/quickstep/src/com/android/quickstep/TaskViewUtils.java
+@@ -172,6 +172,10 @@ public final class TaskViewUtils {
+         boolean isQuickSwitch = v.isEndQuickSwitchCuj();
+         v.setEndQuickSwitchCuj(false);
+ 
++        if (recentsView == null) {
++            return;
++        }
++
+         final RemoteAnimationTargets targets =
+                 new RemoteAnimationTargets(appTargets, wallpaperTargets, nonAppTargets,
+                         MODE_OPENING);

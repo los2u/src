@@ -1,0 +1,37 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: 1582130940 <19632674+1582130940@users.noreply.github.com>
+Date: Sat, 21 Jan 2023 02:11:27 +0800
+Subject: [PATCH] SystemUI: Enable flags
+
+* SystemUI: Enable production-ready feature flags
+Danny Lin <danny@kdrag0n.dev>
+
+Co-authored-by: Danny Lin <danny@kdrag0n.dev>
+
+diff --git a/packages/SystemUI/res/values/flags.xml b/packages/SystemUI/res/values/flags.xml
+index 07a40c86d03a561d1039ca3b2434517255d191c7..29ff23dfa200e574fb63eb4464a9077cc91a2135 100644
+--- a/packages/SystemUI/res/values/flags.xml
++++ b/packages/SystemUI/res/values/flags.xml
+@@ -16,19 +16,19 @@
+   -->
+ 
+ <resources>
+-    <bool name="are_flags_overrideable">false</bool>
++    <bool name="are_flags_overrideable">true</bool>
+ 
+     <bool name="flag_monet">true</bool>
+ 
+     <!-- People Tile flag -->
+-    <bool name="flag_conversations">false</bool>
++    <bool name="flag_conversations">true</bool>
+ 
+     <!-- Whether the multi-user icon on the lockscreen opens the QS user detail. If false, clicking
+          the multi-user icon will display a list of users directly on the lockscreen. The multi-user
+          icon is only shown if config_keyguardUserSwitcher=false in the frameworks config. -->
+     <bool name="flag_lockscreen_qs_user_detail_shortcut">false</bool>
+ 
+-    <bool name="flag_charging_ripple">false</bool>
++    <bool name="flag_charging_ripple">true</bool>
+ 
+     <!--  Whether the user switcher chip shows in the status bar. When true, the multi user
+       avatar will no longer show on the lockscreen -->

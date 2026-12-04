@@ -1,0 +1,31 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: minaripenguin <minaripenguin@users.noreply.github.com>
+Date: Sun, 4 Aug 2024 10:12:06 +0800
+Subject: [PATCH] FlashlightControllerImpl: Fix crash when camera IDs list is
+ null
+
+07-15 10:09:59.711 E/CameraManagerGlobal(4283): Camera ID array is null
+07-15 10:09:59.711 E/FlashlightController(4283): Couldn't initialize.
+07-15 10:09:59.711 E/FlashlightController(4283): java.lang.NullPointerException: Attempt to get length of null array
+07-15 10:09:59.711 E/FlashlightController(4283): 	at com.android.systemui.statusbar.policy.FlashlightControllerImpl.getCameraId(FlashlightControllerImpl.java:179)
+07-15 10:09:59.711 E/FlashlightController(4283): 	at com.android.systemui.statusbar.policy.FlashlightControllerImpl.tryInitCamera(FlashlightControllerImpl.java:113)
+07-15 10:09:59.711 E/FlashlightController(4283): 	at com.android.systemui.statusbar.policy.FlashlightControllerImpl.$r8$lambda$Tg52KqU0V7WN8YyLdqR6Wubie2M(FlashlightControllerImpl.java:0)
+07-15 10:09:59.711 E/FlashlightController(4283): 	at com.android.systemui.statusbar.policy.FlashlightControllerImpl$$ExternalSyntheticLambda0.run(R8$$SyntheticClass:0)
+
+Signed-off-by: minaripenguin <minaripenguin@users.noreply.github.com>
+Signed-off-by: donjohanliebert <donjohanliebert@gmail.com>
+
+diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/policy/FlashlightControllerImpl.java b/packages/SystemUI/src/com/android/systemui/statusbar/policy/FlashlightControllerImpl.java
+index 615cc74ef5e4f0c853237d6dc4bfa4a1cfafd300..ebe0e53a5636608ca5836d60ae5b397c11a94d2a 100644
+--- a/packages/SystemUI/src/com/android/systemui/statusbar/policy/FlashlightControllerImpl.java
++++ b/packages/SystemUI/src/com/android/systemui/statusbar/policy/FlashlightControllerImpl.java
+@@ -176,6 +176,9 @@ public class FlashlightControllerImpl implements FlashlightController {
+     @WorkerThread
+     private String getCameraId() throws CameraAccessException {
+         String[] ids = mCameraManager.getCameraIdList();
++        if (mCameraManager == null || ids == null) {
++            return null;
++        }
+         for (String id : ids) {
+             CameraCharacteristics c = mCameraManager.getCameraCharacteristics(id);
+             Boolean flashAvailable = c.get(CameraCharacteristics.FLASH_INFO_AVAILABLE);

@@ -1,0 +1,28 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: rmp22 <195054967+rmp22@users.noreply.github.com>
+Date: Sat, 12 Apr 2025 14:44:26 +0800
+Subject: [PATCH] MediaRouter2: fix crash when system routes is not available
+
+04-12 05:48:51.759 18198 18198 E AndroidRuntime: FATAL EXCEPTION: main
+04-12 05:48:51.759 18198 18198 E AndroidRuntime: Process: com.android.systemui, PID: 18198
+04-12 05:48:51.759 18198 18198 E AndroidRuntime: java.lang.RuntimeException: Null or empty currentSystemRoutes. Something is wrong.
+04-12 05:48:51.759 18198 18198 E AndroidRuntime: 	at android.media.MediaRouter2.loadSystemRoutes(MediaRouter2.java:664)
+04-12 05:48:51.759 18198 18198 E AndroidRuntime: 	at android.media.MediaRouter2.<init>(MediaRouter2.java:643)
+04-12 05:48:51.759 18198 18198 E AndroidRuntime: 	at android.media.MediaRouter2.findOrCreateProxyInstanceForCallingUser(MediaRouter2.java:436)
+04-12 05:48:51.759 18198 18198 E AndroidRuntime: 	at android.media.MediaRouter2.getInstance(MediaRouter2.java:393)
+
+Change-Id: I1850b67005942248eb60013f6de29d5bd03205e8
+
+diff --git a/media/java/android/media/MediaRouter2.java b/media/java/android/media/MediaRouter2.java
+index 20108e7369d72e749b8fc5be3119c9ed422ab32f..7b9c035cfef33aa2d5f494d6f4ff83eb0470dcdf 100644
+--- a/media/java/android/media/MediaRouter2.java
++++ b/media/java/android/media/MediaRouter2.java
+@@ -661,7 +661,7 @@ public final class MediaRouter2 {
+         }
+ 
+         if (currentSystemRoutes == null || currentSystemRoutes.isEmpty()) {
+-            throw new RuntimeException("Null or empty currentSystemRoutes. Something is wrong.");
++            return;
+         }
+ 
+         for (MediaRoute2Info route : currentSystemRoutes) {

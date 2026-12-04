@@ -1,0 +1,24 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: maxwen <max.weninger@gmail.com>
+Date: Fri, 9 May 2025 19:08:46 +0800
+Subject: [PATCH] SystemUI: Use default dialogCornerRadius for qs customize
+ title
+
+just use the same as everywhere else in qs customize
+
+Change-Id: I1ddd502376c89245f821dba3c869cbc258ea3e13
+
+diff --git a/packages/SystemUI/res/drawable/qs_customize_tile_decoration.xml b/packages/SystemUI/res/drawable/qs_customize_tile_decoration.xml
+index d7a9edcbc31f1a1635d6b96f28c05ddad1f93d81..45efa41bab9a4b414d6faeabeb86c1799f1cb973 100644
+--- a/packages/SystemUI/res/drawable/qs_customize_tile_decoration.xml
++++ b/packages/SystemUI/res/drawable/qs_customize_tile_decoration.xml
+@@ -15,6 +15,6 @@
+ -->
+ <shape xmlns:android="http://schemas.android.com/apk/res/android">
+     <solid android:color="?android:attr/colorBackground"/>
+-    <corners android:topLeftRadius="20dp"
+-             android:topRightRadius="20dp" />
++    <corners android:topLeftRadius="?android:attr/dialogCornerRadius"
++             android:topRightRadius="?android:attr/dialogCornerRadius" />
+ </shape>
+\ No newline at end of file

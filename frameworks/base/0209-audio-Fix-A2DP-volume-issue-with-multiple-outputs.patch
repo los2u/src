@@ -1,0 +1,67 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Tomoki Yonezawa <Tomoki.Yonezawa@sony.com>
+Date: Wed, 5 Feb 2025 09:55:22 +0900
+Subject: [PATCH] audio: Fix A2DP volume issue with multiple outputs
+
+Issue:
+When the user controls the volume using the A2DP device's volume button
+during multiple audio outputs, the volume index of the A2DP device does
+not change. Instead, the volume index of another device changes
+unexpectedly. For example, when audio is output simultaneously to both
+the Speaker and the A2DP device, adjusting the A2DP device's volume
+button changes the Speaker's volume index instead of the A2DP device's
+volume index. (Expected behavior: The A2DP device's volume index should
+change.)
+
+Root Cause:
+The Audio Framework selects a single device for volume updates.
+During multiple audio outputs, it may select a device other than
+the A2DP device.
+
+Solution:
+When the user controls the volume using the A2DP device button,
+the AudioService ensures that the A2DP device is selected as the target
+for volume adjustments.
+
+Remark:
+Since the A2DP device sends an absolute volume index,
+AvrcpVolumeManager uses only `setStreamVolume` to send the volume index
+to the Audio Framework. Therefore, fixing `adjustStreamVolume` is not
+needed.
+
+Test: manual - control the volume using the A2DP device's volume
+button during multiple audio outputs
+
+Change-Id: Ib8ad42278eacc2cd5969e78bd02cd43c99ec371d
+Signed-off-by: Tomoki Yonezawa <Tomoki.Yonezawa@sony.com>
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+
+diff --git a/services/core/java/com/android/server/audio/AudioService.java b/services/core/java/com/android/server/audio/AudioService.java
+index eb88012f8483eda282313591116c06d16b4df000..d7480eecb39bb9b589e2a368c0995cb8bdebd13f 100644
+--- a/services/core/java/com/android/server/audio/AudioService.java
++++ b/services/core/java/com/android/server/audio/AudioService.java
+@@ -5037,11 +5037,23 @@ public class AudioService extends IAudioService.Stub
+             streamType = AudioManager.STREAM_BLUETOOTH_SCO;
+         }
+ 
+-        final int device = (ada == null)
++        int device = (ada == null)
+                 ? getDeviceForStream(streamType)
+                 : ada.getInternalType();
+         int oldIndex;
+ 
++        // apply a2dp absolute volume control request in multiple audio
++        // output
++        if ((flags & AudioManager.FLAG_BLUETOOTH_ABS_VOLUME) != 0) {
++            final Set<Integer> devices = getDeviceSetForStream(streamTypeAlias);
++            for (int deviceType : AudioSystem.DEVICE_OUT_ALL_A2DP_SET) {
++                if (devices.contains(deviceType)) {
++                    device = deviceType;
++                    break;
++                }
++            }
++        }
++
+         // skip a2dp absolute volume control request when the device
+         // is neither an a2dp device nor BLE device
+         if ((!AudioSystem.DEVICE_OUT_ALL_A2DP_SET.contains(device)

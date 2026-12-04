@@ -1,0 +1,30 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: fukiame <fukiame@proton.me>
+Date: Fri, 8 May 2026 02:28:54 +0700
+Subject: [PATCH] config: make backuptool opt in
+
+Change-Id: Ib9599f09dea3c8374691c72d4d18fa127bfa288f
+Signed-off-by: fukiame <fukiame@proton.me>
+
+diff --git a/config/common.mk b/config/common.mk
+index 03ec7571a31ca62969cd3c7b7c525e258e7ef571..d28cc7b117aa917f180f4c249085b9d4c811e561 100644
+--- a/config/common.mk
++++ b/config/common.mk
+@@ -44,7 +44,7 @@ PRODUCT_SYSTEM_DEFAULT_PROPERTIES += log.tag=I
+ endif
+ 
+ # Backup Tool
+-ifneq ($(TARGET_SKIP_BACKUPTOOL),true)
++ifeq ($(TARGET_BUILD_BACKUPTOOL),true)
+ PRODUCT_COPY_FILES += \
+     vendor/lineage/prebuilt/common/bin/backuptool.sh:install/bin/backuptool.sh \
+     vendor/lineage/prebuilt/common/bin/backuptool.functions:install/bin/backuptool.functions \
+@@ -55,7 +55,7 @@ PRODUCT_ARTIFACT_PATH_REQUIREMENT_ALLOWED_LIST += \
+ endif
+ 
+ ifneq ($(strip $(AB_OTA_PARTITIONS) $(AB_OTA_POSTINSTALL_CONFIG)),)
+-ifneq ($(TARGET_SKIP_BACKUPTOOL),true)
++ifeq ($(TARGET_BUILD_BACKUPTOOL),true)
+ PRODUCT_COPY_FILES += \
+     vendor/lineage/prebuilt/common/bin/backuptool_ab.sh:$(TARGET_COPY_OUT_SYSTEM)/bin/backuptool_ab.sh \
+     vendor/lineage/prebuilt/common/bin/backuptool_ab.functions:$(TARGET_COPY_OUT_SYSTEM)/bin/backuptool_ab.functions \

@@ -1,0 +1,25 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: LibXZR <i@xzr.moe>
+Date: Fri, 8 Apr 2022 17:41:11 +0800
+Subject: [PATCH] SystemUI: Dismiss screenshot window on touch outside
+
+This window can be annoying because it blocks content and we
+have to swipe to dismiss it, which is unintuitive.
+
+Change-Id: I72e28b8c6c071b14d5dde419660aeff4c58069fa
+Signed-off-by: LibXZR <i@xzr.moe>
+
+diff --git a/packages/SystemUI/src/com/android/systemui/screenshot/LegacyScreenshotController.java b/packages/SystemUI/src/com/android/systemui/screenshot/LegacyScreenshotController.java
+index 6d8497ccce8a87751b859f36aed81ec80f43c33a..698864e871f9f8877d6dd0e72fed6c22d490e84b 100644
+--- a/packages/SystemUI/src/com/android/systemui/screenshot/LegacyScreenshotController.java
++++ b/packages/SystemUI/src/com/android/systemui/screenshot/LegacyScreenshotController.java
+@@ -432,8 +432,7 @@ public class LegacyScreenshotController implements InteractiveScreenshotHandler
+ 
+             @Override
+             public void onTouchOutside() {
+-                // TODO(159460485): Remove this when focus is handled properly in the system
+-                setWindowFocusable(false);
++                mViewProxy.requestDismissal(SCREENSHOT_DISMISSED_OTHER);
+             }
+         });
+ 

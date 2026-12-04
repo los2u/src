@@ -1,0 +1,193 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Bruno Martins <bgcngm@gmail.com>
+Date: Fri, 31 Dec 2021 19:43:27 +0000
+Subject: [PATCH] support: Introduce {Global,Secure,System}MainSwitchPreference
+
+Change-Id: I04cf71ea60b3ecde3c8be039ab320e8730ca4b3f
+
+diff --git a/src/com/android/settings/support/GlobalSettingMainSwitchPreference.java b/src/com/android/settings/support/GlobalSettingMainSwitchPreference.java
+new file mode 100644
+index 0000000000000000000000000000000000000000..43383add07c7e8e9382017d119727d159cc74558
+--- /dev/null
++++ b/src/com/android/settings/support/GlobalSettingMainSwitchPreference.java
+@@ -0,0 +1,56 @@
++/*
++ * Copyright (C) 2021 The LineageOS Project
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *      http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++package com.android.settings.support;
++
++import android.content.Context;
++import android.provider.Settings;
++import android.util.AttributeSet;
++
++import androidx.preference.PreferenceDataStore;
++
++import com.android.settingslib.widget.MainSwitchPreference;
++
++public class GlobalSettingMainSwitchPreference extends MainSwitchPreference {
++
++    public GlobalSettingMainSwitchPreference(Context context, AttributeSet attrs, int defStyle) {
++        super(context, attrs, defStyle);
++        setPreferenceDataStore(new DataStore());
++    }
++
++    public GlobalSettingMainSwitchPreference(Context context, AttributeSet attrs) {
++        super(context, attrs);
++        setPreferenceDataStore(new DataStore());
++    }
++
++    public GlobalSettingMainSwitchPreference(Context context) {
++        super(context, null);
++        setPreferenceDataStore(new DataStore());
++    }
++
++    private class DataStore extends PreferenceDataStore {
++        @Override
++        public void putBoolean(String key, boolean value) {
++            Settings.Global.putInt(getContext().getContentResolver(), key, value ? 1 : 0);
++        }
++
++        @Override
++        public boolean getBoolean(String key, boolean defaultValue) {
++            return Settings.Global.getInt(getContext().getContentResolver(), key,
++                    defaultValue ? 1 : 0) != 0;
++        }
++    }
++}
+diff --git a/src/com/android/settings/support/SecureSettingMainSwitchPreference.java b/src/com/android/settings/support/SecureSettingMainSwitchPreference.java
+new file mode 100644
+index 0000000000000000000000000000000000000000..011c199f785e7c6bc99c3adcf47a6b24925668ac
+--- /dev/null
++++ b/src/com/android/settings/support/SecureSettingMainSwitchPreference.java
+@@ -0,0 +1,56 @@
++/*
++ * Copyright (C) 2021 The LineageOS Project
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *      http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++package com.android.settings.support;
++
++import android.content.Context;
++import android.provider.Settings;
++import android.util.AttributeSet;
++
++import androidx.preference.PreferenceDataStore;
++
++import com.android.settingslib.widget.MainSwitchPreference;
++
++public class SecureSettingMainSwitchPreference extends MainSwitchPreference {
++
++    public SecureSettingMainSwitchPreference(Context context, AttributeSet attrs, int defStyle) {
++        super(context, attrs, defStyle);
++        setPreferenceDataStore(new DataStore());
++    }
++
++    public SecureSettingMainSwitchPreference(Context context, AttributeSet attrs) {
++        super(context, attrs);
++        setPreferenceDataStore(new DataStore());
++    }
++
++    public SecureSettingMainSwitchPreference(Context context) {
++        super(context, null);
++        setPreferenceDataStore(new DataStore());
++    }
++
++    private class DataStore extends PreferenceDataStore {
++        @Override
++        public void putBoolean(String key, boolean value) {
++            Settings.Secure.putInt(getContext().getContentResolver(), key, value ? 1 : 0);
++        }
++
++        @Override
++        public boolean getBoolean(String key, boolean defaultValue) {
++            return Settings.Secure.getInt(getContext().getContentResolver(), key,
++                    defaultValue ? 1 : 0) != 0;
++        }
++    }
++}
+diff --git a/src/com/android/settings/support/SystemSettingMainSwitchPreference.java b/src/com/android/settings/support/SystemSettingMainSwitchPreference.java
+new file mode 100644
+index 0000000000000000000000000000000000000000..7d5728adb4fc90afd002cc69857201a54d43a23b
+--- /dev/null
++++ b/src/com/android/settings/support/SystemSettingMainSwitchPreference.java
+@@ -0,0 +1,56 @@
++/*
++ * Copyright (C) 2021 The LineageOS Project
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *      http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++package com.android.settings.support;
++
++import android.content.Context;
++import android.provider.Settings;
++import android.util.AttributeSet;
++
++import androidx.preference.PreferenceDataStore;
++
++import com.android.settingslib.widget.MainSwitchPreference;
++
++public class SystemSettingMainSwitchPreference extends MainSwitchPreference {
++
++    public SystemSettingMainSwitchPreference(Context context, AttributeSet attrs, int defStyle) {
++        super(context, attrs, defStyle);
++        setPreferenceDataStore(new DataStore());
++    }
++
++    public SystemSettingMainSwitchPreference(Context context, AttributeSet attrs) {
++        super(context, attrs);
++        setPreferenceDataStore(new DataStore());
++    }
++
++    public SystemSettingMainSwitchPreference(Context context) {
++        super(context, null);
++        setPreferenceDataStore(new DataStore());
++    }
++
++    private class DataStore extends PreferenceDataStore {
++        @Override
++        public void putBoolean(String key, boolean value) {
++            Settings.System.putInt(getContext().getContentResolver(), key, value ? 1 : 0);
++        }
++
++        @Override
++        public boolean getBoolean(String key, boolean defaultValue) {
++            return Settings.System.getInt(getContext().getContentResolver(), key,
++                    defaultValue ? 1 : 0) != 0;
++        }
++    }
++}

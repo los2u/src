@@ -1,0 +1,27 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: rmp22 <195054967+rmp22@users.noreply.github.com>
+Date: Tue, 10 Jun 2025 06:37:36 +0800
+Subject: [PATCH] EmptyShadeView: fix resource exception
+
+06-09 01:31:04.971  2451  2451 W Resources: Drawable com.android.systemui:drawable/ic_friction_lock_closed has unresolved theme attributes! Consider using Resources.getDrawable(int, Theme) or Context.getDrawable(int).
+06-09 01:31:04.971  2451  2451 W Resources: java.lang.RuntimeException
+06-09 01:31:04.971  2451  2451 W Resources: 	at android.content.res.Resources.getDrawable(Resources.java:928)
+06-09 01:31:04.971  2451  2451 W Resources: 	at com.android.systemui.statusbar.notification.emptyshade.ui.view.EmptyShadeView.setFooterIcon(go/retraceme 079867b03ae202ef192be5b54033fee39adfa2bf69bf28405a4a07077833243c:17)
+06-09 01:31:04.971  2451  2451 W Resources: 	at com.android.systemui.statusbar.notification.emptyshade.ui.viewbinder.EmptyShadeViewBinder$bindFooter$2.invokeSuspend(go/retraceme 079867b03ae202ef192be5b54033fee39adfa2bf69bf28405a4a07077833243c:63)
+06-09 01:31:04.971  2451  2451 W Resources: 	at com.android.systemui.statusbar.notification.emptyshade.ui.viewbinder.EmptyShadeViewBinder$bindFooter$2.in
+
+Change-Id: I5afe06f3400c8c137af4018594d837d780e82517
+
+diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/notification/emptyshade/ui/view/EmptyShadeView.java b/packages/SystemUI/src/com/android/systemui/statusbar/notification/emptyshade/ui/view/EmptyShadeView.java
+index 73477da247f404074a64c9f677256276c39889e9..14289b6c7b436996b604d1a09d7f5e32d387f549 100644
+--- a/packages/SystemUI/src/com/android/systemui/statusbar/notification/emptyshade/ui/view/EmptyShadeView.java
++++ b/packages/SystemUI/src/com/android/systemui/statusbar/notification/emptyshade/ui/view/EmptyShadeView.java
+@@ -179,7 +179,7 @@ public class EmptyShadeView extends StackScrollerDecorView implements Launchable
+         if (icon == 0) {
+             drawable = null;
+         } else {
+-            drawable = getResources().getDrawable(icon);
++            drawable = getResources().getDrawable(icon, getContext().getTheme());
+             drawable.setBounds(0, 0, mSize, mSize);
+         }
+         mEmptyFooterText.setCompoundDrawablesRelative(drawable, null, null, null);

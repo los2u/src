@@ -1,0 +1,115 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: rmp22 <195054967+rmp22@users.noreply.github.com>
+Date: Tue, 17 Nov 2026 00:33:45 +0700
+Subject: [PATCH] Settings: HideAppListStatusSettings: import axion changes
+
+Change-Id: Id1b5d544c909ec5a2c2757bd78919fffefcd5d0b
+Signed-off-by: fukiame <fukiame@proton.me>
+
+diff --git a/src/com/android/settings/security/HideAppListSettings.kt b/src/com/android/settings/security/HideAppListSettings.kt
+index a4f2fdbbde10c21cd02545d8d92a0b0bc0543ad6..965101c355d4f3ddd28e83eb9772d52cd75bd48b 100644
+--- a/src/com/android/settings/security/HideAppListSettings.kt
++++ b/src/com/android/settings/security/HideAppListSettings.kt
+@@ -1,19 +1,9 @@
+ /*
+- * Copyright (C) 2021 AOSP-Krypton Project
+- *           (C) 2022 Nameless-AOSP Project
+- *           (C) 2022 Paranoid Android
+- *
+- * Licensed under the Apache License, Version 2.0 (the "License");
+- * you may not use this file except in compliance with the License.
+- * You may obtain a copy of the License at
+- *
+- *      http://www.apache.org/licenses/LICENSE-2.0
+- *
+- * Unless required by applicable law or agreed to in writing, software
+- * distributed under the License is distributed on an "AS IS" BASIS,
+- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+- * See the License for the specific language governing permissions and
+- * limitations under the License.
++ * SPDX-FileCopyrightText: 2018-2024 The LineageOS Project
++ * SPDX-FileCopyrightText: 2021 AOSP-Krypton Project
++ * SPDX-FileCopyrightText: 2022 Nameless-AOSP Project
++ * SPDX-FileCopyrightText: 2022 Paranoid Android
++ * SPDX-License-Identifier: Apache-2.0
+  */
+ 
+ package com.android.settings.security
+@@ -43,8 +33,8 @@ import androidx.recyclerview.widget.LinearLayoutManager
+ import androidx.recyclerview.widget.ListAdapter
+ import androidx.recyclerview.widget.RecyclerView
+ import com.android.internal.util.ltu.HideAppListUtils
+-import com.android.settings.R
+ import com.google.android.material.appbar.AppBarLayout
++import com.android.settings.R
+ 
+ class HideAppListSettings : Fragment(R.layout.hide_applist_layout) {
+ 
+@@ -98,7 +88,7 @@ class HideAppListSettings : Fragment(R.layout.hide_applist_layout) {
+     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+         adapter = AppListAdapter()
+         recyclerView =
+-            view.findViewById<RecyclerView>(R.id.apps_list).also {
++            view.findViewById<RecyclerView>(R.id.user_list_view).also {
+                 it!!.layoutManager = LinearLayoutManager(context)
+                 it!!.adapter = adapter
+             } as RecyclerView
+@@ -141,7 +131,8 @@ class HideAppListSettings : Fragment(R.layout.hide_applist_layout) {
+                     ViewCompat.setNestedScrollingEnabled(recyclerView, true)
+                     return true
+                 }
+-            })
++            }
++        )
+         val searchView = searchMenuItem.actionView as SearchView
+         searchView.queryHint = getString(R.string.search_apps)
+         searchView.setOnQueryTextListener(
+@@ -153,13 +144,13 @@ class HideAppListSettings : Fragment(R.layout.hide_applist_layout) {
+                     refreshList()
+                     return true
+                 }
+-            })
++            }
++        )
+ 
+         updateOptionsMenu()
+     }
+ 
+     override fun onOptionsItemSelected(item: MenuItem): Boolean {
+-        var i = item.getItemId()
+         when (item.getItemId()) {
+             R.id.show_system,
+             R.id.hide_system -> {
+@@ -275,7 +266,8 @@ class HideAppListSettings : Fragment(R.layout.hide_applist_layout) {
+ 
+         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) =
+             AppListViewHolder(
+-                layoutInflater.inflate(R.layout.hide_applist_list_item, parent, false))
++                layoutInflater.inflate(R.layout.hide_applist_list_item, parent, false)
++            )
+ 
+         override fun onBindViewHolder(holder: AppListViewHolder, position: Int) {
+             getItem(position).let {
+@@ -308,17 +300,13 @@ class HideAppListSettings : Fragment(R.layout.hide_applist_layout) {
+     }
+ 
+     private class AppListViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
+-        val icon: ImageView? = itemView.findViewById(R.id.icon)
+-        val label: TextView? = itemView.findViewById(R.id.label)
+-        val packageName: TextView? = itemView.findViewById(R.id.packageName)
+-        val checkBox: CheckBox? = itemView.findViewById(R.id.checkBox)
++        val icon: ImageView? = itemView.findViewById(R.id.app_icon)
++        val label: TextView? = itemView.findViewById(R.id.app_name)
++        val packageName: TextView? = itemView.findViewById(R.id.package_name)
++        val checkBox: CheckBox? = itemView.findViewById(R.id.check_box)
+     }
+ 
+-    private data class AppInfo(
+-        val packageName: String,
+-        val label: String,
+-        val icon: Drawable,
+-    )
++    private data class AppInfo(val packageName: String, val label: String, val icon: Drawable)
+ 
+     companion object {
+         private val itemCallback =

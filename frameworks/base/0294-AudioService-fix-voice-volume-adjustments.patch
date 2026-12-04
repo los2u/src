@@ -1,0 +1,24 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: chenxin20 <chenxin20@xiaomi.com>
+Date: Thu, 27 Feb 2025 14:03:50 +0800
+Subject: [PATCH] AudioService: fix voice volume adjustments
+
+Even if the device does not support TelephonyManager (mPlatformType is not PLATFORM_VOICE), the app may still choose stream_voice_call to play sound. At this time, it is also necessary to determine whether stream_voice_call is active.
+
+Change-Id: I88a925605e20e1fbc65974836a0f585b0e00bbcc
+Signed-off-by: chenxin20 <chenxin20@xiaomi.com>
+
+diff --git a/services/core/java/com/android/server/audio/AudioService.java b/services/core/java/com/android/server/audio/AudioService.java
+index b8abaf293baf05ca8b7931f821b7fbe9ba0fa740..d8376d22fb803e75b3e3ed8c885e8c46cf67e15a 100644
+--- a/services/core/java/com/android/server/audio/AudioService.java
++++ b/services/core/java/com/android/server/audio/AudioService.java
+@@ -7712,7 +7712,8 @@ public class AudioService extends IAudioService.Stub
+                 return AudioSystem.STREAM_RING;
+             }
+         default:
+-            if (isInCommunication()) {
++            if (isInCommunication()
++                    || mAudioSystem.isStreamActive(AudioManager.STREAM_VOICE_CALL, 0)) {
+                 if (!replaceStreamBtSco()
+                         && mBtCommDeviceActive.get() == BT_COMM_DEVICE_ACTIVE_SCO) {
+                     if (DEBUG_VOL) Log.v(TAG, "getActiveStreamType: Forcing STREAM_BLUETOOTH_SCO");

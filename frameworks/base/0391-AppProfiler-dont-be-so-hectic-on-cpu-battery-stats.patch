@@ -1,0 +1,54 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Simao Gomes Viana <xdevs23@outlook.com>
+Date: Fri, 23 Dec 2022 18:27:30 +0530
+Subject: [PATCH] AppProfiler: dont be so hectic on cpu battery stats
+
+Also disable cpu monitor
+TheHardGamer: Port to A13
+
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+
+diff --git a/services/core/java/com/android/server/am/AppProfiler.java b/services/core/java/com/android/server/am/AppProfiler.java
+index 6b24df4a1fa8725fee12800ee5a64d32480b0c19..f3acfde3e044ec4dbc6c3814c9eab0eb075c100c 100644
+--- a/services/core/java/com/android/server/am/AppProfiler.java
++++ b/services/core/java/com/android/server/am/AppProfiler.java
+@@ -136,10 +136,10 @@ public class AppProfiler {
+     // write battery stats every 30 minutes.
+     static final long BATTERY_STATS_TIME = 30 * 60 * 1000;
+ 
+-    static final boolean MONITOR_CPU_USAGE = true;
++    static final boolean MONITOR_CPU_USAGE = false;
+ 
+-    // don't sample cpu less than every 5 seconds.
+-    static final long MONITOR_CPU_MIN_TIME = 5 * 1000;
++    // don't sample cpu less than every 15 seconds.
++    static final long MONITOR_CPU_MIN_TIME = 15 * 1000;
+ 
+     // wait possibly forever for next cpu sample.
+     static final long MONITOR_CPU_MAX_TIME = 0x0fffffff;
+diff --git a/services/core/java/com/android/server/notification/NotificationIntrusivenessExtractor.java b/services/core/java/com/android/server/notification/NotificationIntrusivenessExtractor.java
+index bf777e0dd43194b2ceffb9d86b898a51c7c6888a..ea4347e83104a56b2d12bbc6b0bdc26d15fb20b6 100644
+--- a/services/core/java/com/android/server/notification/NotificationIntrusivenessExtractor.java
++++ b/services/core/java/com/android/server/notification/NotificationIntrusivenessExtractor.java
+@@ -30,7 +30,7 @@ import com.android.internal.annotations.VisibleForTesting;
+  */
+ public class NotificationIntrusivenessExtractor implements NotificationSignalExtractor {
+     private static final String TAG = "IntrusivenessExtractor";
+-    private static final boolean DBG = Log.isLoggable(TAG, Log.DEBUG);
++    private static final boolean DBG = false;
+ 
+     /** Length of time (in milliseconds) that an intrusive or noisy notification will stay at
+     the top of the ranking order, before it falls back to its natural position. */
+diff --git a/services/core/java/com/android/server/notification/NotificationRecord.java b/services/core/java/com/android/server/notification/NotificationRecord.java
+index e87ef338121fa41a346d86c82824a057e1a81d38..885b35d0bc6b33f89e67c5c91ad9fb20f67433fb 100644
+--- a/services/core/java/com/android/server/notification/NotificationRecord.java
++++ b/services/core/java/com/android/server/notification/NotificationRecord.java
+@@ -96,7 +96,7 @@ import java.util.Objects;
+  */
+ public final class NotificationRecord {
+     static final String TAG = "NotificationRecord";
+-    static final boolean DBG = Log.isLoggable(TAG, Log.DEBUG);
++    static final boolean DBG = false;
+     // the period after which a notification is updated where it can make sound
+     private static final int MAX_SOUND_DELAY_MS = 2000;
+     private final StatusBarNotification sbn;

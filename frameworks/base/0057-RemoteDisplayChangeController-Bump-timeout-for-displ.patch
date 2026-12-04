@@ -1,0 +1,29 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Tommy Webb <tommy@calyxinstitute.org>
+Date: Fri, 13 Jan 2023 11:52:53 -0500
+Subject: [PATCH] RemoteDisplayChangeController: Bump timeout for display
+ rotation
+
+Increase remote display change timeout from 800ms to 1500ms, giving
+devices more time to prepare for rotation, as appears to be needed
+to prevent the UI from getting "messed-up" and/or the screen from
+becoming stuck, particularly when the screen turns off in landscape.
+
+This mitigates the following:
+`E RemoteDisplayChangeController: RemoteDisplayChange timed-out, UI might get messed-up after this.`
+
+Change-Id: Iad5e6bbbb9e8dac8900b0ba28ad3eb698c6ee48c
+
+diff --git a/services/core/java/com/android/server/wm/RemoteDisplayChangeController.java b/services/core/java/com/android/server/wm/RemoteDisplayChangeController.java
+index 0c1641c8073baea5077b0cd13c34c9a8d0236891..773a5210a4b1cac65772a32a586ae6deb2809cd5 100644
+--- a/services/core/java/com/android/server/wm/RemoteDisplayChangeController.java
++++ b/services/core/java/com/android/server/wm/RemoteDisplayChangeController.java
+@@ -44,7 +44,7 @@ public class RemoteDisplayChangeController {
+     private static final String TAG = "RemoteDisplayChangeController";
+     private static final String REMOTE_DISPLAY_CHANGE_TRACE_TAG = "RemoteDisplayChange";
+ 
+-    private static final int REMOTE_DISPLAY_CHANGE_TIMEOUT_MS = 800;
++    private static final int REMOTE_DISPLAY_CHANGE_TIMEOUT_MS = 1500;
+ 
+     private final WindowManagerService mService;
+     private final DisplayContent mDisplayContent;

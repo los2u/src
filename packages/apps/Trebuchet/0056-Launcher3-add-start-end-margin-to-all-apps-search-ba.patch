@@ -1,0 +1,20 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: fukiame <fukiame@proton.me>
+Date: Thu, 26 Mar 2026 11:18:34 +0700
+Subject: [PATCH] Launcher3: add start/end margin to all apps search bar
+
+Signed-off-by: fukiame <fukiame@proton.me>
+
+diff --git a/res/layout/search_container_all_apps.xml b/res/layout/search_container_all_apps.xml
+index b8e14ab9dfe3d59b73dd1815c7b31453e0deeded..f675f3088717f92b4fe5bb4658e834504840f22e 100644
+--- a/res/layout/search_container_all_apps.xml
++++ b/res/layout/search_container_all_apps.xml
+@@ -20,6 +20,8 @@
+     android:layout_height="wrap_content"
+     android:layout_centerHorizontal="true"
+     android:layout_gravity="top|center_horizontal"
++    android:layout_marginStart="12dp"
++    android:layout_marginEnd="12dp"
+     android:background="@drawable/bg_all_apps_searchbox"
+     android:focusableInTouchMode="true"
+     android:gravity="center_vertical"

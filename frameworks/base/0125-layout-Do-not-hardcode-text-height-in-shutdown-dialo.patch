@@ -1,0 +1,31 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Adithya R <gh0strider.2k18.reborn@gmail.com>
+Date: Wed, 27 Nov 2024 10:39:29 +0000
+Subject: [PATCH] layout: Do not hardcode text height in shutdown dialog
+
+Prevent text cutting off at bottom with large font scale.
+
+Change-Id: I2ddbd704d32948bdf326105c00b6407fe8210dcf
+
+diff --git a/core/res/res/layout/shutdown_dialog.xml b/core/res/res/layout/shutdown_dialog.xml
+index 726c25540e6f48a16686ffba0a3179f79f6008f9..a6ff5fedbd2fdf43713b1480d13aff2792fb9c18 100644
+--- a/core/res/res/layout/shutdown_dialog.xml
++++ b/core/res/res/layout/shutdown_dialog.xml
+@@ -29,7 +29,7 @@
+     <TextView
+         android:id="@id/text1"
+         android:layout_width="wrap_content"
+-        android:layout_height="32sp"
++        android:layout_height="wrap_content"
+         android:text="@string/shutdown_progress"
+         android:textDirection="locale"
+         android:textSize="18sp"
+@@ -42,7 +42,7 @@
+     <TextView
+         android:id="@id/text2"
+         android:layout_width="wrap_content"
+-        android:layout_height="32sp"
++        android:layout_height="wrap_content"
+         android:text="@string/shutdown_progress"
+         android:textDirection="locale"
+         android:textSize="24sp"

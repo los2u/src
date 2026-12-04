@@ -1,0 +1,33 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: rmp22 <195054967+rmp22@users.noreply.github.com>
+Date: Mon, 24 Mar 2025 10:50:21 +0800
+Subject: [PATCH] ScreenshotController: Return package name if label is not
+ available
+
+03-24 10:44:19.060 13586 13586 E AndroidRuntime: FATAL EXCEPTION: main
+03-24 10:44:19.060 13586 13586 E AndroidRuntime: Process: com.android.systemui:screenshot, PID: 13586
+03-24 10:44:19.060 13586 13586 E AndroidRuntime: android.content.pm.PackageManager$NameNotFoundException: ComponentInfo{com.android.systemui/class com.android.systemui.SystemUIService}
+03-24 10:44:19.060 13586 13586 E AndroidRuntime: 	at android.app.ApplicationPackageManager.getActivityInfo(ApplicationPackageManager.java:604)
+03-24 10:44:19.060 13586 13586 E AndroidRuntime: 	at android.app.ApplicationPackageManager.getActivityInfo(ApplicationPackageManager.java:587)
+03-24 10:44:19.060 13586 13586 E AndroidRuntime: 	at com.android.systemui.screenshot.ScreenshotController.handleScreenshot(go/retraceme 01afb4a44aa996f6a8549bb9ae0631f1038f019e1bc51f730b3545bef24392b2:17)
+03-24 10:44:19.060 13586 13586 E AndroidRuntime: 	at com.android.systemui.screenshot.TakeScreenshotExecutorImpl.dispatchToController(go/retraceme 01afb4a44aa996f6a8549bb9ae0631f1038f019e1bc51f730b3545bef24392b2:188)
+03-24 10:44:19.060 13586 13586 E AndroidRuntime: 	at com.android.systemui.screenshot.TakeScreenshotExecutorImpl$dispatchToController$1.invokeSuspend(go/retraceme 01afb4a44aa996f6a8549bb9ae0631f1038f019e1bc51f730b3545bef24392b2:17)
+03-24 10:44:19.060 13586 13586 E AndroidRuntime: 	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(go/retraceme 01afb4a44aa996f6a8549bb9ae0631f1038f019e1bc51f730b3545bef24392b2:8)
+03-24 10:44:19.060 13586 13586 E AndroidRuntime: 	at kotlinx.coroutines.DispatchedTask.run(go/retraceme 01afb4a44aa996f6a8549bb9ae0631f1038f019e1bc51f730b3545bef24392b2:110)
+03-24 10:44:19.060 13586 13586 E AndroidRuntime: 	at android.os.Handler.handleCallback(Handler.java:991)
+
+Change-Id: Ia5589c0e70186481f546803ea5c16964f04e40e0
+
+diff --git a/packages/SystemUI/src/com/android/systemui/screenshot/ScreenshotController.kt b/packages/SystemUI/src/com/android/systemui/screenshot/ScreenshotController.kt
+index 6f95520e308e41a0d051a8947a5e9e2e863bf4d2..994bb63e65805c649fc6e371aa5cebdfb1e870ac 100644
+--- a/packages/SystemUI/src/com/android/systemui/screenshot/ScreenshotController.kt
++++ b/packages/SystemUI/src/com/android/systemui/screenshot/ScreenshotController.kt
+@@ -171,7 +171,7 @@ internal constructor(
+         packageLabel = runCatching {
+             val info = packageManager.getApplicationInfo(screenshot.packageNameString, 0)
+             info.loadLabel(packageManager).toString()
+-        }.getOrDefault("")
++        }.getOrDefault(screenshot.packageNameString)
+         scrollCaptureExecutor.longScreenshotHolder.foregroundAppName = packageLabel
+ 
+         if (screenshot.type == WindowManager.TAKE_SCREENSHOT_SELECTED_REGION) {

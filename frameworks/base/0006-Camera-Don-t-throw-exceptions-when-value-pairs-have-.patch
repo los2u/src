@@ -1,0 +1,22 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Ricardo Cerqueira <ricardo@cyngn.com>
+Date: Thu, 30 May 2024 19:01:15 +0800
+Subject: [PATCH] Camera: Don't throw exceptions when value pairs have spaces
+ in them
+
+"(1,2)" worked, "(1, 2)" crapped out. Fix it.
+
+Change-Id: I71262909280f88d930898a2bcf37d379add4fdea
+
+diff --git a/core/java/android/hardware/Camera.java b/core/java/android/hardware/Camera.java
+index 552eb2ba10778cb65799d72e29ba9c63d08f1186..9c5e76becf99f8c1550b9f246fae6c3463a9863c 100644
+--- a/core/java/android/hardware/Camera.java
++++ b/core/java/android/hardware/Camera.java
+@@ -4614,6 +4614,7 @@ public class Camera {
+             splitter.setString(str);
+             int index = 0;
+             for (String s : splitter) {
++                s = s.replaceAll("\\s","");
+                 output[index++] = Integer.parseInt(s);
+             }
+         }

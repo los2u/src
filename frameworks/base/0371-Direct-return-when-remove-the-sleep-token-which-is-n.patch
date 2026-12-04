@@ -1,0 +1,25 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: lijilou <lijilou@xiaomi.corp-partner.google.com>
+Date: Fri, 25 Apr 2025 14:46:23 +0800
+Subject: [PATCH] Direct return when remove the sleep token which is non-exist.
+
+Bug: none
+Flag: EXEMPT minor optimization
+Change-Id: Ieb3ae23b876bfe3fff7039a9cf8610aaeee1c016
+
+diff --git a/services/core/java/com/android/server/wm/RootWindowContainer.java b/services/core/java/com/android/server/wm/RootWindowContainer.java
+index baa55fc7b99971750d10bf6b497ff449afd29144..d2dfc9c798b429a5356f1ce42663ee37941dc0da 100644
+--- a/services/core/java/com/android/server/wm/RootWindowContainer.java
++++ b/services/core/java/com/android/server/wm/RootWindowContainer.java
+@@ -2901,10 +2901,9 @@ class RootWindowContainer extends WindowContainer<DisplayContent>
+     }
+ 
+     void removeSleepToken(SleepToken token) {
+-        if (!mSleepTokens.contains(token.mHashKey)) {
++        if (mSleepTokens.removeReturnOld(token.mHashKey) == null) {
+             Slog.d(TAG, "Remove non-exist sleep token: " + token + " from " + Debug.getCallers(6));
+         }
+-        mSleepTokens.remove(token.mHashKey);
+         final DisplayContent display = getDisplayContent(token.mDisplayId);
+         if (display == null) {
+             Slog.d(TAG, "Remove sleep token for non-existing display: " + token + " from "

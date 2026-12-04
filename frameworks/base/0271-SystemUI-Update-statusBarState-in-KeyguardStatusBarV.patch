@@ -1,0 +1,24 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: junklu <quic_junklu@quicinc.com>
+Date: Thu, 12 Sep 2024 10:24:43 +0800
+Subject: [PATCH] SystemUI: Update statusBarState in
+ KeyguardStatusBarViewController
+
+mStatusBarState does not up to date when onViewAttached.
+This cause updateViewState will be skipped unexpectedly.
+
+Change-Id: If51dae0cff9b3c89603fab942bee5be002eeb5b8
+CRs-Fixed: 3847709
+
+diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/phone/KeyguardStatusBarViewController.java b/packages/SystemUI/src/com/android/systemui/statusbar/phone/KeyguardStatusBarViewController.java
+index 2433b78fc183f7ae215ea2c47df9e2a6931208f5..eb5d5fa842332f012e7f0a47975afa05a314f35e 100644
+--- a/packages/SystemUI/src/com/android/systemui/statusbar/phone/KeyguardStatusBarViewController.java
++++ b/packages/SystemUI/src/com/android/systemui/statusbar/phone/KeyguardStatusBarViewController.java
+@@ -420,6 +420,7 @@ public class KeyguardStatusBarViewController extends ViewController<KeyguardStat
+         mAnimationScheduler.addCallback(mAnimationCallback);
+         mUserInfoController.addCallback(mOnUserInfoChangedListener);
+         mStatusBarStateController.addCallback(mStatusBarStateListener);
++        mStatusBarState = mStatusBarStateController.getState();
+         mKeyguardUpdateMonitor.registerCallback(mKeyguardUpdateMonitorCallback);
+         mDisableStateTracker.startTracking(mCommandQueue, mView.getDisplay().getDisplayId());
+         if (mTintedIconManager == null) {

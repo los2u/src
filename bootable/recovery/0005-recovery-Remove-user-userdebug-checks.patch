@@ -1,0 +1,64 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: 1582130940 <19632674+1582130940@users.noreply.github.com>
+Date: Tue, 16 May 2023 14:17:13 +0800
+Subject: [PATCH] recovery: Remove user/userdebug checks
+
+* Allow formatting & mounting system on user builds
+Joker-V2 <nipinna0@gmail.com>
+
+* Only remove adb entry if user build
+jhenrique09 <jhsv09@gmail.com>
+
+* Remove more user / userdebug checks
+Akito Mizukito <akito@evolution-x.org>
+
+* Always consider builds to be debuggable
+Pranav Vashi <neobuddy89@gmail.com>
+
+Co-authored-by: Joker-V2 <nipinna0@gmail.com>
+Co-authored-by: jhenrique09 <jhsv09@gmail.com>
+Co-authored-by: Akito Mizukito <akito@evolution-x.org>
+Co-authored-by: Pranav Vashi <neobuddy89@gmail.com>
+
+diff --git a/recovery.cpp b/recovery.cpp
+index ecf58071c62b678b170eeb7489877dbd57c52b4b..be31975e36529370b5481f0939fed18ccfb4b17a 100644
+--- a/recovery.cpp
++++ b/recovery.cpp
+@@ -124,7 +124,7 @@ static bool save_current_log = false;
+  */
+ 
+ static bool IsRoDebuggable() {
+-  return android::base::GetBoolProperty("ro.debuggable", false);
++  return true;
+ }
+ 
+ // Clear the recovery command and prepare to boot a (hopefully working) system,
+diff --git a/recovery_main.cpp b/recovery_main.cpp
+index 91b2515a43810d4dee97a5fce7de2ace24df6d65..2c66a3a9b4e465ad33df97cd6423c57a64c0bf82 100644
+--- a/recovery_main.cpp
++++ b/recovery_main.cpp
+@@ -70,7 +70,7 @@ static constexpr const char* LOCALE_FILE = "/cache/recovery/last_locale";
+ static RecoveryUI* ui = nullptr;
+ 
+ static bool IsRoDebuggable() {
+-  return android::base::GetBoolProperty("ro.debuggable", false);
++  return true;
+ }
+ 
+ static bool IsDeviceUnlocked() {
+@@ -494,15 +494,6 @@ int main(int argc, char** argv) {
+     device->RemoveMenuItemForAction(Device::ENTER_RESCUE);
+   }
+ 
+-  if (get_build_type() != "userdebug") {
+-    device->RemoveMenuItemForAction(Device::ENABLE_ADB);
+-  }
+-
+-  if (get_build_type() == "user") {
+-    device->RemoveMenuItemForAction(Device::WIPE_SYSTEM);
+-    device->RemoveMenuItemForAction(Device::MOUNT_SYSTEM);
+-  }
+-
+   ui->SetBackground(RecoveryUI::NONE);
+   if (show_text) ui->ShowText(true);
+ 

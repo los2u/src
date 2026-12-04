@@ -1,0 +1,72 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Macpaul Lin <macpaul.lin@mediatek.com>
+Date: Mon, 12 Jul 2021 15:53:54 +0800
+Subject: [PATCH] ioctl_defines: Add FUNCTIONFS_ENDPOINT_ALLOC to ioctl_defines
+
+We've got a SELinux warning in kernel-5.10 when "File Transfer" (MTP)
+has been enabled by user.
+
+Error log:
+avc: denied { ioctl } for  pid=5521 comm="MtpServer" path="/dev/usb-ffs/mtp/ep1" dev="functionfs" ino=102677 ioctlcmd=0x67e7 scontext=u:r:mediaprovider:s0:c512,c768 tcontext=u:object_r:functionfs:s0 tclass=file permissive=0
+
+Repeat steps:
+  1. Connect the phone to PC with USB cable.
+  2. Select "File Transfer" (MTP) in "USB Preferences" Menu.
+  3. Selinux warning will arise after "File Transfer" has been enabled by user
+     due to an IOCTL access to /dev/usb-ffs/mtp/ep1.
+
+Solution:
+  To solve this warning, add a sepolicy to allow this type of IOCTL is required.
+
+Signed-off-by: Macpaul Lin <macpaul.lin@mediatek.com>
+Change-Id: Id340fb98062b3cee239343f3800f6dfceadeb572
+Bug: 193473440
+
+diff --git a/prebuilts/api/29.0/public/ioctl_defines b/prebuilts/api/29.0/public/ioctl_defines
+index c5b412b2c4e62db4001607705ebb9d49711f8e5d..be56f89148fff84c96426dcb84bbe57fdc8c1f56 100644
+--- a/prebuilts/api/29.0/public/ioctl_defines
++++ b/prebuilts/api/29.0/public/ioctl_defines
+@@ -825,6 +825,7 @@ define(`FUNCTIONFS_ENDPOINT_REVMAP', `0x00006781')
+ define(`FUNCTIONFS_FIFO_FLUSH', `0x00006702')
+ define(`FUNCTIONFS_FIFO_STATUS', `0x00006701')
+ define(`FUNCTIONFS_INTERFACE_REVMAP', `0x00006780')
++define(`FUNCTIONFS_ENDPOINT_ALLOC', `0x000067e7')
+ define(`FW_CDEV_IOC_ADD_DESCRIPTOR', `0xc0182306')
+ define(`FW_CDEV_IOC_ALLOCATE', `0xc0202302')
+ define(`FW_CDEV_IOC_ALLOCATE_ISO_RESOURCE', `0xc018230d')
+diff --git a/prebuilts/api/30.0/public/ioctl_defines b/prebuilts/api/30.0/public/ioctl_defines
+index 4cc3bba517a29f5ae313a4c08e5ab5f5e7beb8ab..aa2795ac9bba20da201eb9c6bdae201433b697c4 100644
+--- a/prebuilts/api/30.0/public/ioctl_defines
++++ b/prebuilts/api/30.0/public/ioctl_defines
+@@ -830,6 +830,7 @@ define(`FUNCTIONFS_ENDPOINT_REVMAP', `0x00006781')
+ define(`FUNCTIONFS_FIFO_FLUSH', `0x00006702')
+ define(`FUNCTIONFS_FIFO_STATUS', `0x00006701')
+ define(`FUNCTIONFS_INTERFACE_REVMAP', `0x00006780')
++define(`FUNCTIONFS_ENDPOINT_ALLOC', `0x000067e7')
+ define(`FW_CDEV_IOC_ADD_DESCRIPTOR', `0xc0182306')
+ define(`FW_CDEV_IOC_ALLOCATE', `0xc0202302')
+ define(`FW_CDEV_IOC_ALLOCATE_ISO_RESOURCE', `0xc018230d')
+diff --git a/prebuilts/api/31.0/public/ioctl_defines b/prebuilts/api/31.0/public/ioctl_defines
+index 5ac4d9458bbdc0675ef1d5e62df5cdf4d2f03f65..3585d90ed776e9b6ba368cfccce39cf1b3e5cc00 100644
+--- a/prebuilts/api/31.0/public/ioctl_defines
++++ b/prebuilts/api/31.0/public/ioctl_defines
+@@ -846,6 +846,7 @@ define(`FUNCTIONFS_ENDPOINT_REVMAP', `0x00006781')
+ define(`FUNCTIONFS_FIFO_FLUSH', `0x00006702')
+ define(`FUNCTIONFS_FIFO_STATUS', `0x00006701')
+ define(`FUNCTIONFS_INTERFACE_REVMAP', `0x00006780')
++define(`FUNCTIONFS_ENDPOINT_ALLOC', `0x000067e7')
+ define(`FW_CDEV_IOC_ADD_DESCRIPTOR', `0xc0182306')
+ define(`FW_CDEV_IOC_ALLOCATE', `0xc0202302')
+ define(`FW_CDEV_IOC_ALLOCATE_ISO_RESOURCE', `0xc018230d')
+diff --git a/prebuilts/api/32.0/public/ioctl_defines b/prebuilts/api/32.0/public/ioctl_defines
+index 5ac4d9458bbdc0675ef1d5e62df5cdf4d2f03f65..3585d90ed776e9b6ba368cfccce39cf1b3e5cc00 100644
+--- a/prebuilts/api/32.0/public/ioctl_defines
++++ b/prebuilts/api/32.0/public/ioctl_defines
+@@ -846,6 +846,7 @@ define(`FUNCTIONFS_ENDPOINT_REVMAP', `0x00006781')
+ define(`FUNCTIONFS_FIFO_FLUSH', `0x00006702')
+ define(`FUNCTIONFS_FIFO_STATUS', `0x00006701')
+ define(`FUNCTIONFS_INTERFACE_REVMAP', `0x00006780')
++define(`FUNCTIONFS_ENDPOINT_ALLOC', `0x000067e7')
+ define(`FW_CDEV_IOC_ADD_DESCRIPTOR', `0xc0182306')
+ define(`FW_CDEV_IOC_ALLOCATE', `0xc0202302')
+ define(`FW_CDEV_IOC_ALLOCATE_ISO_RESOURCE', `0xc018230d')

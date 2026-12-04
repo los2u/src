@@ -1,0 +1,23 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Andrzej Perczak <linux@andrzejperczak.com>
+Date: Wed, 15 Jun 2022 11:34:36 +0200
+Subject: [PATCH] config: Optimize Launcher3 and Settings for speed
+
+Signed-off-by: Andrzej Perczak <linux@andrzejperczak.com>
+
+diff --git a/config/common.mk b/config/common.mk
+index 7fb6a50b457f0964c42e90b58f379595e9fed44e..216a217a151e8712516c595be677b4abae88c2ef 100644
+--- a/config/common.mk
++++ b/config/common.mk
+@@ -233,6 +233,11 @@ PRODUCT_DEXPREOPT_SPEED_APPS += \
+     CarSystemUI \
+     SystemUI
+ 
++PRODUCT_DEXPREOPT_SPEED_APPS += \
++    Launcher3QuickStep \
++    Settings \
++    TrebuchetQuickStep
++
+ PRODUCT_SYSTEM_DEFAULT_PROPERTIES += \
+     dalvik.vm.systemuicompilerfilter=speed
+ 

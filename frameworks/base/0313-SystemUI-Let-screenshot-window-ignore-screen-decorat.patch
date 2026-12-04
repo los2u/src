@@ -1,0 +1,35 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: LuK1337 <priv.luk@gmail.com>
+Date: Sun, 1 May 2022 21:17:28 +0200
+Subject: [PATCH] SystemUI: Let screenshot window ignore screen decorations
+
+This lets us select whole screen during partial screenshot.
+
+Fixes: https://gitlab.com/LineageOS/issues/android/-/issues/4631
+Change-Id: Ia309552c7ea6b0b834bb8bddb8f83117c1870261
+(cherry picked from commit c447d5e6ca3b2205f703ef9203c4b7fc939c1349)
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+
+diff --git a/packages/SystemUI/src/com/android/systemui/screenshot/LegacyScreenshotController.java b/packages/SystemUI/src/com/android/systemui/screenshot/LegacyScreenshotController.java
+index 698864e871f9f8877d6dd0e72fed6c22d490e84b..1cfaa594eee92aec1b5c398dc4ce58d61d7c9425 100644
+--- a/packages/SystemUI/src/com/android/systemui/screenshot/LegacyScreenshotController.java
++++ b/packages/SystemUI/src/com/android/systemui/screenshot/LegacyScreenshotController.java
+@@ -55,6 +55,7 @@ import android.view.View;
+ import android.view.ViewGroup;
+ import android.view.ViewRootImpl;
+ import android.view.ViewTreeObserver;
++import android.view.Window;
+ import android.view.WindowInsets;
+ import android.view.WindowManager;
+ import android.widget.Toast;
+@@ -217,6 +218,10 @@ public class LegacyScreenshotController implements InteractiveScreenshotHandler
+ 
+         mWindow = FloatingWindowUtil.getFloatingWindow(mContext);
+         mWindow.setWindowManager(mWindowManager, null, null);
++        mWindow.requestFeature(Window.FEATURE_NO_TITLE);
++        mWindow.requestFeature(Window.FEATURE_ACTIVITY_TRANSITIONS);
++        mWindow.setBackgroundDrawableResource(android.R.color.transparent);
++        mWindow.setDecorFitsSystemWindows(false);
+ 
+         mConfigChanges.applyNewConfig(context.getResources());
+         reloadAssets();

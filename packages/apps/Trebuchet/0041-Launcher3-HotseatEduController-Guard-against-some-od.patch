@@ -1,0 +1,36 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Ido Ben-Hur <idoybh2@gmail.com>
+Date: Tue, 2 May 2023 13:14:04 +0300
+Subject: [PATCH] Launcher3: HotseatEduController: Guard against some odd &
+ rare NPE
+
+idk why it happens.
+Launcher object should be init and setup, passed via constructors all the way up here.
+Anyways this function only tries to show a tip. Let's not crash for that.
+
+Log:
+E AndroidRuntime: FATAL EXCEPTION: main
+E AndroidRuntime: Process: com.android.launcher3, PID: 4821
+E AndroidRuntime: java.lang.NullPointerException: Attempt to invoke virtual method 'boolean com.android.launcher3.CellLayout.makeSpaceForHotseatMigration(boolean)' on a null object reference
+E AndroidRuntime: 	at com.android.launcher3.hybridhotseat.HotseatEduController.showEdu(HotseatEduController.java:165)
+E AndroidRuntime: 	at com.android.launcher3.hybridhotseat.HotseatPredictionController.lambda$showEdu$3$com-android-launcher3-hybridhotseat-HotseatPredictionController(HotseatPredictionController.java:159)
+E AndroidRuntime: 	at com.android.launcher3.hybridhotseat.HotseatPredictionController$$ExternalSyntheticLambda3.run(Unknown Source:2)
+E AndroidRuntime: 	at com.android.launcher3.anim.AnimatorListeners$RunnableSuccessListener.onAnimationSuccess(AnimatorListeners.java:97)
+E AndroidRuntime: 	at com.android.launcher3.anim.AnimationSuccessListener.onAnimationEnd(AnimationSuccessListener.java:40)
+...
+
+Change-Id: I4d820a156f89c883f444573b33fdef7e18671500
+Signed-off-by: Omkar Chandorkar <gotenksIN@aospa.co>
+
+diff --git a/quickstep/src/com/android/launcher3/hybridhotseat/HotseatEduController.java b/quickstep/src/com/android/launcher3/hybridhotseat/HotseatEduController.java
+index b77c43fc2f548ec2856009dfcd6a996b3f220567..625cd8dc71ef5c2d8047a5b77012fbc69fdc1212 100644
+--- a/quickstep/src/com/android/launcher3/hybridhotseat/HotseatEduController.java
++++ b/quickstep/src/com/android/launcher3/hybridhotseat/HotseatEduController.java
+@@ -154,6 +154,7 @@ public class HotseatEduController {
+     void showEdu() {
+         int childCount = mHotseat.getShortcutsAndWidgets().getChildCount();
+         CellLayout cellLayout = mLauncher.getWorkspace().getScreenWithId(Workspace.FIRST_SCREEN_ID);
++        if (cellLayout == null) return;
+         // hotseat is already empty and does not require migration. show edu tip
+         boolean requiresMigration = IntStream.range(0, childCount).anyMatch(i -> {
+             View v = mHotseat.getShortcutsAndWidgets().getChildAt(i);

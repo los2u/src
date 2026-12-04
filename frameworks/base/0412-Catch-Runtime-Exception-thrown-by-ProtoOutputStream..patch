@@ -1,0 +1,30 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Trong Vu <tvu28@ford.com>
+Date: Wed, 2 Jul 2025 10:55:37 +0700
+Subject: [PATCH] Catch Runtime Exception thrown by ProtoOutputStream.flush()
+ api
+
+Bug: 429041152
+
+When any IOException is received during flush operation of ProtoOutputStream, a RuntimeException is re-throwed. Failing to catch this exception resulted in exit of system_server process.
+
+Signed-off-by: Trong Vu <tvu28@ford.com>
+Change-Id: If408334dfee39d9884f385ed34bf37d6d5104131
+
+diff --git a/services/core/java/com/android/server/BootReceiver.java b/services/core/java/com/android/server/BootReceiver.java
+index 4713a8d23b183f8a76dcb25b7ed9be83e573aff9..f37a869dc1288fa0d4891ba47f33f2c503ea76c2 100644
+--- a/services/core/java/com/android/server/BootReceiver.java
++++ b/services/core/java/com/android/server/BootReceiver.java
+@@ -442,8 +442,10 @@ public class BootReceiver extends BroadcastReceiver {
+         } catch (FileNotFoundException ex) {
+             Slog.e(TAG, "failed to open for write: " + tombstoneProtoWithHeaders, ex);
+             throw ex;
+-        } catch (IOException ex) {
+-            Slog.e(TAG, "IO exception during write: " + tombstoneProtoWithHeaders, ex);
++        } catch (RuntimeException ex) {
++            // in the method ProtoOutputStream.flush(), it tries to catch IOException
++            // then re-throw RuntimeException, so better catch it here.
++            Slog.e(TAG, "failed to flush proto tombstone: " + tombstoneProtoWithHeaders, ex);
+         } finally {
+             // Remove the temporary file and unlock the lock.
+             if (tombstoneProtoWithHeaders != null) {

@@ -1,0 +1,37 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: lijilou <lijilou@xiaomi.corp-partner.google.com>
+Date: Mon, 6 May 2024 14:41:14 +0800
+Subject: [PATCH] FingerprintAuthenticationClient:fix NPE problem due to
+ getListener method return var is null.
+
+Bug: 338907035
+Change-Id: I875afd3eeeba24b731e68161060285dcaf3f41aa
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+Signed-off-by: Dmitrii <bankersenator@gmail.com>
+
+diff --git a/services/core/java/com/android/server/biometrics/sensors/fingerprint/aidl/FingerprintAuthenticationClient.java b/services/core/java/com/android/server/biometrics/sensors/fingerprint/aidl/FingerprintAuthenticationClient.java
+index dee4b4fd18c7890415a88b38ed787386491af762..372201bc8365ea5fd7187e414075c9603b9cd71d 100644
+--- a/services/core/java/com/android/server/biometrics/sensors/fingerprint/aidl/FingerprintAuthenticationClient.java
++++ b/services/core/java/com/android/server/biometrics/sensors/fingerprint/aidl/FingerprintAuthenticationClient.java
+@@ -450,7 +450,9 @@ public class FingerprintAuthenticationClient
+                     .Builder(BiometricSourceType.FINGERPRINT, getRequestReason(),
+                     getErrorString(getContext(), error, 0), error).build()
+             );
+-            getListener().onError(getSensorId(), getCookie(), error, 0 /* vendorCode */);
++            if (getListener() != null) {
++                getListener().onError(getSensorId(), getCookie(), error, 0 /* vendorCode */);
++            }
+         } catch (RemoteException e) {
+             Slog.e(TAG, "Remote exception", e);
+         }
+@@ -484,7 +486,9 @@ public class FingerprintAuthenticationClient
+                     .Builder(BiometricSourceType.FINGERPRINT, getRequestReason(),
+                     getErrorString(getContext(), error, 0), error).build()
+             );
+-            getListener().onError(getSensorId(), getCookie(), error, 0 /* vendorCode */);
++            if (getListener() != null) {
++                getListener().onError(getSensorId(), getCookie(), error, 0 /* vendorCode */);
++            }
+         } catch (RemoteException e) {
+             Slog.e(TAG, "Remote exception", e);
+         }

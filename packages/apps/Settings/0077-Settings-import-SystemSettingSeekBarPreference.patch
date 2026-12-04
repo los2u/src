@@ -1,0 +1,60 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Tim Zimmermann <tim@linux4.de>
+Date: Mon, 10 Apr 2023 08:26:37 +0200
+Subject: [PATCH] Settings: import SystemSettingSeekBarPreference
+
+Change-Id: Ibcfe622345d64b730da6fbcd2f6652c172f04368
+Signed-off-by: fukiame <fukiame@proton.me>
+
+diff --git a/src/com/android/settings/support/SystemSettingSeekBarPreference.java b/src/com/android/settings/support/SystemSettingSeekBarPreference.java
+new file mode 100644
+index 0000000000000000000000000000000000000000..4569d29482661763016229789b59da82d421135e
+--- /dev/null
++++ b/src/com/android/settings/support/SystemSettingSeekBarPreference.java
+@@ -0,0 +1,46 @@
++/*
++ * Copyright (C) 2023 The LeafOS Project
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ * http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++package com.android.settings.support;
++
++import android.content.Context;
++import android.util.AttributeSet;
++
++import com.android.settings.widget.LabeledSeekBarPreference;
++
++public class SystemSettingSeekBarPreference extends LabeledSeekBarPreference {
++
++    public SystemSettingSeekBarPreference(Context context, AttributeSet attrs, int defStyle,
++            int defStyleRes) {
++        super(context, attrs, defStyle, defStyleRes);
++        setPreferenceDataStore(new SystemSettingsStore(context.getContentResolver()));
++    }
++
++    public SystemSettingSeekBarPreference(Context context, AttributeSet attrs) {
++        super(context, attrs);
++        setPreferenceDataStore(new SystemSettingsStore(context.getContentResolver()));
++    }
++
++    public SystemSettingSeekBarPreference(Context context) {
++        super(context, null);
++        setPreferenceDataStore(new SystemSettingsStore(context.getContentResolver()));
++    }
++
++    @Override
++    protected void onSetInitialValue(boolean restoreValue, Object defaultValue) {
++        setProgress(restoreValue ? getPersistedInt((Integer) defaultValue) : (Integer) defaultValue);
++    }
++}

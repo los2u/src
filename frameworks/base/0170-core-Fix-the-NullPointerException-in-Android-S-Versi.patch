@@ -1,0 +1,50 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?=3D=3FUTF-8=3Fq=3F=3DE6=3D9D=3D8E=3DE6=3DAC=3DA2=3DE6=3DAC?=
+ =?UTF-8?q?=3DA2=3F=3D?= <lihuan3@xiaomi.com>
+Date: Wed, 13 Nov 2024 15:57:35 +0800
+Subject: [PATCH] core: Fix the NullPointerException in Android S
+ Version:mServicesData
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+mServicesData was create in android s version,and it is assigned the same
+time with mServices,but there is not the same code to guarantee values in
+mServicesData not null
+https://issuetracker.google.com/issues/218161565
+Test: start app from the push service and not crash
+
+Change-Id: I2d7d2fe1fbb9d433cf2079c690c876dc96a1ab5e
+Signed-off-by: 李欢欢 <lihuan3@xiaomi.com>
+
+diff --git a/core/java/android/app/ActivityThread.java b/core/java/android/app/ActivityThread.java
+index 48b74f2d07767eeaf43893f028028f6caa3d2ab8..eaff320397474ab88243b23ce806ddd2725cf73b 100644
+--- a/core/java/android/app/ActivityThread.java
++++ b/core/java/android/app/ActivityThread.java
+@@ -5155,7 +5155,7 @@ public final class ActivityThread extends ClientTransactionHandler
+         Service s = mServices.get(data.token);
+         if (DEBUG_SERVICE)
+             Slog.v(TAG, "handleBindService s=" + s + " rebind=" + data.rebind);
+-        if (s != null) {
++        if (s != null && createData != null) {
+             try {
+                 data.intent.setExtrasClassLoader(s.getClassLoader());
+                 data.intent.prepareToEnterProcess(isProtectedComponent(createData.info),
+@@ -5186,7 +5186,7 @@ public final class ActivityThread extends ClientTransactionHandler
+     private void handleUnbindService(BindServiceData data) {
+         CreateServiceData createData = mServicesData.get(data.token);
+         Service s = mServices.get(data.token);
+-        if (s != null) {
++        if (s != null && createData != null) {
+             try {
+                 data.intent.setExtrasClassLoader(s.getClassLoader());
+                 data.intent.prepareToEnterProcess(isProtectedComponent(createData.info),
+@@ -5293,7 +5293,7 @@ public final class ActivityThread extends ClientTransactionHandler
+     private void handleServiceArgs(ServiceArgsData data) {
+         CreateServiceData createData = mServicesData.get(data.token);
+         Service s = mServices.get(data.token);
+-        if (s != null) {
++        if (s != null && createData != null) {
+             try {
+                 if (data.args != null) {
+                     data.args.setExtrasClassLoader(s.getClassLoader());

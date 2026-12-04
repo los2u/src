@@ -1,0 +1,21 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Harsh <iamhp2k@gmail.com>
+Date: Thu, 2 Mar 2023 00:52:29 +0530
+Subject: [PATCH] Launcher3: PageIndicatorDots: null pointer Exception
+
+
+diff --git a/src/com/android/launcher3/pageindicators/PageIndicatorDots.java b/src/com/android/launcher3/pageindicators/PageIndicatorDots.java
+index a691e4509793bc9f9da1f9294d1ed0b04b4ba593..7e21c025d5e14dd2e1e018c2195b33aa017d32fe 100644
+--- a/src/com/android/launcher3/pageindicators/PageIndicatorDots.java
++++ b/src/com/android/launcher3/pageindicators/PageIndicatorDots.java
+@@ -189,6 +189,10 @@ public class PageIndicatorDots extends View implements Insettable, PageIndicator
+         mTotalScroll = totalScroll;
+ 
+         int scrollPerPage = totalScroll / (mNumPages - 1);
++        if (scrollPerPage == 0) {
++            return;
++        }
++
+         int pageToLeft = scrollPerPage == 0 ? 0 : currentScroll / scrollPerPage;
+         int pageToLeftScroll = pageToLeft * scrollPerPage;
+         int pageToRightScroll = pageToLeftScroll + scrollPerPage;

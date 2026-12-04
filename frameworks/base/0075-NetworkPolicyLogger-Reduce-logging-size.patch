@@ -1,0 +1,23 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: minaripenguin <minaripenguin@users.noreply.github.com>
+Date: Wed, 24 Sep 2025 19:45:56 +0800
+Subject: [PATCH] NetworkPolicyLogger: Reduce logging size
+
+
+diff --git a/services/core/java/com/android/server/net/NetworkPolicyLogger.java b/services/core/java/com/android/server/net/NetworkPolicyLogger.java
+index 681aa8aef219b3da0932bb361cef2183d6f01946..a30008971cd6c87b32051057d24e6871d2267fa9 100644
+--- a/services/core/java/com/android/server/net/NetworkPolicyLogger.java
++++ b/services/core/java/com/android/server/net/NetworkPolicyLogger.java
+@@ -66,10 +66,8 @@ public class NetworkPolicyLogger {
+     static final boolean LOGD = Log.isLoggable(TAG, Log.DEBUG);
+     static final boolean LOGV = Log.isLoggable(TAG, Log.VERBOSE);
+ 
+-    private static final int MAX_LOG_SIZE =
+-            ActivityManager.isLowRamDeviceStatic() ? 100 : 400;
+-    private static final int MAX_NETWORK_BLOCKED_LOG_SIZE =
+-            ActivityManager.isLowRamDeviceStatic() ? 100 : 400;
++    private static final int MAX_LOG_SIZE = 100;
++    private static final int MAX_NETWORK_BLOCKED_LOG_SIZE = 100;
+ 
+     private static final int EVENT_TYPE_GENERIC = 0;
+     private static final int EVENT_NETWORK_BLOCKED = 1;

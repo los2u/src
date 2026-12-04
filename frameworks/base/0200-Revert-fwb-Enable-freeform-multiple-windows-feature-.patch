@@ -1,0 +1,85 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: fukiame <fukiame@proton.me>
+Date: Sun, 11 Jan 2026 15:04:39 +0700
+Subject: [PATCH] Revert "fwb: Enable freeform/multiple windows feature by
+ default"
+
+This reverts commit 10dc58fbf6f59c762f9a369c2d25b95763dcd75c.
+
+diff --git a/core/java/com/android/internal/policy/PhoneWindow.java b/core/java/com/android/internal/policy/PhoneWindow.java
+index adc79462994d40bf9088926cdbe2a345a64354f4..e0529b339d4afd462388befdf662989092e88cbe 100644
+--- a/core/java/com/android/internal/policy/PhoneWindow.java
++++ b/core/java/com/android/internal/policy/PhoneWindow.java
+@@ -434,7 +434,7 @@ public class PhoneWindow extends Window implements MenuBuilder.Callback {
+         // Even though the device doesn't support picture-in-picture mode,
+         // an user can force using it through developer options.
+         boolean forceResizable = Settings.Global.getInt(context.getContentResolver(),
+-                DEVELOPMENT_FORCE_RESIZABLE_ACTIVITIES, 1) != 0;
++                DEVELOPMENT_FORCE_RESIZABLE_ACTIVITIES, 0) != 0;
+         mSupportsPictureInPicture = forceResizable || context.getPackageManager().hasSystemFeature(
+                 PackageManager.FEATURE_PICTURE_IN_PICTURE);
+         mActivityConfigCallback = activityConfigCallback;
+diff --git a/libs/WindowManager/Shell/src/com/android/wm/shell/freeform/FreeformComponents.java b/libs/WindowManager/Shell/src/com/android/wm/shell/freeform/FreeformComponents.java
+index 91ee4924b9719bd07ec997b227fedfcfed37c43d..24b74c636630a7a5938fda91b16cfebb978d1fd0 100644
+--- a/libs/WindowManager/Shell/src/com/android/wm/shell/freeform/FreeformComponents.java
++++ b/libs/WindowManager/Shell/src/com/android/wm/shell/freeform/FreeformComponents.java
+@@ -58,7 +58,7 @@ public class FreeformComponents {
+     public static boolean isFreeformEnabled(Context context) {
+         return context.getPackageManager().hasSystemFeature(FEATURE_FREEFORM_WINDOW_MANAGEMENT)
+                 || Settings.Global.getInt(context.getContentResolver(),
+-                DEVELOPMENT_ENABLE_FREEFORM_WINDOWS_SUPPORT, 1) != 0;
++                DEVELOPMENT_ENABLE_FREEFORM_WINDOWS_SUPPORT, 0) != 0;
+     }
+ 
+     /**
+diff --git a/packages/SettingsProvider/res/values/defaults.xml b/packages/SettingsProvider/res/values/defaults.xml
+index 6f84c3bf9e45246ef7ecb8cab8f5b63b60c268ac..25dbef286882a4ae78e61594f409f99940b2b018 100644
+--- a/packages/SettingsProvider/res/values/defaults.xml
++++ b/packages/SettingsProvider/res/values/defaults.xml
+@@ -259,7 +259,7 @@
+     <integer name="def_accessibility_magnification_capabilities">3</integer>
+ 
+     <!-- Default for Settings.Global.DEVELOPMENT_ENABLE_NON_RESIZABLE_MULTI_WINDOW -->
+-    <bool name="def_enable_non_resizable_multi_window">true</bool>
++    <bool name="def_enable_non_resizable_multi_window">false</bool>
+ 
+     <!-- Default for Settings.Secure.ACCESSIBILITY_BUTTON_MODE -->
+     <integer name="def_accessibility_button_mode">1</integer>
+diff --git a/packages/SystemUI/shared/src/com/android/systemui/shared/system/ActivityManagerWrapper.java b/packages/SystemUI/shared/src/com/android/systemui/shared/system/ActivityManagerWrapper.java
+index 52a6f654c9b13ad542775581eedf9db944b2a8e6..ed9ba7aa455bac5fa415458c536f0250061c8bce 100644
+--- a/packages/SystemUI/shared/src/com/android/systemui/shared/system/ActivityManagerWrapper.java
++++ b/packages/SystemUI/shared/src/com/android/systemui/shared/system/ActivityManagerWrapper.java
+@@ -303,7 +303,7 @@ public class ActivityManagerWrapper {
+      */
+     public boolean supportsFreeformMultiWindow(Context context) {
+         final boolean freeformDevOption = Settings.Global.getInt(context.getContentResolver(),
+-                Settings.Global.DEVELOPMENT_ENABLE_FREEFORM_WINDOWS_SUPPORT, 1) != 0;
++                Settings.Global.DEVELOPMENT_ENABLE_FREEFORM_WINDOWS_SUPPORT, 0) != 0;
+         return ActivityTaskManager.supportsMultiWindow(context)
+                 && (context.getPackageManager().hasSystemFeature(
+                 PackageManager.FEATURE_FREEFORM_WINDOW_MANAGEMENT)
+diff --git a/services/core/java/com/android/server/wm/ActivityTaskManagerService.java b/services/core/java/com/android/server/wm/ActivityTaskManagerService.java
+index 96d2c1277be49c352bc3ae3853acdd8361ee30fa..bb64da358a163c93462551610a6457db85dee9f7 100644
+--- a/services/core/java/com/android/server/wm/ActivityTaskManagerService.java
++++ b/services/core/java/com/android/server/wm/ActivityTaskManagerService.java
+@@ -921,7 +921,7 @@ public class ActivityTaskManagerService extends IActivityTaskManager.Stub {
+         final boolean freeformWindowManagement =
+                 mContext.getPackageManager().hasSystemFeature(FEATURE_FREEFORM_WINDOW_MANAGEMENT)
+                         || Settings.Global.getInt(
+-                        resolver, DEVELOPMENT_ENABLE_FREEFORM_WINDOWS_SUPPORT, 1) != 0;
++                        resolver, DEVELOPMENT_ENABLE_FREEFORM_WINDOWS_SUPPORT, 0) != 0;
+ 
+         final boolean supportsMultiWindow = ActivityTaskManager.supportsMultiWindow(mContext);
+         final boolean supportsPictureInPicture = supportsMultiWindow &&
+@@ -935,9 +935,9 @@ public class ActivityTaskManagerService extends IActivityTaskManager.Stub {
+                 .hasSystemFeature(FEATURE_ACTIVITIES_ON_SECONDARY_DISPLAYS);
+         final boolean forceRtl = Settings.Global.getInt(resolver, DEVELOPMENT_FORCE_RTL, 0) != 0;
+         final boolean forceResizable = Settings.Global.getInt(
+-                resolver, DEVELOPMENT_FORCE_RESIZABLE_ACTIVITIES, 1) != 0;
++                resolver, DEVELOPMENT_FORCE_RESIZABLE_ACTIVITIES, 0) != 0;
+         final boolean devEnableNonResizableMultiWindow = Settings.Global.getInt(
+-                resolver, DEVELOPMENT_ENABLE_NON_RESIZABLE_MULTI_WINDOW, 1) != 0;
++                resolver, DEVELOPMENT_ENABLE_NON_RESIZABLE_MULTI_WINDOW, 0) != 0;
+         final int supportsNonResizableMultiWindow = mContext.getResources().getInteger(
+                 com.android.internal.R.integer.config_supportsNonResizableMultiWindow);
+         final int respectsActivityMinWidthHeightMultiWindow = mContext.getResources().getInteger(

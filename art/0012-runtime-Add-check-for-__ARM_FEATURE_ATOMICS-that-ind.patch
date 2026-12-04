@@ -1,0 +1,23 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: XeonDead <xeondead@gmail.com>
+Date: Thu, 10 Apr 2025 01:12:55 +0800
+Subject: [PATCH] runtime: Add check for __ARM_FEATURE_ATOMICS that indicates
+ LSE atomics availability on target
+
+fixes: Mismatch between dex2oat instruction set features to use (ISA: Arm64 Feature string: -a53,crc,lse,fp16,dotprod,-sve) and those from CPP defines (ISA: Arm64 Feature string: -a53,crc,-lse,fp16,dotprod,-sve)
+
+Signed-off-by: XeonDead <xeondead@gmail.com>
+
+diff --git a/runtime/arch/arm64/instruction_set_features_arm64.cc b/runtime/arch/arm64/instruction_set_features_arm64.cc
+index 9906580d14c7398c6f97e4cb98f05f01b8b0303b..e7a35a438d236b1546f99bebb0f2b1b00fad5a6f 100644
+--- a/runtime/arch/arm64/instruction_set_features_arm64.cc
++++ b/runtime/arch/arm64/instruction_set_features_arm64.cc
+@@ -216,7 +216,7 @@ Arm64FeaturesUniquePtr Arm64InstructionSetFeatures::FromCppDefines() {
+   has_crc = true;
+ #endif
+ 
+-#if defined (__ARM_ARCH_8_1A__) || defined (__ARM_ARCH_8_2A__)
++#if defined (__ARM_FEATURE_ATOMICS)
+   // There is no specific ACLE macro defined for ARMv8.1 LSE features.
+   has_lse = true;
+ #endif

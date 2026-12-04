@@ -1,0 +1,41 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: rmp22 <195054967+rmp22@users.noreply.github.com>
+Date: Sat, 8 Mar 2025 05:41:13 +0800
+Subject: [PATCH] InstallPackageHelper: Fix crash during update verification
+
+--------- beginning of crash
+03-07 17:19:22.423  1534  1715 E AndroidRuntime: *** FATAL EXCEPTION IN SYSTEM PROCESS: PackageManager
+03-07 17:19:22.423  1534  1715 E AndroidRuntime: java.lang.NullPointerException: Attempt to invoke virtual method 'int com.android.server.pm.PackageSetting.getTargetSdkVersion()' on a null object reference
+03-07 17:19:22.423  1534  1715 E AndroidRuntime: 	at com.android.server.pm.InstallPackageHelper.preparePackageLI(InstallPackageHelper.java:1415)
+03-07 17:19:22.423  1534  1715 E AndroidRuntime: 	at com.android.server.pm.InstallPackageHelper.prepareInstallPackages(InstallPackageHelper.java:1039)
+03-07 17:19:22.423  1534  1715 E AndroidRuntime: 	at com.android.server.pm.InstallPackageHelper.installPackagesTraced(InstallPackageHelper.java:1018)
+03-07 17:19:22.423  1534  1715 E AndroidRuntime: 	at com.android.server.pm.PackageManagerService.installPackagesTraced(PackageManagerService.java:8146)
+03-07 17:19:22.423  1534  1715 E AndroidRuntime: 	at com.android.server.pm.InstallingSession.processApkInstallRequests(InstallingSession.java:547)
+03-07 17:19:22.423  1534  1715 E AndroidRuntime: 	at com.android.server.pm.InstallingSession.processInstallRequests(InstallingSession.java:536)
+03-07 17:19:22.423  1534  1715 E AndroidRuntime: 	at com.android.server.pm.InstallingSession.lambda$processPendingInstall$0(InstallingSession.java:297)
+03-07 17:19:22.423  1534  1715 E AndroidRuntime: 	at com.android.server.pm.InstallingSession.$r8$lambda$3YxEVU-qWs8li-YcaWhP_DprQyQ(InstallingSession.java:0)
+03-07 17:19:22.423  1534  1715 E AndroidRuntime: 	at com.android.server.pm.InstallingSession$$ExternalSyntheticLambda1.run(R8$$SyntheticClass:0)
+03-07 17:19:22.423  1534  1715 E AndroidRuntime: 	at android.os.Handler.handleCallback(Handler.java:991)
+03-07 17:19:22.423  1534  1715 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:102)
+03-07 17:19:22.423  1534  1715 E AndroidRuntime: 	at android.os.Looper.loopOnce(Looper.java:232)
+03-07 17:19:22.423  1534  1715 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:317)
+03-07 17:19:22.423  1534  1715 E AndroidRuntime: 	at android.os.HandlerThread.run(HandlerThread.java:85)
+03-07 17:19:22.423  1534  1715 E AndroidRuntime: 	at com.android.server.ServiceThread.run(ServiceThread.java:46)
+
+Change-Id: Idae999d58f727b430015be814085376becca69e2
+Signed-off-by: rmp22 <195054967+rmp22@users.noreply.github.com>
+
+diff --git a/services/core/java/com/android/server/pm/InstallPackageHelper.java b/services/core/java/com/android/server/pm/InstallPackageHelper.java
+index e825a91e477e85479cacd6746dcd834faff26881..448e3e5e93b78c2c44ff5dcb6e388f1f5fe9e830 100644
+--- a/services/core/java/com/android/server/pm/InstallPackageHelper.java
++++ b/services/core/java/com/android/server/pm/InstallPackageHelper.java
+@@ -1560,6 +1560,9 @@ final class InstallPackageHelper {
+                     replace = true;
+                     if (DEBUG_INSTALL) Slog.d(TAG, "Replace existing package: " + pkgName);
+                 }
++                if (replace && ps == null) {
++                    replace = false;
++                }
+                 if (replace) {
+                     // Prevent apps opting out from runtime permissions
+                     final int oldTargetSdk = ps.getTargetSdkVersion();

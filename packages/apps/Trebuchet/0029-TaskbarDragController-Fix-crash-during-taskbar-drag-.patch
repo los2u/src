@@ -1,0 +1,39 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: rmp22 <195054967+rmp22@users.noreply.github.com>
+Date: Sun, 30 Mar 2025 08:28:33 +0800
+Subject: [PATCH] TaskbarDragController: Fix crash during taskbar drag end
+
+03-29 18:29:15.471 E/AndroidRuntime(8157): FATAL EXCEPTION: main
+03-29 18:29:15.471 E/AndroidRuntime(8157): Process: com.android.launcher3, PID: 8157
+03-29 18:29:15.471 E/AndroidRuntime(8157): java.lang.NullPointerException: Attempt to write to field 'boolean com.android.launcher3.DropTarget$DragObject.deferDragViewCleanupPostAnimation' on a null object reference in method 'void com.android.launcher3.taskbar.TaskbarDragController.endDrag()'
+03-29 18:29:15.471 E/AndroidRuntime(8157): 	at com.android.launcher3.taskbar.TaskbarDragController.endDrag(TaskbarDragController.java:542)
+03-29 18:29:15.471 E/AndroidRuntime(8157): 	at com.android.launcher3.dragndrop.DragController.cancelDrag(DragController.java:277)
+03-29 18:29:15.471 E/AndroidRuntime(8157): 	at com.android.launcher3.dragndrop.DragController.onControllerInterceptTouchEvent(DragController.java:415)
+03-29 18:29:15.471 E/AndroidRuntime(8157): 	at com.android.launcher3.views.BaseDragLayer.findControllerToHandleTouch(BaseDragLayer.java:185)
+03-29 18:29:15.471 E/AndroidRuntime(8157): 	at com.android.launcher3.views.BaseDragLayer.findActiveController(BaseDragLayer.java:195)
+03-29 18:29:15.471 E/AndroidRuntime(8157): 	at com.android.launcher3.views.BaseDragLayer.onTouchEvent(BaseDragLayer.java:273)
+03-29 18:29:15.471 E/AndroidRuntime(8157): 	at android.view.View.performOnTouchCallback(View.java:16621)
+03-29 18:29:15.471 E/AndroidRuntime(8157): 	at android.view.View.dispatchTouchEvent(View.java:16574)
+03-29 18:29:15.471 E/AndroidRuntime(8157): 	at android.view.ViewGroup.dispatchTransformedTouchEvent(ViewGroup.java:3138)
+03-29 18:29:15.471 E/AndroidRuntime(8157): 	at android.view.ViewGroup.dispatchTouchEvent(ViewGroup.java:2814)
+03-29 18:29:15.471 E/AndroidRuntime(8157): 	at com.android.launcher3.views.BaseDragLayer.dispatchTouchEvent(BaseDragLayer.java:305)
+03-29 18:29:15.471 E/AndroidRuntime(8157): 	at com.android.launcher3.taskbar.TaskbarDragLayer.dispatchTouchEvent(TaskbarDragLayer.java:266)
+03-29 18:29:15.471 E/AndroidRuntime(8157): 	at com.android.launcher3.taskbar.TaskbarManager$4.dispatchTouchEvent(TaskbarManager.java:865)
+03-29 18:29:15.471 E/AndroidRuntime(8157): 	at android.view.View.dispatchPointerEvent(View.java:16904)
+
+Change-Id: I446dce27ccc8e665ee3d318f96d36461442d2eb0
+
+diff --git a/quickstep/src/com/android/launcher3/taskbar/TaskbarDragController.java b/quickstep/src/com/android/launcher3/taskbar/TaskbarDragController.java
+index fc307b2e889cd2794a866d88b4395b21b1abc700..b774e86e38b0b880207060279791cda53b2e2e3f 100644
+--- a/quickstep/src/com/android/launcher3/taskbar/TaskbarDragController.java
++++ b/quickstep/src/com/android/launcher3/taskbar/TaskbarDragController.java
+@@ -531,6 +531,9 @@ public class TaskbarDragController extends DragController<BaseTaskbarContext> im
+     @Override
+     protected void endDrag() {
+         if (mDisallowGlobalDrag) {
++            if (mDragObject == null) {
++                return;
++            }
+             // We need to explicitly set deferDragViewCleanupPostAnimation to true here so the
+             // super call doesn't remove it from the drag layer before the animation completes.
+             // This variable gets set in to false in super.dispatchDropComplete() because it

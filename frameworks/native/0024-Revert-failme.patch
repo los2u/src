@@ -1,0 +1,31 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: fukiame <fukiame@proton.me>
+Date: Mon, 12 Jan 2026 00:22:10 +0700
+Subject: [PATCH] Revert "failme"
+
+This reverts commit bc752e28b264a15443a2e2ca41dc572f2a5d81b7.
+
+diff --git a/services/sensorservice/SensorService.cpp b/services/sensorservice/SensorService.cpp
+index ef63d1209743b679e492462bc370b0c4495b0d0c..79b004f4596986efb64bd9c6ef083738d85c8a38 100644
+--- a/services/sensorservice/SensorService.cpp
++++ b/services/sensorservice/SensorService.cpp
+@@ -2037,7 +2037,7 @@ int SensorService::getDeviceIdFromHandle(int handle) const {
+ }
+ 
+ status_t SensorService::enable(const sp<SensorEventConnection>& connection,
+-        int handle, nsecs_t samplingPeriodNs, nsecs_t maxBatchReportLatencyNs,
++        int handle, nsecs_t samplingPeriodNs, nsecs_t maxBatchReportLatencyNs, int reservedFlags,
+         const String16& opPackageName) {
+     if (mInitCheck != NO_ERROR)
+         return mInitCheck;
+@@ -2130,6 +2130,10 @@ status_t SensorService::enable(const sp<SensorEventConnection>& connection,
+         samplingPeriodNs = minDelayNs;
+     }
+ 
++    ALOGI_IF(DEBUG_CONNECTIONS, "Calling batch handle==%d flags=%d"
++                                "rate=%" PRId64 " timeout== %" PRId64"",
++             handle, reservedFlags, samplingPeriodNs, maxBatchReportLatencyNs);
++
+     status_t err = sensor->batch(connection.get(), handle, 0, samplingPeriodNs,
+                                  maxBatchReportLatencyNs);
+ 

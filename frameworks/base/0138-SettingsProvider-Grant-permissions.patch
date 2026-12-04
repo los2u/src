@@ -1,0 +1,47 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: 1582130940 <19632674+1582130940@users.noreply.github.com>
+Date: Sun, 28 Aug 2022 01:00:11 +0800
+Subject: [PATCH] SettingsProvider: Grant permissions
+
+* Add missing INTERACT_ACROSS_USERS_FULL permission
+AdrianDC <radian.dc@gmail.com>
+
+* Grant device config permissions
+Ali B <abittin@gmail.com>
+
+Co-authored-by: AdrianDC <radian.dc@gmail.com>
+Co-authored-by: Ali B <abittin@gmail.com>
+
+diff --git a/data/etc/privapp-permissions-platform.xml b/data/etc/privapp-permissions-platform.xml
+index 4a3fc9c0ef7cb95cfbc812861c405d87747a9b9b..41511bd2d1b871714dda451eb33f819eb9ef08d1 100644
+--- a/data/etc/privapp-permissions-platform.xml
++++ b/data/etc/privapp-permissions-platform.xml
+@@ -659,9 +659,11 @@ applications that come with the platform
+     <privapp-permissions package="com.android.settings">
+         <permission name="android.permission.INSTALL_DYNAMIC_SYSTEM"/>
+         <permission name="android.permission.BIND_CELL_BROADCAST_SERVICE"/>
++        <permission name="android.permission.READ_DEVICE_CONFIG"/>
+         <permission name="android.permission.READ_SAFETY_CENTER_STATUS" />
+         <permission name="android.permission.SEND_SAFETY_CENTER_UPDATE" />
+         <permission name="android.permission.READ_SYSTEM_GRAMMATICAL_GENDER"/>
++        <permission name="android.permission.WRITE_DEVICE_CONFIG"/>
+     </privapp-permissions>
+ 
+     <privapp-permissions package="com.android.bips">
+diff --git a/packages/SettingsProvider/AndroidManifest.xml b/packages/SettingsProvider/AndroidManifest.xml
+index 79677eeac42961b0f12c5c481e39251d5b97f12c..671c2e3e2501bd8b69afaa795bf5a562322dfbb5 100644
+--- a/packages/SettingsProvider/AndroidManifest.xml
++++ b/packages/SettingsProvider/AndroidManifest.xml
+@@ -6,6 +6,12 @@
+     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+     <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
+ 
++    <!-- ActivityManager -->
++    <uses-permission android:name="android.permission.INTERACT_ACROSS_USERS_FULL" />
++    <!-- DeviceConfig -->
++    <uses-permission android:name="android.permission.READ_DEVICE_CONFIG" />
++    <uses-permission android:name="android.permission.WRITE_DEVICE_CONFIG" />
++
+     <application android:allowClearUserData="false"
+                  android:label="@string/app_label"
+                  android:process="system"
