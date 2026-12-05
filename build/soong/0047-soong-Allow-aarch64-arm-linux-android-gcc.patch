@@ -1,0 +1,26 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: sbwml <984419930@qq.com>
+Date: Wed, 20 Sep 2023 22:55:04 +0800
+Subject: [PATCH] soong: Allow aarch64|arm-linux-android-gcc
+
+
+diff --git a/ui/build/paths/config.go b/ui/build/paths/config.go
+index 7cd264c1d958b98f74c0f3668784a116f93c6365..174a2ab94dc96dcff065ea2887ea78d5bd20cb0b 100644
+--- a/ui/build/paths/config.go
++++ b/ui/build/paths/config.go
+@@ -156,6 +156,7 @@ var Configuration = map[string]PathConfig{
+ 	"aarch64-linux-android-c++filt":      Allowed,
+ 	"aarch64-linux-android-dwp":          Allowed,
+ 	"aarch64-linux-android-elfedit":      Allowed,
++	"aarch64-linux-android-gcc":          Allowed,
+ 	"aarch64-linux-android-gcc-ar":       Allowed,
+ 	"aarch64-linux-android-gcc-nm":       Allowed,
+ 	"aarch64-linux-android-gcc-ranlib":   Allowed,
+@@ -180,6 +181,7 @@ var Configuration = map[string]PathConfig{
+ 	"arm-linux-androideabi-cpp":          Allowed,
+ 	"arm-linux-androideabi-dwp":          Allowed,
+ 	"arm-linux-androideabi-elfedit":      Allowed,
++	"arm-linux-androideabi-gcc":          Allowed,
+ 	"arm-linux-androideabi-gcc-ar":       Allowed,
+ 	"arm-linux-androideabi-gcc-nm":       Allowed,
+ 	"arm-linux-androideabi-gcc-ranlib":   Allowed,

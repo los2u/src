@@ -9,7 +9,7 @@ Change-Id: Ie0fee12b80eac9baca6f401a931e2bd81eb9a02d
 Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
 
 diff --git a/lineage/res/res/values/config.xml b/lineage/res/res/values/config.xml
-index 13fc899fc695df93127b1323a7445025f9da623e..b029ae1ca7f905f87b77c17f1e049cbf3178bd48 100644
+index 6848034ff5d718eb2b3e4c1dc891a38c647fe3d1..02bdf80733a950c8ff5cf51579d69db850eb2ee0 100644
 --- a/lineage/res/res/values/config.xml
 +++ b/lineage/res/res/values/config.xml
 @@ -21,7 +21,7 @@

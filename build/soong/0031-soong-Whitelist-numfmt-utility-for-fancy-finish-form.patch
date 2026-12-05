@@ -1,0 +1,20 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Dan Cartier <nospamdan1@gmail.com>
+Date: Wed, 20 Sep 2023 22:26:52 +0800
+Subject: [PATCH] soong: Whitelist numfmt utility for fancy finish formatting
+
+Change-Id: Ib59e36900e5817357a6c7b30953699afec4a204b
+Signed-off-by: Dan Cartier <nospamdan1@gmail.com>
+
+diff --git a/ui/build/paths/config.go b/ui/build/paths/config.go
+index 48cd0020a100eb0a51fc89f3724db974a070c806..04844466de17e2b1368a37f60ca2e01cebf31b34 100644
+--- a/ui/build/paths/config.go
++++ b/ui/build/paths/config.go
+@@ -119,6 +119,7 @@ var Configuration = map[string]PathConfig{
+ 	"lsof":        Allowed,
+ 	"m4":          Allowed,
+ 	"nproc":       Allowed,
++	"numfmt":      Allowed,
+ 	"openssl":     Allowed,
+ 	"perl":        Allowed,
+ 	"pstree":      Allowed,

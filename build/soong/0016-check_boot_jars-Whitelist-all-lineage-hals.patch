@@ -1,0 +1,22 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: someone5678 <someone5678@users.noreply.github.com>
+Date: Fri, 3 May 2024 12:34:21 +0800
+Subject: [PATCH] check_boot_jars: Whitelist all lineage hals
+
+Change-Id: Ibc922034be8407d26c0236f199da3c522ef27c65
+
+diff --git a/scripts/check_boot_jars/package_allowed_list.txt b/scripts/check_boot_jars/package_allowed_list.txt
+index 5ccd767bbc0dc8a8e863664f2098f1de31c12853..895b55b1c01f6979789c3761fe7b9494d62f17ef 100644
+--- a/scripts/check_boot_jars/package_allowed_list.txt
++++ b/scripts/check_boot_jars/package_allowed_list.txt
+@@ -264,6 +264,10 @@ org\.chromium\.arc\..*
+ # Lineage adds
+ lineageos\.platform
+ org\.lineageos\.platform\.internal
++vendor\.lineage\..*
++vendor\.lineage\.health.*
++vendor\.lineage\.livedisplay.*
++vendor\.lineage\.touch.*
+ 
+ # NT adds
+ com\.nothing

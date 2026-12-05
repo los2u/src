@@ -1,0 +1,19 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Anay Wadhera <awadhera@berkeley.edu>
+Date: Fri, 29 May 2020 23:42:11 -0700
+Subject: [PATCH] soong: Whitelist ccache
+
+Change-Id: I68e5321804c8b1b4a6fcd4690de197440bef6ea6
+
+diff --git a/ui/build/paths/config.go b/ui/build/paths/config.go
+index c0603f85376353b1c609adc00cc8392d39067a72..f6a5ab5f3496dd68e212be6e798fd59b89d45e44 100644
+--- a/ui/build/paths/config.go
++++ b/ui/build/paths/config.go
+@@ -89,6 +89,7 @@ var Configuration = map[string]PathConfig{
+ 	"bash":        Allowed,
+ 	"bison":       Allowed,
+ 	"brotli":      Allowed,
++	"ccache":      Allowed,
+ 	"diff":        Allowed,
+ 	"dlv":         Allowed,
+ 	"expr":        Allowed,

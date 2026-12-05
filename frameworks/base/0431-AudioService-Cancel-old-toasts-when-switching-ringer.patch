@@ -10,10 +10,10 @@ Signed-off-by: Dmitrii <bankersenator@gmail.com>
 Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
 
 diff --git a/services/core/java/com/android/server/audio/AudioService.java b/services/core/java/com/android/server/audio/AudioService.java
-index e4285c62e386010ae1020293706136bd692d1a5e..c3311b29b9fa8567d469e47c054f15eaecd89360 100644
+index 92adc1775debd9aa96bd4def96fbc83cf863990c..a10f602f1f2ac5382aa40a9bbef774ef2ac282d9 100644
 --- a/services/core/java/com/android/server/audio/AudioService.java
 +++ b/services/core/java/com/android/server/audio/AudioService.java
-@@ -6174,6 +6174,8 @@ public class AudioService extends IAudioService.Stub
+@@ -6179,6 +6179,8 @@ public class AudioService extends IAudioService.Stub
          setRingerMode(ringerMode, caller, false /*external*/);
      }
  
@@ -22,7 +22,7 @@ index e4285c62e386010ae1020293706136bd692d1a5e..c3311b29b9fa8567d469e47c054f15ea
      public void silenceRingerModeInternal(String reason) {
          VibrationEffect effect = null;
          int ringerMode = AudioManager.RINGER_MODE_SILENT;
-@@ -6201,7 +6203,9 @@ public class AudioService extends IAudioService.Stub
+@@ -6206,7 +6208,9 @@ public class AudioService extends IAudioService.Stub
          }
          maybeVibrate(effect, reason);
          setRingerModeInternal(ringerMode, reason);

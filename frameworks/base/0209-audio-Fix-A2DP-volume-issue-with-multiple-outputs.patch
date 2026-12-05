@@ -37,10 +37,10 @@ Signed-off-by: Tomoki Yonezawa <Tomoki.Yonezawa@sony.com>
 Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
 
 diff --git a/services/core/java/com/android/server/audio/AudioService.java b/services/core/java/com/android/server/audio/AudioService.java
-index eb88012f8483eda282313591116c06d16b4df000..d7480eecb39bb9b589e2a368c0995cb8bdebd13f 100644
+index 57dfb341a5f812561d183fdf7484c01c29f08459..937aeb8ef702a5f7c08e7764c9b8fc3453676351 100644
 --- a/services/core/java/com/android/server/audio/AudioService.java
 +++ b/services/core/java/com/android/server/audio/AudioService.java
-@@ -5037,11 +5037,23 @@ public class AudioService extends IAudioService.Stub
+@@ -5042,11 +5042,23 @@ public class AudioService extends IAudioService.Stub
              streamType = AudioManager.STREAM_BLUETOOTH_SCO;
          }
  

@@ -1,0 +1,21 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: hmtheboy154 <buingoc67@gmail.com>
+Date: Wed, 20 Sep 2023 22:21:13 +0800
+Subject: [PATCH] soong: Whitelist install
+
+For copy-firmware.sh script
+
+Change-Id: Ida5caf311796b105396d4bd041b353608a904933
+
+diff --git a/ui/build/paths/config.go b/ui/build/paths/config.go
+index 1ef6731885a05d4862d704306d1fb5b040bd4d39..db39a587cdd98ee729c52873b2c1ff03a186b5ab 100644
+--- a/ui/build/paths/config.go
++++ b/ui/build/paths/config.go
+@@ -107,6 +107,7 @@ var Configuration = map[string]PathConfig{
+ 	"git":         Allowed,
+ 	"grep":        Allowed,
+ 	"hexdump":     Allowed,
++	"install":     Allowed,
+ 	"jar":         Allowed,
+ 	"java":        Allowed,
+ 	"javap":       Allowed,

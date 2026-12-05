@@ -1,0 +1,21 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Julian Veit <claymore1298@gmail.com>
+Date: Wed, 20 Sep 2023 22:30:47 +0800
+Subject: [PATCH] soong: Whitelist python3.6 and fix Changelog
+
+Change-Id: Ica31e9595e8ab722daac7f5b20f0b500cd7090d1
+
+diff --git a/ui/build/paths/config.go b/ui/build/paths/config.go
+index ea8de13040a3f27b694638e153af6660c303ed88..765f74da6fe5de740125174ea368346db793314e 100644
+--- a/ui/build/paths/config.go
++++ b/ui/build/paths/config.go
+@@ -124,6 +124,9 @@ var Configuration = map[string]PathConfig{
+ 	"pahole":      Allowed,
+ 	"perl":        Allowed,
+ 	"pstree":      Allowed,
++	"python3":     Allowed,
++	"python3.6":   Allowed,
++	"python3.8":   Allowed,
+ 	"repo":        Allowed,
+ 	"rsync":       Allowed,
+ 	"sh":          Allowed,

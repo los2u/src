@@ -16,10 +16,10 @@ Signed-off-by: Joe Maples <joe@frap129.org>
 Signed-off-by: Hưng Phan <phandinhhungvp2001@gmail.com>
 
 diff --git a/services/core/java/com/android/server/audio/AudioService.java b/services/core/java/com/android/server/audio/AudioService.java
-index d8376d22fb803e75b3e3ed8c885e8c46cf67e15a..379b3c85c49f99b04d8c9774ccf5b0f20e7d4978 100644
+index b344d5c59b81b4d90f0d2a407fd5ee1bad755e56..540fb3f97cc4ce46058070c70bdb4a82838f8354 100644
 --- a/services/core/java/com/android/server/audio/AudioService.java
 +++ b/services/core/java/com/android/server/audio/AudioService.java
-@@ -10307,7 +10307,11 @@ public class AudioService extends IAudioService.Stub
+@@ -10312,7 +10312,11 @@ public class AudioService extends IAudioService.Stub
                      break;
  
                  case MSG_PLAY_SOUND_EFFECT:

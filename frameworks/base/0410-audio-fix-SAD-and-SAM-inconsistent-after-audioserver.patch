@@ -38,7 +38,7 @@ index acb46d9b85e669916a6a14d9907fbbaa56c58e35..637115d11c7231a571b96be3349f415a
                          di.mDeviceCodecFormat);
                  if (asDeviceConnectionFailure() && res != AudioSystem.AUDIO_STATUS_OK) {
 diff --git a/services/core/java/com/android/server/audio/AudioService.java b/services/core/java/com/android/server/audio/AudioService.java
-index 43ee92a5ff308d2707a82eadbb129f0af0e24fb3..302b9efaf56f39d3b2a5cd12da3c4e6772c38463 100644
+index 161a87b304283f4b5f9e33f058bdac047d4bd79a..c5eda96b464667bc682560aee6bf89e1eee1cf9f 100644
 --- a/services/core/java/com/android/server/audio/AudioService.java
 +++ b/services/core/java/com/android/server/audio/AudioService.java
 @@ -2026,7 +2026,7 @@ public class AudioService extends IAudioService.Stub
@@ -50,7 +50,7 @@ index 43ee92a5ff308d2707a82eadbb129f0af0e24fb3..302b9efaf56f39d3b2a5cd12da3c4e67
              }
          }
  
-@@ -12688,6 +12688,10 @@ public class AudioService extends IAudioService.Stub
+@@ -12693,6 +12693,10 @@ public class AudioService extends IAudioService.Stub
  
      @Override
      public int setHdmiSystemAudioSupported(boolean on) {
@@ -61,7 +61,7 @@ index 43ee92a5ff308d2707a82eadbb129f0af0e24fb3..302b9efaf56f39d3b2a5cd12da3c4e67
          int device = AudioSystem.DEVICE_NONE;
          synchronized (mHdmiClientLock) {
              if (mHdmiManager != null) {
-@@ -12696,7 +12700,7 @@ public class AudioService extends IAudioService.Stub
+@@ -12701,7 +12705,7 @@ public class AudioService extends IAudioService.Stub
                              + "system audio mode.");
                      return device;
                  }

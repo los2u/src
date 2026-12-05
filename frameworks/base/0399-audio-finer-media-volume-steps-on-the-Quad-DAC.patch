@@ -171,7 +171,7 @@ index 68bffeefb0f019bfd45ed0e2d0a4e91cadfd5b91..005092a30a514e5546db6c8b6701e65e
          final StreamState ss = streamStateW(stream);
          if (ss.level == level) return false;
 diff --git a/services/core/java/com/android/server/audio/AudioService.java b/services/core/java/com/android/server/audio/AudioService.java
-index 379b3c85c49f99b04d8c9774ccf5b0f20e7d4978..43ee92a5ff308d2707a82eadbb129f0af0e24fb3 100644
+index 540fb3f97cc4ce46058070c70bdb4a82838f8354..161a87b304283f4b5f9e33f058bdac047d4bd79a 100644
 --- a/services/core/java/com/android/server/audio/AudioService.java
 +++ b/services/core/java/com/android/server/audio/AudioService.java
 @@ -322,6 +322,18 @@ public class AudioService extends IAudioService.Stub
@@ -206,7 +206,7 @@ index 379b3c85c49f99b04d8c9774ccf5b0f20e7d4978..43ee92a5ff308d2707a82eadbb129f0a
          if (audioserverPermissions()) {
              setupPermissionListener();
          }
-@@ -3930,6 +3948,9 @@ public class AudioService extends IAudioService.Stub
+@@ -3935,6 +3953,9 @@ public class AudioService extends IAudioService.Stub
              // convert one UI step (+/-1) into a number of internal units on the stream alias
              step = rescaleStep((int) (10 * streamState.getIndexStepFactor()), streamType,
                      streamTypeAlias);
@@ -216,7 +216,7 @@ index 379b3c85c49f99b04d8c9774ccf5b0f20e7d4978..43ee92a5ff308d2707a82eadbb129f0a
          }
  
          // If either the client forces allowing ringer modes for this adjustment,
-@@ -5085,7 +5106,11 @@ public class AudioService extends IAudioService.Stub
+@@ -5090,7 +5111,11 @@ public class AudioService extends IAudioService.Stub
  
          oldIndex = streamState.getIndex(device);
  
@@ -229,7 +229,7 @@ index 379b3c85c49f99b04d8c9774ccf5b0f20e7d4978..43ee92a5ff308d2707a82eadbb129f0a
  
          if (setStreamVolumeOrder()) {
              flags &= ~AudioManager.FLAG_FIXED_VOLUME;
-@@ -5693,6 +5718,84 @@ public class AudioService extends IAudioService.Stub
+@@ -5698,6 +5723,84 @@ public class AudioService extends IAudioService.Stub
          return (getVssForStreamOrDefault(streamType).getIndex(device) + 5) / 10;
      }
  
@@ -314,7 +314,7 @@ index 379b3c85c49f99b04d8c9774ccf5b0f20e7d4978..43ee92a5ff308d2707a82eadbb129f0a
      /**
       * Default VolumeInfo returned by {@link VolumeInfo#getDefaultVolumeInfo()}
       * Lazily initialized in {@link #getDefaultVolumeInfo()}
-@@ -9463,7 +9566,16 @@ public class AudioService extends IAudioService.Stub
+@@ -9468,7 +9571,16 @@ public class AudioService extends IAudioService.Stub
                          continue;
                      }
  
@@ -332,7 +332,7 @@ index 379b3c85c49f99b04d8c9774ccf5b0f20e7d4978..43ee92a5ff308d2707a82eadbb129f0a
                              true /*hasModifyAudioSettings*/));
                  }
              }
-@@ -9517,6 +9629,13 @@ public class AudioService extends IAudioService.Stub
+@@ -9522,6 +9634,13 @@ public class AudioService extends IAudioService.Stub
                          / 10;
              }
  
@@ -346,7 +346,7 @@ index 379b3c85c49f99b04d8c9774ccf5b0f20e7d4978..43ee92a5ff308d2707a82eadbb129f0a
              boolean muted = ringMyCar() ? isFullyMuted() : false;
              if (DEBUG_VOL) {
                  Log.d(TAG, "setStreamVolumeIndexAS(streamType=" + mStreamType + ", index=" + index
-@@ -10226,6 +10345,12 @@ public class AudioService extends IAudioService.Stub
+@@ -10231,6 +10350,12 @@ public class AudioService extends IAudioService.Stub
                          streamState.getSettingNameForDevice(device),
                          (streamState.getIndex(device) + 5) / 10,
                          UserHandle.USER_CURRENT);

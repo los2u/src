@@ -1,0 +1,19 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: spezi77 <spezi7713@gmx.net>
+Date: Wed, 20 Sep 2023 22:32:14 +0800
+Subject: [PATCH] soong: Whitelist python3.9
+
+Signed-off-by: spezi77 <spezi7713@gmx.net>
+
+diff --git a/ui/build/paths/config.go b/ui/build/paths/config.go
+index 765f74da6fe5de740125174ea368346db793314e..850e81dca044eabd1b3a94de165e589ae6e06832 100644
+--- a/ui/build/paths/config.go
++++ b/ui/build/paths/config.go
+@@ -127,6 +127,7 @@ var Configuration = map[string]PathConfig{
+ 	"python3":     Allowed,
+ 	"python3.6":   Allowed,
+ 	"python3.8":   Allowed,
++	"python3.9":   Allowed,
+ 	"repo":        Allowed,
+ 	"rsync":       Allowed,
+ 	"sh":          Allowed,

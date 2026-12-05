@@ -1,0 +1,18 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Ido Ben-Hur <idoybh2@gmail.com>
+Date: Sat, 30 Mar 2024 07:48:11 +0800
+Subject: [PATCH] soong: Allow zipdetails
+
+
+diff --git a/ui/build/paths/config.go b/ui/build/paths/config.go
+index ea00c3eaea97d289d37e1012c489acd3716c32a4..453770db3ba67313c3c2719c4259da5b13c15f7d 100644
+--- a/ui/build/paths/config.go
++++ b/ui/build/paths/config.go
+@@ -142,6 +142,7 @@ var Configuration = map[string]PathConfig{
+ 	"zcat":        Allowed,
+ 	"zip":         Allowed,
+ 	"zip2zip":     Allowed,
++	"zipdetails":  Allowed,
+ 
+ 	// Host toolchain is removed. In-tree toolchain should be used instead.
+ 	// GCC also can't find cc1 with this implementation.

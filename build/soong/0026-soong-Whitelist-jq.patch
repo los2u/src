@@ -1,0 +1,19 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: someone5678 <59456192+someone5678@users.noreply.github.com>
+Date: Thu, 24 Oct 2024 00:15:01 +0800
+Subject: [PATCH] soong: Whitelist jq
+
+Change-Id: I885eca97ed6d625edf411126ac4e81a5a6b4da6b
+
+diff --git a/ui/build/paths/config.go b/ui/build/paths/config.go
+index db39a587cdd98ee729c52873b2c1ff03a186b5ab..01580c0b72adfe6cd3d47cbdf2442e17e6fe1617 100644
+--- a/ui/build/paths/config.go
++++ b/ui/build/paths/config.go
+@@ -111,6 +111,7 @@ var Configuration = map[string]PathConfig{
+ 	"jar":         Allowed,
+ 	"java":        Allowed,
+ 	"javap":       Allowed,
++	"jq":          Allowed,
+ 	"lsof":        Allowed,
+ 	"m4":          Allowed,
+ 	"openssl":     Allowed,

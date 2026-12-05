@@ -1,0 +1,22 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: someone5678 <someone5678@users.noreply.github.com>
+Date: Wed, 28 Feb 2024 09:34:31 +0800
+Subject: [PATCH] soong: Whitelist "["
+
+Log:
+Disallowed PATH tool "[" used: []string{"[", "-f", "../.git/shallow", "]"}
+
+Change-Id: I3ee37215db1ad326fed581b8c13f4a9fd4a174d4
+
+diff --git a/ui/build/paths/config.go b/ui/build/paths/config.go
+index 453770db3ba67313c3c2719c4259da5b13c15f7d..8a4db61f1d03fc79513583086b9d8b0912d62104 100644
+--- a/ui/build/paths/config.go
++++ b/ui/build/paths/config.go
+@@ -143,6 +143,7 @@ var Configuration = map[string]PathConfig{
+ 	"zip":         Allowed,
+ 	"zip2zip":     Allowed,
+ 	"zipdetails":  Allowed,
++	"[":           Allowed,
+ 
+ 	// Host toolchain is removed. In-tree toolchain should be used instead.
+ 	// GCC also can't find cc1 with this implementation.

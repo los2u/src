@@ -1,0 +1,19 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: mesziman <meszaros.gabor.10k@gmail.com>
+Date: Mon, 1 Mar 2021 16:25:01 +0100
+Subject: [PATCH] soong: Enable curl for kernel wireguard
+
+Change-Id: I57096e87820d329ab0bbe022f099813d89928015
+
+diff --git a/ui/build/paths/config.go b/ui/build/paths/config.go
+index d284e07991278acacbf753767678e7065d8276f0..f1395aa178fdd000da7c018be39ead46cdc49189 100644
+--- a/ui/build/paths/config.go
++++ b/ui/build/paths/config.go
+@@ -92,6 +92,7 @@ var Configuration = map[string]PathConfig{
+ 	"ccache":      Allowed,
+ 	"convert":     Allowed,
+ 	"cpio":        Allowed,
++	"curl":        Allowed,
+ 	"diff":        Allowed,
+ 	"dlv":         Allowed,
+ 	"expr":        Allowed,

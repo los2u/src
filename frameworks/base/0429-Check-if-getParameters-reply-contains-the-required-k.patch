@@ -16,10 +16,10 @@ Google: 3482893
 Change-Id: I6bc6043f60092e278cc00e3c7c5b5f4974e8e9a5
 
 diff --git a/services/core/java/com/android/server/audio/AudioService.java b/services/core/java/com/android/server/audio/AudioService.java
-index 302b9efaf56f39d3b2a5cd12da3c4e6772c38463..e4285c62e386010ae1020293706136bd692d1a5e 100644
+index c5eda96b464667bc682560aee6bf89e1eee1cf9f..92adc1775debd9aa96bd4def96fbc83cf863990c 100644
 --- a/services/core/java/com/android/server/audio/AudioService.java
 +++ b/services/core/java/com/android/server/audio/AudioService.java
-@@ -15283,11 +15283,13 @@ public class AudioService extends IAudioService.Stub
+@@ -15288,11 +15288,13 @@ public class AudioService extends IAudioService.Stub
          final String key = "additional_output_device_delay";
          final String reply = AudioSystem.getParameters(
                  key + "=" + device.getInternalType() + "," + device.getAddress());
@@ -38,7 +38,7 @@ index 302b9efaf56f39d3b2a5cd12da3c4e6772c38463..e4285c62e386010ae1020293706136bd
          }
          return delayMillis;
      }
-@@ -15313,11 +15315,13 @@ public class AudioService extends IAudioService.Stub
+@@ -15318,11 +15320,13 @@ public class AudioService extends IAudioService.Stub
          final String key = "max_additional_output_device_delay";
          final String reply = AudioSystem.getParameters(
                  key + "=" + device.getInternalType() + "," + device.getAddress());

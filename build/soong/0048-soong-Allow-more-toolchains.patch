@@ -1,0 +1,29 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: sbwml <984419930@qq.com>
+Date: Wed, 20 Sep 2023 23:06:57 +0800
+Subject: [PATCH] soong: Allow more toolchains
+
+
+diff --git a/ui/build/paths/config.go b/ui/build/paths/config.go
+index 174a2ab94dc96dcff065ea2887ea78d5bd20cb0b..7768a93845403426de1baa5db1691e44ecb93802 100644
+--- a/ui/build/paths/config.go
++++ b/ui/build/paths/config.go
+@@ -199,6 +199,18 @@ var Configuration = map[string]PathConfig{
+ 	"arm-linux-androideabi-size":         Allowed,
+ 	"arm-linux-androideabi-strings":      Allowed,
+ 	"arm-linux-androideabi-strip":        Allowed,
++	"arm-linux-androidkernel-ar":         Allowed,
++	"arm-linux-androidkernel-as":         Allowed,
++	"arm-linux-androidkernel-cpp":        Allowed,
++	"arm-linux-androidkernel-elfedit":    Allowed,
++	"arm-linux-androidkernel-gcc":        Allowed,
++	"arm-linux-androidkernel-ld":         Allowed,
++	"arm-linux-androidkernel-nm":         Allowed,
++	"arm-linux-androidkernel-objcopy":    Allowed,
++	"arm-linux-androidkernel-objdump":    Allowed,
++	"arm-linux-androidkernel-readelf":    Allowed,
++	"arm-linux-androidkernel-size":       Allowed,
++	"arm-linux-androidkernel-strip":      Allowed,
+ 
+ 	// Host toolchain is removed. In-tree toolchain should be used instead.
+ 	// GCC also can't find cc1 with this implementation.

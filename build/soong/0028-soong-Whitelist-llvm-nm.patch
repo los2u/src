@@ -1,0 +1,18 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: johnmart19 <johnivan19999@gmail.com>
+Date: Wed, 20 Sep 2023 22:24:32 +0800
+Subject: [PATCH] soong: Whitelist llvm-nm
+
+
+diff --git a/ui/build/paths/config.go b/ui/build/paths/config.go
+index 7ffe43d9f82263367b778acc61e8d85335a5acd9..c80cdf50acdf206ed152eccee304e75322ba036b 100644
+--- a/ui/build/paths/config.go
++++ b/ui/build/paths/config.go
+@@ -114,6 +114,7 @@ var Configuration = map[string]PathConfig{
+ 	"jq":          Allowed,
+ 	"ld.lld":      Allowed,
+ 	"llvm-ar":     Allowed,
++	"llvm-nm":     Allowed,
+ 	"lsof":        Allowed,
+ 	"m4":          Allowed,
+ 	"openssl":     Allowed,

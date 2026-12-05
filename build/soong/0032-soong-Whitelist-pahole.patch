@@ -1,0 +1,19 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: hmtheboy154 <buingoc67@gmail.com>
+Date: Sun, 13 Aug 2023 21:03:30 +0200
+Subject: [PATCH] soong: Whitelist pahole
+
+Change-Id: Id945672e5b3eaacfe0605cfc7d8c372a0d6c76bb
+
+diff --git a/ui/build/paths/config.go b/ui/build/paths/config.go
+index 04844466de17e2b1368a37f60ca2e01cebf31b34..ea8de13040a3f27b694638e153af6660c303ed88 100644
+--- a/ui/build/paths/config.go
++++ b/ui/build/paths/config.go
+@@ -121,6 +121,7 @@ var Configuration = map[string]PathConfig{
+ 	"nproc":       Allowed,
+ 	"numfmt":      Allowed,
+ 	"openssl":     Allowed,
++	"pahole":      Allowed,
+ 	"perl":        Allowed,
+ 	"pstree":      Allowed,
+ 	"repo":        Allowed,

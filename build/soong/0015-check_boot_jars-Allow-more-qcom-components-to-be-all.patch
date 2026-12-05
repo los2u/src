@@ -1,0 +1,30 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: someone5678 <someone5678@users.noreply.github.com>
+Date: Tue, 23 Apr 2024 15:43:25 +0800
+Subject: [PATCH] check_boot_jars: Allow more qcom components to be allowed in
+ check_boot_jars
+
+Change-Id: Iad766b6224f9d996d40fc09a0a90da9c244cfd2e
+
+diff --git a/scripts/check_boot_jars/package_allowed_list.txt b/scripts/check_boot_jars/package_allowed_list.txt
+index 1f7f813b2eeaeb9051d3fc23e67eff5fdef58b0a..5ccd767bbc0dc8a8e863664f2098f1de31c12853 100644
+--- a/scripts/check_boot_jars/package_allowed_list.txt
++++ b/scripts/check_boot_jars/package_allowed_list.txt
+@@ -287,13 +287,10 @@ vendor\.oplus
+ vendor\.oplus\..*
+ 
+ # QC adds
+-com.qualcomm.qti
+-com.quicinc.tcmiface
+-com.qualcomm.wfd
+-com.qualcomm.wfd.service
+-org.codeaurora.ims
+-org.codeaurora.internal
+-qcom.fmradio
++com\.qualcomm\..*
++com\.quicinc\..*
++org\.codeaurora\..*
++qcom\.fmradio
+ 
+ ###################################################
+ # IFAA Manager used for Alipay and/or WeChat payment

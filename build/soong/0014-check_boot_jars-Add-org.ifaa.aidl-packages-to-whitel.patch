@@ -1,0 +1,15 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ShevT <evgeny.shishkov@gmail.com>
+Date: Mon, 25 Mar 2024 01:54:53 +0800
+Subject: [PATCH] check_boot_jars: Add org.ifaa.aidl packages to whitelist
+
+
+diff --git a/scripts/check_boot_jars/package_allowed_list.txt b/scripts/check_boot_jars/package_allowed_list.txt
+index b20972874c6fa3769145e9517cd680f5f85b34ae..1f7f813b2eeaeb9051d3fc23e67eff5fdef58b0a 100644
+--- a/scripts/check_boot_jars/package_allowed_list.txt
++++ b/scripts/check_boot_jars/package_allowed_list.txt
+@@ -298,3 +298,4 @@ qcom.fmradio
+ ###################################################
+ # IFAA Manager used for Alipay and/or WeChat payment
+ org\.ifaa\.android\.manager.*
++org\.ifaa\.aidl.*

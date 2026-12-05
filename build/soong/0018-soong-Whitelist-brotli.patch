@@ -1,0 +1,20 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Lucchetto <lucchetto.tie@live.com>
+Date: Thu, 10 Sep 2020 06:24:14 +0200
+Subject: [PATCH] soong: Whitelist brotli
+
+Signed-off-by: Lucchetto <lucchetto.tie@live.com>
+Change-Id: Iae3c1360a4694cd988d89d401ef18c75320c2abb
+
+diff --git a/ui/build/paths/config.go b/ui/build/paths/config.go
+index 644678939ba523da3ce8a365fd9f8f34111bb82b..c0603f85376353b1c609adc00cc8392d39067a72 100644
+--- a/ui/build/paths/config.go
++++ b/ui/build/paths/config.go
+@@ -88,6 +88,7 @@ func GetConfig(name string) PathConfig {
+ var Configuration = map[string]PathConfig{
+ 	"bash":        Allowed,
+ 	"bison":       Allowed,
++	"brotli":      Allowed,
+ 	"diff":        Allowed,
+ 	"dlv":         Allowed,
+ 	"expr":        Allowed,

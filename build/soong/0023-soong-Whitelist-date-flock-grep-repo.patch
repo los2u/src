@@ -1,0 +1,40 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Joey Huab <joey@evolution-x.org>
+Date: Tue, 20 Oct 2020 21:53:41 +0900
+Subject: [PATCH] soong: Whitelist date, flock, grep & repo
+
+Change-Id: Ida4e97b54bebc6aa967fca0b722284d281d4ad5c
+
+diff --git a/ui/build/paths/config.go b/ui/build/paths/config.go
+index f1395aa178fdd000da7c018be39ead46cdc49189..138af594dd77694bcf28a3cb12f23ee9443ff695 100644
+--- a/ui/build/paths/config.go
++++ b/ui/build/paths/config.go
+@@ -93,15 +93,18 @@ var Configuration = map[string]PathConfig{
+ 	"convert":     Allowed,
+ 	"cpio":        Allowed,
+ 	"curl":        Allowed,
++	"date":        Allowed,
+ 	"diff":        Allowed,
+ 	"dlv":         Allowed,
+ 	"expr":        Allowed,
+ 	"flex":        Allowed,
++	"flock":       Allowed,
+ 	"fuser":       Allowed,
+ 	"gcert":       Allowed,
+ 	"gcertstatus": Allowed,
+ 	"gcloud":      Allowed,
+ 	"git":         Allowed,
++	"grep":        Allowed,
+ 	"hexdump":     Allowed,
+ 	"jar":         Allowed,
+ 	"java":        Allowed,
+@@ -109,7 +112,9 @@ var Configuration = map[string]PathConfig{
+ 	"lsof":        Allowed,
+ 	"m4":          Allowed,
+ 	"openssl":     Allowed,
++	"perl":        Allowed,
+ 	"pstree":      Allowed,
++	"repo":        Allowed,
+ 	"rsync":       Allowed,
+ 	"sh":          Allowed,
+ 	"stubby":      Allowed,

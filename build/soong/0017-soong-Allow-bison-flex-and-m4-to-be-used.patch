@@ -1,0 +1,30 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: johnmart19 <johnivan19999@gmail.com>
+Date: Sun, 14 Nov 2021 21:47:30 +0200
+Subject: [PATCH] soong: Allow bison, flex and m4 to be used
+
+
+diff --git a/ui/build/paths/config.go b/ui/build/paths/config.go
+index 6c9a1ebb99e09b7b61ff5a42c86cea1ea476442c..644678939ba523da3ce8a365fd9f8f34111bb82b 100644
+--- a/ui/build/paths/config.go
++++ b/ui/build/paths/config.go
+@@ -87,9 +87,11 @@ func GetConfig(name string) PathConfig {
+ // run during the build. For more documentation, see path_interposer.go .
+ var Configuration = map[string]PathConfig{
+ 	"bash":        Allowed,
++	"bison":       Allowed,
+ 	"diff":        Allowed,
+ 	"dlv":         Allowed,
+ 	"expr":        Allowed,
++	"flex":        Allowed,
+ 	"fuser":       Allowed,
+ 	"gcert":       Allowed,
+ 	"gcertstatus": Allowed,
+@@ -100,6 +102,7 @@ var Configuration = map[string]PathConfig{
+ 	"java":        Allowed,
+ 	"javap":       Allowed,
+ 	"lsof":        Allowed,
++	"m4":          Allowed,
+ 	"openssl":     Allowed,
+ 	"pstree":      Allowed,
+ 	"rsync":       Allowed,

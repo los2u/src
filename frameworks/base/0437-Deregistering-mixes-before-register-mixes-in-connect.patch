@@ -14,10 +14,10 @@ Google: 3370477
 Change-Id: I4e5c6e3d3aace03f02f312fda26e5696ac090d04
 
 diff --git a/services/core/java/com/android/server/audio/AudioService.java b/services/core/java/com/android/server/audio/AudioService.java
-index c3311b29b9fa8567d469e47c054f15eaecd89360..4d4e65b72dfd8ebecf06c2992da647fe2527e0a2 100644
+index a10f602f1f2ac5382aa40a9bbef774ef2ac282d9..5408104dd315129e921f9ccbecf9fd97e6018a4d 100644
 --- a/services/core/java/com/android/server/audio/AudioService.java
 +++ b/services/core/java/com/android/server/audio/AudioService.java
-@@ -14763,6 +14763,7 @@ public class AudioService extends IAudioService.Stub
+@@ -14768,6 +14768,7 @@ public class AudioService extends IAudioService.Stub
                  for (AudioMix mix : mMixes) {
                      mix.setVirtualDeviceId(mAttributionSource.getDeviceId());
                  }

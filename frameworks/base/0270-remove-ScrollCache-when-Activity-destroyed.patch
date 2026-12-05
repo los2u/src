@@ -1,0 +1,27 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: yangjing24 <yangjing24@xiaomi.com>
+Date: Thu, 24 Oct 2024 09:50:03 +0800
+Subject: [PATCH] remove ScrollCache when Activity destroyed
+
+Test: Manual test
+Bug:374925259
+
+Change-Id: Ifbb20a003863b8e0f472c9fc6af69c419aa29253
+Signed-off-by: yangjing24 <yangjing24@xiaomi.com>
+
+diff --git a/core/java/android/view/View.java b/core/java/android/view/View.java
+index d13f0e21bf8059779c9330a5993907ec88c8e781..68f9f468e956e601f4dbf5be5525bc8dc43f1b66 100644
+--- a/core/java/android/view/View.java
++++ b/core/java/android/view/View.java
+@@ -22906,6 +22906,11 @@ public class View implements Drawable.Callback, KeyEvent.Callback,
+         cleanupDraw();
+         mCurrentAnimation = null;
+ 
++        if (mScrollCache != null && mScrollCache.state == ScrollabilityCache.ON
++                && mAttachInfo != null) {
++            mAttachInfo.mHandler.removeCallbacks(mScrollCache);
++        }
++
+         if ((mViewFlags & TOOLTIP) == TOOLTIP) {
+             removeCallbacks(mTooltipInfo.mShowTooltipRunnable);
+             removeCallbacks(mTooltipInfo.mHideTooltipRunnable);

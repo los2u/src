@@ -10,10 +10,10 @@ Change-Id: I8875922efdfbcd08a7872e090c3c4b51446b2637
 Signed-off-by: wumin3 <wumin3@xiaomi.com>
 
 diff --git a/services/core/java/com/android/server/audio/AudioService.java b/services/core/java/com/android/server/audio/AudioService.java
-index ac137248afdc696e49c37a51122f1515e4392efe..eb88012f8483eda282313591116c06d16b4df000 100644
+index d1ff7c0e94e86930fd95fb445ae118b2b349d617..57dfb341a5f812561d183fdf7484c01c29f08459 100644
 --- a/services/core/java/com/android/server/audio/AudioService.java
 +++ b/services/core/java/com/android/server/audio/AudioService.java
-@@ -11218,6 +11218,8 @@ public class AudioService extends IAudioService.Stub
+@@ -11223,6 +11223,8 @@ public class AudioService extends IAudioService.Stub
              permissionOverridesCheck = true;
          } else if (uid < UserHandle.AID_APP_START) {
              permissionOverridesCheck = true;

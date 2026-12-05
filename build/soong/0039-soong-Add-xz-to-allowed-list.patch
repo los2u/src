@@ -1,0 +1,19 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: khalvat-M <mmba313@gmail.com>
+Date: Mon, 22 Jul 2024 00:18:07 +0800
+Subject: [PATCH] soong: Add "xz" to allowed list
+
+Change-Id: I47f102acf4ef43aa9fe689a6f741aa72748dbed7
+
+diff --git a/ui/build/paths/config.go b/ui/build/paths/config.go
+index 8fd0d00a7b327e48a501a935e9fdb02394d4a0fc..032ee02a6872ae78896aafcb51e8e944b4697b4c 100644
+--- a/ui/build/paths/config.go
++++ b/ui/build/paths/config.go
+@@ -138,6 +138,7 @@ var Configuration = map[string]PathConfig{
+ 	"stubby":      Allowed,
+ 	"tr":          Allowed,
+ 	"unzip":       Allowed,
++	"xz":          Allowed,
+ 	"zip":         Allowed,
+ 
+ 	// Host toolchain is removed. In-tree toolchain should be used instead.

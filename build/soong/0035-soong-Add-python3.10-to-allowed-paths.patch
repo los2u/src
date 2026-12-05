@@ -1,0 +1,19 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Silesh K Nair <sileshn@gmail.com>
+Date: Wed, 20 Sep 2023 22:33:49 +0800
+Subject: [PATCH] soong: Add python3.10 to allowed paths
+
+* Fixes building changelog on bleeding edge distros like arch/manjaro/sid
+
+diff --git a/ui/build/paths/config.go b/ui/build/paths/config.go
+index 850e81dca044eabd1b3a94de165e589ae6e06832..8587ddaf800fd8846b546e015ccc5eef0d7c6f53 100644
+--- a/ui/build/paths/config.go
++++ b/ui/build/paths/config.go
+@@ -128,6 +128,7 @@ var Configuration = map[string]PathConfig{
+ 	"python3.6":   Allowed,
+ 	"python3.8":   Allowed,
+ 	"python3.9":   Allowed,
++	"python3.10":  Allowed,
+ 	"repo":        Allowed,
+ 	"rsync":       Allowed,
+ 	"sh":          Allowed,

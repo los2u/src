@@ -1,0 +1,19 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Pranav Vashi <neobuddy89@gmail.com>
+Date: Wed, 20 Sep 2023 22:35:20 +0800
+Subject: [PATCH] soong: Whitelist python3.11
+
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+
+diff --git a/ui/build/paths/config.go b/ui/build/paths/config.go
+index 8587ddaf800fd8846b546e015ccc5eef0d7c6f53..b59951920c6b25355536d2b196cc0eece65ab71e 100644
+--- a/ui/build/paths/config.go
++++ b/ui/build/paths/config.go
+@@ -129,6 +129,7 @@ var Configuration = map[string]PathConfig{
+ 	"python3.8":   Allowed,
+ 	"python3.9":   Allowed,
+ 	"python3.10":  Allowed,
++	"python3.11":  Allowed,
+ 	"repo":        Allowed,
+ 	"rsync":       Allowed,
+ 	"sh":          Allowed,

@@ -1,0 +1,19 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Christian Oder <myself5@carbonrom.org>
+Date: Sun, 17 Nov 2019 18:13:00 +0100
+Subject: [PATCH] soong: Whitelist cpio for prebuilt ramdisk extraction
+
+Change-Id: I46321d11823a623635e9776c6c7c1c92b3eadccb
+
+diff --git a/ui/build/paths/config.go b/ui/build/paths/config.go
+index 60934869478b25c2051d87b35d126c2761a1e27d..d284e07991278acacbf753767678e7065d8276f0 100644
+--- a/ui/build/paths/config.go
++++ b/ui/build/paths/config.go
+@@ -91,6 +91,7 @@ var Configuration = map[string]PathConfig{
+ 	"brotli":      Allowed,
+ 	"ccache":      Allowed,
+ 	"convert":     Allowed,
++	"cpio":        Allowed,
+ 	"diff":        Allowed,
+ 	"dlv":         Allowed,
+ 	"expr":        Allowed,

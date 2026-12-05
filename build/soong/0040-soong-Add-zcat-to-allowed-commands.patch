@@ -1,0 +1,18 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: cooluc <sbwml@qq.com>
+Date: Wed, 20 Sep 2023 23:07:23 +0800
+Subject: [PATCH] soong: Add 'zcat' to allowed commands
+
+
+diff --git a/ui/build/paths/config.go b/ui/build/paths/config.go
+index 032ee02a6872ae78896aafcb51e8e944b4697b4c..ba0cc0124bf4c8271545603989dcbd69b7ff0d0b 100644
+--- a/ui/build/paths/config.go
++++ b/ui/build/paths/config.go
+@@ -139,6 +139,7 @@ var Configuration = map[string]PathConfig{
+ 	"tr":          Allowed,
+ 	"unzip":       Allowed,
+ 	"xz":          Allowed,
++	"zcat":        Allowed,
+ 	"zip":         Allowed,
+ 
+ 	// Host toolchain is removed. In-tree toolchain should be used instead.

@@ -1,0 +1,19 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: SahilSonar <sss.sonar2003@gmail.com>
+Date: Wed, 20 Sep 2023 22:36:53 +0800
+Subject: [PATCH] soong: Whitelist soong_zip
+
+Change-Id: I94c410180396c774ac2fbe5b3ed5b2525bb2dd6d
+
+diff --git a/ui/build/paths/config.go b/ui/build/paths/config.go
+index 6c18d8dc95b7fe1e4c054d71210ff5829039b295..8fd0d00a7b327e48a501a935e9fdb02394d4a0fc 100644
+--- a/ui/build/paths/config.go
++++ b/ui/build/paths/config.go
+@@ -134,6 +134,7 @@ var Configuration = map[string]PathConfig{
+ 	"rsync":       Allowed,
+ 	"sh":          Allowed,
+ 	"size":        Allowed,
++	"soong_zip":   Allowed,
+ 	"stubby":      Allowed,
+ 	"tr":          Allowed,
+ 	"unzip":       Allowed,

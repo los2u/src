@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: lishengxu <lishengxu@oppo.com>
 Date: Mon, 10 Mar 2025 17:17:27 +0800
-Subject: [PATCH] :Use IntArray instead of ArraySet<Integer> to store int lists
+Subject: [PATCH] Use IntArray instead of ArraySet<Integer> to store int lists
 
 Analysis:
 1.The mapping structure of mUsesPermissionToUids and mPermissionToUids in AppsFilterImpl that stores permission to uid is Map<String, ArraySet<Integer>>,

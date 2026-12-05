@@ -1,0 +1,19 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Gagan Malvi <malvi@aospa.co>
+Date: Wed, 20 Sep 2023 22:19:57 +0800
+Subject: [PATCH] soong: Whitelist depmod
+
+Signed-off-by: Gagan Malvi <malvi@aospa.co>
+
+diff --git a/ui/build/paths/config.go b/ui/build/paths/config.go
+index 138af594dd77694bcf28a3cb12f23ee9443ff695..1ef6731885a05d4862d704306d1fb5b040bd4d39 100644
+--- a/ui/build/paths/config.go
++++ b/ui/build/paths/config.go
+@@ -94,6 +94,7 @@ var Configuration = map[string]PathConfig{
+ 	"cpio":        Allowed,
+ 	"curl":        Allowed,
+ 	"date":        Allowed,
++	"depmod":      Allowed,
+ 	"diff":        Allowed,
+ 	"dlv":         Allowed,
+ 	"expr":        Allowed,

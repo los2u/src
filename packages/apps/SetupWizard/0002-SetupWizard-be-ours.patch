@@ -1,0 +1,99 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: fukiame <fukiame@proton.me>
+Date: Sat, 5 Dec 2026 19:01:59 +0700
+Subject: [PATCH] SetupWizard: be ours
+
+Change-Id: I64ebe03e862d369853cbeecd700671b2d8988a5a
+Signed-off-by: fukiame <fukiame@proton.me>
+
+diff --git a/res/drawable/logo.xml b/res/drawable/logo.xml
+index 1828e873ada7a9d68b7dc4f0b69acc30925f6144..a07f92223424d2aa15a0d3da5a2415eab2253ce1 100644
+--- a/res/drawable/logo.xml
++++ b/res/drawable/logo.xml
+@@ -1,17 +1,44 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <!--
+-     SPDX-FileCopyrightText: 2017-2022 The LineageOS Project
++     SPDX-FileCopyrightText: 2026 los2u project
+      SPDX-License-Identifier: Apache-2.0
+ -->
+ <vector xmlns:android="http://schemas.android.com/apk/res/android"
+-    android:width="512dp"
+-    android:height="260dp"
+-    android:viewportWidth="512"
+-    android:viewportHeight="260">
+-
++    xmlns:aapt="http://schemas.android.com/aapt"
++    android:width="300dp"
++    android:height="300dp"
++    android:viewportWidth="79"
++    android:viewportHeight="79">
+     <path
+-        android:fillColor="@color/lineage_accent"
+-        android:pathData="M416,128a39.92,39.92,0,0,0-31.11,14.87l-1.5-.6A294.79,294.79,0,0,0,336,128.14s0-.09,0-.14a80,80,0,1,0-160,0s0,.09,0,.13l-1.72
+-.38 a293.48,293.48,0,0,0-45.67,13.76l-1.5 .6
+-a40,40,0,1,0,7.39,14.28h0a277.33,277.33,0,0,1,43.1-13,80,80,0,0,0,156.73,0,277.3,277.3,0,0,1,43.11,13h0A40,40,0,1,0,416,128ZM96,192a24,24,0,1,1,24-24A24,24,0,0,1,96,192Zm160,0a64,64,0,1,1,64-64A64.07,64.07,0,0,1,256,192Zm160,0a24,24,0,1,1,24-24A24,24,0,0,1,416,192ZM288,128a32,32,0,1,1-32-32A32,32,0,0,1,288,128Z" />
++        android:fillColor="#FF800080"
++        android:pathData="M9.6 15l16 61">
++        <aapt:attr name="android:strokeColor">
++            <gradient
++                android:type="linear"
++                android:startX="15"
++                android:startY="36"
++                android:endX="20"
++                android:endY="55"/>
++        </aapt:attr>
++    </path>
++    <path
++        android:strokeColor="#FFFFFFFF"
++        android:strokeWidth="1.5"
++        android:pathData="M3 17l-0.59 3.6 14 54 2.7 3"/>
++    <path
++        android:fillColor="#FF800080"
++        android:pathData="M52 3.4l16 61">
++        <aapt:attr name="android:strokeColor">
++            <gradient
++                android:type="linear"
++                android:startX="15"
++                android:startY="36"
++                android:endX="20"
++                android:endY="55"/>
++        </aapt:attr>
++    </path>
++    <path
++        android:strokeColor="#FFFFFFFF"
++        android:strokeWidth="1.5"
++        android:pathData="M75 62l0.59-3.6-14-54-2.7-3"/>
+ </vector>
+diff --git a/res/layout/welcome_activity.xml b/res/layout/welcome_activity.xml
+index 97ea0b27d51ceac46a55fc9188f950822aa9e3be..8dae2432647eff74c717dd6247210ea9e4e87ed6 100644
+--- a/res/layout/welcome_activity.xml
++++ b/res/layout/welcome_activity.xml
+@@ -27,14 +27,6 @@
+                 android:layout_height="0dp"
+                 android:layout_weight="2" />
+ 
+-            <ImageView
+-                android:id="@+id/brand_logo"
+-                android:layout_width="match_parent"
+-                android:layout_height="wrap_content"
+-                android:adjustViewBounds="true"
+-                android:scaleType="centerCrop"
+-                android:src="@drawable/logo" />
+-
+             <Space
+                 android:layout_width="match_parent"
+                 android:layout_height="0dp"
+diff --git a/res/values/strings.xml b/res/values/strings.xml
+index 4e7c02414fea465cbe12d8a39d9a114b66d430ac..3adc56f592a5b9470661f9f33ec09a2a914449b9 100644
+--- a/res/values/strings.xml
++++ b/res/values/strings.xml
+@@ -6,7 +6,7 @@
+ -->
+ <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+     <string name="app_name">Setup Wizard</string>
+-    <string name="os_name" translatable="false">LineageOS</string>
++    <string name="os_name" translatable="false">los2u</string>
+ 
+     <string name="lineage_wizard_script_uri" translatable="false">android.resource://org.lineageos.setupwizard/raw/lineage_wizard_script</string>
+     <string name="lineage_wizard_script_user_uri" translatable="false">android.resource://org.lineageos.setupwizard/raw/lineage_wizard_script_user</string>

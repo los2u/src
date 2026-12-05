@@ -5,7 +5,7 @@ Subject: [PATCH] config: Enable full screen aspect ratio option by default
 
 
 diff --git a/lineage/res/res/values/config.xml b/lineage/res/res/values/config.xml
-index 46c1213173d1b2f69f12c005015bf17d804754b0..13fc899fc695df93127b1323a7445025f9da623e 100644
+index ce2156aa69b21451cab621ff821e37c109debf67..6848034ff5d718eb2b3e4c1dc891a38c647fe3d1 100644
 --- a/lineage/res/res/values/config.xml
 +++ b/lineage/res/res/values/config.xml
 @@ -255,7 +255,7 @@

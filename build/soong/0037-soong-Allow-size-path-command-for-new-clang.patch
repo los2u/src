@@ -1,0 +1,19 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Pranav Vashi <neobuddy89@gmail.com>
+Date: Wed, 4 Sep 2024 10:05:25 +0800
+Subject: [PATCH] soong: Allow size path command for new clang
+
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+
+diff --git a/ui/build/paths/config.go b/ui/build/paths/config.go
+index b59951920c6b25355536d2b196cc0eece65ab71e..6c18d8dc95b7fe1e4c054d71210ff5829039b295 100644
+--- a/ui/build/paths/config.go
++++ b/ui/build/paths/config.go
+@@ -133,6 +133,7 @@ var Configuration = map[string]PathConfig{
+ 	"repo":        Allowed,
+ 	"rsync":       Allowed,
+ 	"sh":          Allowed,
++	"size":        Allowed,
+ 	"stubby":      Allowed,
+ 	"tr":          Allowed,
+ 	"unzip":       Allowed,

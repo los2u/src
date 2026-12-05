@@ -10,10 +10,10 @@ Merged-In: I379e38fbaa7193e014b4857b38caac37e1af565d
 Change-Id: I379e38fbaa7193e014b4857b38caac37e1af565d
 
 diff --git a/services/core/java/com/android/server/audio/AudioService.java b/services/core/java/com/android/server/audio/AudioService.java
-index d7480eecb39bb9b589e2a368c0995cb8bdebd13f..b8abaf293baf05ca8b7931f821b7fbe9ba0fa740 100644
+index 937aeb8ef702a5f7c08e7764c9b8fc3453676351..ce6ea872cc7a04020d8f572ebf5bfcb256c5bbc3 100644
 --- a/services/core/java/com/android/server/audio/AudioService.java
 +++ b/services/core/java/com/android/server/audio/AudioService.java
-@@ -8581,6 +8581,12 @@ public class AudioService extends IAudioService.Stub
+@@ -8586,6 +8586,12 @@ public class AudioService extends IAudioService.Stub
          return true;
      }
  
@@ -26,7 +26,7 @@ index d7480eecb39bb9b589e2a368c0995cb8bdebd13f..b8abaf293baf05ca8b7931f821b7fbe9
      private void readVolumeGroupsSettings(boolean userSwitch) {
          synchronized (mSettingsLock) {
              synchronized (VolumeStreamState.class) {
-@@ -8589,8 +8595,7 @@ public class AudioService extends IAudioService.Stub
+@@ -8594,8 +8600,7 @@ public class AudioService extends IAudioService.Stub
                  }
                  for (int i = 0; i < sVolumeGroupStates.size(); i++) {
                      VolumeGroupState vgs = sVolumeGroupStates.valueAt(i);
@@ -36,7 +36,7 @@ index d7480eecb39bb9b589e2a368c0995cb8bdebd13f..b8abaf293baf05ca8b7931f821b7fbe9
                          vgs.clearIndexCache();
                          vgs.readSettings();
                      }
-@@ -9029,6 +9034,11 @@ public class AudioService extends IAudioService.Stub
+@@ -9034,6 +9039,11 @@ public class AudioService extends IAudioService.Stub
              mIndexMap.clear();
          }
  
@@ -48,7 +48,7 @@ index d7480eecb39bb9b589e2a368c0995cb8bdebd13f..b8abaf293baf05ca8b7931f821b7fbe9
          private void persistVolumeGroup(int device) {
              // No need to persist the index if the volume group is backed up
              // by a public stream type as this is redundant
-@@ -9046,7 +9056,7 @@ public class AudioService extends IAudioService.Stub
+@@ -9051,7 +9061,7 @@ public class AudioService extends IAudioService.Stub
              boolean success = mSettings.putSystemIntForUser(mContentResolver,
                      getSettingNameForDevice(device),
                      getIndex(device),
@@ -57,7 +57,7 @@ index d7480eecb39bb9b589e2a368c0995cb8bdebd13f..b8abaf293baf05ca8b7931f821b7fbe9
              if (!success) {
                  Log.e(TAG, "persistVolumeGroup failed for group " +  mAudioVolumeGroup.name());
              }
-@@ -9069,7 +9079,7 @@ public class AudioService extends IAudioService.Stub
+@@ -9074,7 +9084,7 @@ public class AudioService extends IAudioService.Stub
                      String name = getSettingNameForDevice(device);
                      index = mSettings.getSystemIntForUser(
                              mContentResolver, name, defaultIndex,

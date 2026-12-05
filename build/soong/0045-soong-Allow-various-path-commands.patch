@@ -1,0 +1,42 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Pranav Vashi <neobuddy89@gmail.com>
+Date: Wed, 20 Sep 2023 22:40:21 +0800
+Subject: [PATCH] soong: Allow various path commands
+
+Change-Id: I113820bb0542349804c7996e0aabdaf0693aef5f
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+
+diff --git a/ui/build/paths/config.go b/ui/build/paths/config.go
+index aa0aadb75eca519db55d1f8f125df776a2658c79..1560c193c302eef549cedc791660494146332039 100644
+--- a/ui/build/paths/config.go
++++ b/ui/build/paths/config.go
+@@ -122,10 +122,12 @@ var Configuration = map[string]PathConfig{
+ 	"numfmt":      Allowed,
+ 	"openssl":     Allowed,
+ 	"pahole":      Allowed,
++	"patch":       Allowed,
+ 	"perl":        Allowed,
+ 	"pstree":      Allowed,
+ 	"python3":     Allowed,
+ 	"python3.6":   Allowed,
++	"python3.7":   Allowed,
+ 	"python3.8":   Allowed,
+ 	"python3.9":   Allowed,
+ 	"python3.10":  Allowed,
+@@ -136,6 +138,7 @@ var Configuration = map[string]PathConfig{
+ 	"size":        Allowed,
+ 	"soong_zip":   Allowed,
+ 	"stubby":      Allowed,
++	"tar":         Allowed,
+ 	"tr":          Allowed,
+ 	"unzip":       Allowed,
+ 	"xz":          Allowed,
+@@ -159,7 +162,7 @@ var Configuration = map[string]PathConfig{
+ 	"ld":         Forbidden,
+ 	"ld.bfd":     Forbidden,
+ 	"ld.gold":    Forbidden,
+-	"pkg-config": Forbidden,
++	"pkg-config": Allowed,
+ 
+ 	// These are toybox tools that only work on Linux.
+ 	"pgrep": LinuxOnlyPrebuilt,

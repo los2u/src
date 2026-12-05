@@ -1,0 +1,21 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: DennySPb <dennyspb@gmail.com>
+Date: Wed, 13 Oct 2021 16:00:42 +0300
+Subject: [PATCH] soong: Whitelist ld.lld and llvm-ar
+
+Signed-off-by: DennySPb <dennyspb@gmail.com>
+Change-Id: If178da808f3c38c4d408c3c53bbacdbdb7c93baa
+
+diff --git a/ui/build/paths/config.go b/ui/build/paths/config.go
+index 01580c0b72adfe6cd3d47cbdf2442e17e6fe1617..7ffe43d9f82263367b778acc61e8d85335a5acd9 100644
+--- a/ui/build/paths/config.go
++++ b/ui/build/paths/config.go
+@@ -112,6 +112,8 @@ var Configuration = map[string]PathConfig{
+ 	"java":        Allowed,
+ 	"javap":       Allowed,
+ 	"jq":          Allowed,
++	"ld.lld":      Allowed,
++	"llvm-ar":     Allowed,
+ 	"lsof":        Allowed,
+ 	"m4":          Allowed,
+ 	"openssl":     Allowed,

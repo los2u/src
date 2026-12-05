@@ -9,10 +9,10 @@ Change-Id: I88a925605e20e1fbc65974836a0f585b0e00bbcc
 Signed-off-by: chenxin20 <chenxin20@xiaomi.com>
 
 diff --git a/services/core/java/com/android/server/audio/AudioService.java b/services/core/java/com/android/server/audio/AudioService.java
-index b8abaf293baf05ca8b7931f821b7fbe9ba0fa740..d8376d22fb803e75b3e3ed8c885e8c46cf67e15a 100644
+index ce6ea872cc7a04020d8f572ebf5bfcb256c5bbc3..b344d5c59b81b4d90f0d2a407fd5ee1bad755e56 100644
 --- a/services/core/java/com/android/server/audio/AudioService.java
 +++ b/services/core/java/com/android/server/audio/AudioService.java
-@@ -7712,7 +7712,8 @@ public class AudioService extends IAudioService.Stub
+@@ -7717,7 +7717,8 @@ public class AudioService extends IAudioService.Stub
                  return AudioSystem.STREAM_RING;
              }
          default:

@@ -1,0 +1,19 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: "Kevin F. Haggerty" <haggertk@lineageos.org>
+Date: Wed, 20 Sep 2023 22:42:10 +0800
+Subject: [PATCH] soong: Whitelist zip2zip
+
+* Needed for fastboot zip generation
+
+diff --git a/ui/build/paths/config.go b/ui/build/paths/config.go
+index ba0cc0124bf4c8271545603989dcbd69b7ff0d0b..ea00c3eaea97d289d37e1012c489acd3716c32a4 100644
+--- a/ui/build/paths/config.go
++++ b/ui/build/paths/config.go
+@@ -141,6 +141,7 @@ var Configuration = map[string]PathConfig{
+ 	"xz":          Allowed,
+ 	"zcat":        Allowed,
+ 	"zip":         Allowed,
++	"zip2zip":     Allowed,
+ 
+ 	// Host toolchain is removed. In-tree toolchain should be used instead.
+ 	// GCC also can't find cc1 with this implementation.

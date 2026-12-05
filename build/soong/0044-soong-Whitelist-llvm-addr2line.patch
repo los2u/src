@@ -1,0 +1,20 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Nick <nickvanbokhorst@hotmail.com>
+Date: Wed, 20 Sep 2023 22:38:14 +0800
+Subject: [PATCH] soong: Whitelist llvm-addr2line
+
+Co-authored-by: minaripenguin <minaripenguin@users.noreply.github.com>
+
+diff --git a/ui/build/paths/config.go b/ui/build/paths/config.go
+index 8a4db61f1d03fc79513583086b9d8b0912d62104..aa0aadb75eca519db55d1f8f125df776a2658c79 100644
+--- a/ui/build/paths/config.go
++++ b/ui/build/paths/config.go
+@@ -145,6 +145,8 @@ var Configuration = map[string]PathConfig{
+ 	"zipdetails":  Allowed,
+ 	"[":           Allowed,
+ 
++	"llvm-addr2line": Allowed,
++
+ 	// Host toolchain is removed. In-tree toolchain should be used instead.
+ 	// GCC also can't find cc1 with this implementation.
+ 	"ar":         Forbidden,
